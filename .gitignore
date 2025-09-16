@@ -21,6 +21,8 @@
 # 不忽略特定文件
 !.gitignore
 !commit.bat
+# 不忽略以下文件夹
+!libs/
 # 忽略以下文件夹
 x64/
 data/
