@@ -9,7 +9,7 @@ void PointCloud::loadXYZFile(string filepath) {
 	infile.open(filepath, ios::in);
 	if (!infile.is_open())
 	{
-		cout << "读取文件失败" << endl;
+		cout << "read file failed!" << endl;
 		return;
 	}
 	string str;

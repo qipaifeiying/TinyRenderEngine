@@ -78,7 +78,7 @@ Shader::Shader(std::string vertexPath, std::string fragmentPath)
 void Shader::Use() {
 	if (Program == 0)
 	{
-		std::cout << "未创建着色器，可能是因为shader的构造函数未执行" << std::endl;
+		std::cout << L"未创建着色器，可能是因为shader的构造函数未执行" << std::endl;
 		exit(1);
 	}
 	glUseProgram(Program);

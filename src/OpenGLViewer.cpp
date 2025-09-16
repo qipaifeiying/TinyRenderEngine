@@ -105,8 +105,8 @@ void OpenGLViewer::BindVertexArray() {
 }
 
 void OpenGLViewer::addShader() {
-    std::string vShaderPath = "vertexShaderCode.c";
-    std::string fShaderPath = "fragmentShaderCode.c";
+    std::string vShaderPath = "../shaders/default.vs";
+    std::string fShaderPath = "../shaders/default.fs";
     shader=Shader(vShaderPath, fShaderPath);
 
     //配置OpenGL如何绘制图元默认是GL_FILL,GL_LINE,GL_POINT
@@ -199,14 +199,14 @@ void key_callback(GLFWwindow* window, int key, int scannode, int action, int mod
         case GLFW_KEY_RIGHT_BRACKET:
             //GLFW_KEY_RIGHT_BRACKET /* { */ 按下}键增加点的大小
             glviewer.pSize += 2;
-            std::cout << "点的大小为：" << glviewer.pSize << std::endl;
+            std::cout << L"点的大小为：" << glviewer.pSize << std::endl;
             break;
         case GLFW_KEY_LEFT_BRACKET:
             //GLFW_KEY_RIGHT_BRACKET /* } */ 按下{键减小点的大小
             if (glviewer.pSize - 2 > 0)
             {
                 glviewer.pSize -= 2;
-                std::cout << "点的大小为：" << glviewer.pSize << std::endl;
+                std::cout << L"点的大小为：" << glviewer.pSize << std::endl;
             }
             break;
         case GLFW_KEY_SPACE:
