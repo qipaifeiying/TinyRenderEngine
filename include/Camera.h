@@ -7,47 +7,47 @@
 
 class Camera {
 public:
-	glm::vec3 cameraPos;		//Ïà»úÎ»ÖÃ
-	glm::vec3 cameraFront;		//Ïà»úÃæÏòµÄ·½Ïò µ¥Î»ÏòÁ¿
-	glm::vec3 cameraTarget;		//Ïà»ú×¢ÊÓµã 
-	glm::vec3 cameraUp;			//Ïà»úÉÏÏòÁ¿  µ¥Î»ÏòÁ¿
-	glm::vec3 lastCamUp;		//ÉÏÒ»¸öÏà»úÉÏÏòÁ¿ µ¥Î»ÏòÁ¿
-	glm::vec3 cameraRight;		//Ïà»úÓÒÏòÁ¿ µ¥Î»ÏòÁ¿
-	glm::vec3 cameraDir;		//Ïà»úÕıÏòÏòÁ¿ µ¥Î»ÏòÁ¿
-	glm::vec3 worldUp;			//ÊÀ½ç×ø±êÉÏÏòÁ¿ µ¥Î»ÏòÁ¿
-	float fov;					//Ïà»úÊÓÒ°
-	float rotSensitivy;			//Ğı×ªÁéÃô¶È
-	float zoomSensitivy;		//Ëõ·ÅÁéÃô¶È
-	float moveSensitivity;		//Í¼ÏñÆ½ÒÆÁéÃô¶È
-	float pitch;				//¸©Ñö½Ç
-	float yaw;					//Æ«º½½Ç
+	glm::vec3 cameraPos;		//ç›¸æœºä½ç½®
+	glm::vec3 cameraFront;		//ç›¸æœºé¢å‘çš„æ–¹å‘ å•ä½å‘é‡
+	glm::vec3 cameraTarget;		//ç›¸æœºæ³¨è§†ç‚¹ 
+	glm::vec3 cameraUp;			//ç›¸æœºä¸Šå‘é‡  å•ä½å‘é‡
+	glm::vec3 lastCamUp;		//ä¸Šä¸€ä¸ªç›¸æœºä¸Šå‘é‡ å•ä½å‘é‡
+	glm::vec3 cameraRight;		//ç›¸æœºå³å‘é‡ å•ä½å‘é‡
+	glm::vec3 cameraDir;		//ç›¸æœºæ­£å‘å‘é‡ å•ä½å‘é‡
+	glm::vec3 worldUp;			//ä¸–ç•Œåæ ‡ä¸Šå‘é‡ å•ä½å‘é‡
+	float fov;					//ç›¸æœºè§†é‡
+	float rotSensitivy;			//æ—‹è½¬çµæ•åº¦
+	float zoomSensitivy;		//ç¼©æ”¾çµæ•åº¦
+	float moveSensitivity;		//å›¾åƒå¹³ç§»çµæ•åº¦
+	float pitch;				//ä¿¯ä»°è§’
+	float yaw;					//åèˆªè§’
 
 	Camera();
 	/*
-	´¦Àí¹â±êÒÆ¶¯
-	xoffset¹â±êxÖáÆ«ÒÆÁ¿
-	yoffset¹â±êyÖáÆ«ÒÆÁ¿
+	å¤„ç†å…‰æ ‡ç§»åŠ¨
+	xoffsetå…‰æ ‡xè½´åç§»é‡
+	yoffsetå…‰æ ‡yè½´åç§»é‡
 	*/
 	void process_cursor_move(float xoffset, float yoffset);
-	/*´¦ÀíÊó±ê¹öÂÖ
-	* Í¨¹ıÇ°ºóÆ½ÒÆÏà»úÊµÏÖËõ·Å
-	* yoffset ¹öÂÖÒÆ¶¯Á¿
-	* scroll_sensitivy ¹öÂÖÁéÃô¶È
+	/*å¤„ç†é¼ æ ‡æ»šè½®
+	* é€šè¿‡å‰åå¹³ç§»ç›¸æœºå®ç°ç¼©æ”¾
+	* yoffset æ»šè½®ç§»åŠ¨é‡
+	* scroll_sensitivy æ»šè½®çµæ•åº¦
 	*/
 	void process_scroll(float yoffset);
 
 
-	/*¸ù¾İÊó±êÆ½ÒÆÏà»ú
-	xoffset ¹â±êxÖáÆ«ÒÆÁ¿
-	yoffset ¹â±êyÖáÆ«ÒÆÁ¿*/
+	/*æ ¹æ®é¼ æ ‡å¹³ç§»ç›¸æœº
+	xoffset å…‰æ ‡xè½´åç§»é‡
+	yoffset å…‰æ ‡yè½´åç§»é‡*/
 	//void move(float xoffset, float yoffset);
 
-	/*»ñÈ¡¹Û²ì¾ØÕó*/
+	/*è·å–è§‚å¯ŸçŸ©é˜µ*/
 	glm::mat4 get_view_matrix();
 
-	//³õÊ¼»¯Ïà»ú²ÎÊı
+	//åˆå§‹åŒ–ç›¸æœºå‚æ•°
 	void init();
 
-	/*¸üĞÂÏà»ú²ÎÊı*/
+	/*æ›´æ–°ç›¸æœºå‚æ•°*/
 	void updateCamera();
 };

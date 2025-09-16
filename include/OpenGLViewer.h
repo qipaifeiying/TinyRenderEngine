@@ -1,57 +1,58 @@
 #pragma once
+#include <glad/glad.h>;// ç®¡ç†OpenGLå‡½æ•°æŒ‡é’ˆ
 #include "shader.h"
 #include "Camera.h"
 #include "PointCloud.h"
 
 class OpenGLViewer {
 public:
-	const GLuint WIDTH = 800, HEIGHT = 600;	//´°¿Ú´óĞ¡
-	int height, width;		//´°¿Ú´óĞ¡
-	float pSize;			//»æÖÆµã´óĞ¡£¬Ä¬ÈÏÎª2
-	GLfloat lastx, lasty;	//¼ÇÂ¼ÉÏÒ»Ö¡Êó±êÎ»ÖÃ
-	glm::vec3 offset;		//µãÔÆµÄÆ½ÒÆÏòÁ¿
-	Camera camera;			//Ïà»ú
-	glm::mat4 model;		//Ä£ĞÍ¾ØÕó
-	GLfloat *vertices;		//Òª»æÖÆµÄÊı¾İ
-	GLFWwindow* window;		//´°¿Ú
-	GLuint VAO, VBO;		//¶¥µã»º³å¶ÔÏóVBOºÍ¶¥µãÊı×é¶ÔÏóVAO
-	Shader shader;			//×ÅÉ«Æ÷
-	GLuint modelLoc, viewLoc, projectionLoc;	//×ÅÉ«Æ÷±äÁ¿µØÖ·
-	long long pointNum;			//µãµÄÊıÁ¿
-	int propertyNum;			//µãµÄÊôĞÔ³¤¶È
+	const GLuint WIDTH = 800, HEIGHT = 600;	//çª—å£å¤§å°
+	int height, width;		//çª—å£å¤§å°
+	float pSize;			//ç»˜åˆ¶ç‚¹å¤§å°ï¼Œé»˜è®¤ä¸º2
+	GLfloat lastx, lasty;	//è®°å½•ä¸Šä¸€å¸§é¼ æ ‡ä½ç½®
+	glm::vec3 offset;		//ç‚¹äº‘çš„å¹³ç§»å‘é‡
+	Camera camera;			//ç›¸æœº
+	glm::mat4 model;		//æ¨¡å‹çŸ©é˜µ
+	GLfloat *vertices;		//è¦ç»˜åˆ¶çš„æ•°æ®
+	GLFWwindow* window;		//çª—å£
+	GLuint VAO, VBO;		//é¡¶ç‚¹ç¼“å†²å¯¹è±¡VBOå’Œé¡¶ç‚¹æ•°ç»„å¯¹è±¡VAO
+	Shader shader;			//ç€è‰²å™¨
+	GLuint modelLoc, viewLoc, projectionLoc;	//ç€è‰²å™¨å˜é‡åœ°å€
+	long long pointNum;			//ç‚¹çš„æ•°é‡
+	int propertyNum;			//ç‚¹çš„å±æ€§é•¿åº¦
 public:
 	OpenGLViewer();
 
-	//³õÊ¼»¯Êı¾İ
+	//åˆå§‹åŒ–æ•°æ®
 	void initData();
 	void initData(PointCloud);
 
-	//³õÊ¼»¯Ò»¸öOpenGL´°¿Ú
+	//åˆå§‹åŒ–ä¸€ä¸ªOpenGLçª—å£
 	void initializeOpenGL();
-	//°ó¶¨¶¥µãÊı×é
+	//ç»‘å®šé¡¶ç‚¹æ•°ç»„
 	void BindVertexArray();
-	//Ìí¼Ó×ÅÉ«Æ÷
+	//æ·»åŠ ç€è‰²å™¨
 	void addShader();
 
-	//»æÖÆ
+	//ç»˜åˆ¶
 	void paint();
 };
 
 extern OpenGLViewer glviewer;
 
-//º¯ÊıÔ­ĞÍ
+//å‡½æ•°åŸå‹
 /*
-* °´¼ü»Øµ÷º¯Êı£¬°´ÏÂESCÍË³ö´°¿Ú
-* GLFWwindowÖ¸Õë×÷ÎªËüµÄµÚÒ»¸ö²ÎÊı
-* keyÓÃÀ´±íÊ¾°´ÏÂµÄ°´¼ü
-* action²ÎÊı±íÊ¾Õâ¸ö°´¼üÊÇ±»°´ÏÂ»¹ÊÇÊÍ·Å
-* mode±íÊ¾ÊÇ·ñÓĞCtrl¡¢Shift¡¢Alt¡¢SuperµÈ°´Å¥µÄ²Ù×÷
-* Ò»¸ö´°¿ÚÖ»ÄÜ×¢²áÒ»¸ö°´¼ü»Øµ÷º¯Êı
+* æŒ‰é”®å›è°ƒå‡½æ•°ï¼ŒæŒ‰ä¸‹ESCé€€å‡ºçª—å£
+* GLFWwindowæŒ‡é’ˆä½œä¸ºå®ƒçš„ç¬¬ä¸€ä¸ªå‚æ•°
+* keyç”¨æ¥è¡¨ç¤ºæŒ‰ä¸‹çš„æŒ‰é”®
+* actionå‚æ•°è¡¨ç¤ºè¿™ä¸ªæŒ‰é”®æ˜¯è¢«æŒ‰ä¸‹è¿˜æ˜¯é‡Šæ”¾
+* modeè¡¨ç¤ºæ˜¯å¦æœ‰Ctrlã€Shiftã€Altã€Superç­‰æŒ‰é’®çš„æ“ä½œ
+* ä¸€ä¸ªçª—å£åªèƒ½æ³¨å†Œä¸€ä¸ªæŒ‰é”®å›è°ƒå‡½æ•°
 */
 void key_callback(GLFWwindow* window, int key, int scannode, int action, int mode);
-//Êó±ê»Øµ÷º¯Êı
+//é¼ æ ‡å›è°ƒå‡½æ•°
 void cursor_position_callback(GLFWwindow* window, double xpos, double ypos);
-//Êó±ê°´¼ü»Øµ÷º¯Êı
+//é¼ æ ‡æŒ‰é”®å›è°ƒå‡½æ•°
 void mouse_button_callback(GLFWwindow* window, int button, int action, int mods);
-//Êó±ê¹öÂÖ°´¼ü»Øµ÷º¯Êı
+//é¼ æ ‡æ»šè½®æŒ‰é”®å›è°ƒå‡½æ•°
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);

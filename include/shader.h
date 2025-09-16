@@ -4,7 +4,7 @@
 #include <fstream>
 #include <sstream>
 #include <iostream>
-#include <glad/glad.h>;// 包含glew来获取所有的必须OpenGL头文件
+#include <glad/glad.h>;// 管理OpenGL函数指针
 
 class Shader
 {
