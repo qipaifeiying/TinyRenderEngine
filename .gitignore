@@ -26,3 +26,4 @@ build/
 vcpkg_installed/
 .vs/
 .vscode/
+bin/
