@@ -2,12 +2,17 @@
 
 #include "OpenGLViewer.h"
 #include "PointCloud.h"
-
+//#include <filesystem>
 int main()
 {
+    //// 获取并打印当前路径
+    //std::filesystem::path currentPath = std::filesystem::current_path();
+    //std::cout << "当前路径（Working Directory）：" << currentPath << std::endl;
+    ////return 0;
+
     PointCloud pointCloud;
     //pointCloud.loadXYZRGBFile("data/ccap_brown_ns1.ply");
-    pointCloud.loadXYZFile("data/ccap_n.ply");
+    pointCloud.loadXYZFile(std::string(PROJECT_ROOT_DIR)+"\\data\\bun_zipper_res4.ply");
     pointCloud.normalizeMaxD();
 
     //glviewer.initData();
