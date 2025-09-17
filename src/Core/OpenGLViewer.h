@@ -1,5 +1,6 @@
-#pragma once
+﻿#pragma once
 #include <glad/glad.h>;// 管理OpenGL函数指针
+#include <GLFW/glfw3.h>
 #include "shader.h"
 #include "Camera.h"
 #include "PointCloud.h"

@@ -1,4 +1,4 @@
-#include "shader.h"
+#include "Shader.h"
 Shader::Shader() { Program = 0; }
 Shader::Shader(std::string vertexPath, std::string fragmentPath)
 {

@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.18.0)
 project(MyRenderEngine
 VERSION 1.0.0
 DESCRIPTION "NWAFU ShaoKanJie"
-LANGUAGES C CXX) 
+LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17) 
 set(CMAKE_CXX_STANDARD_REQUIRED ON) 
@@ -16,62 +16,29 @@ endif()
 # 添加cmake模块路径 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake") 
 
-# add_subdirectory(libs/glm-0.9.9.8/glm) 
+# 统一输出目录（所有子项目的库/可执行文件输出到bin目录），$<CONFIG> 生成模式debug/release
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin/$<CONFIG>)# 可执行文件
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin/$<CONFIG>)# 动态库
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin/$<CONFIG>)# 静态库
 
-include_directories( 
-    include/
-    libs/glfw-3.4.bin.WIN64/include
-    libs/glad/include
-    libs/glm-0.9.9.8/glm
-)
+# 设置一些库的路径
+set(GLFW_LIBRARY_PATH "${CMAKE_SOURCE_DIR}/libs/glfw-3.4.bin.WIN64/lib-vc2022")
 
-link_directories(
-    libs/glfw-3.4.bin.WIN64/lib-vc2022
-    )
-
-
-set(HEADERFILE
-    "include/PointCloud.h" 
-    "include/OpenGLViewer.h"
-    "include/Camera.h"
-    "include/shader.h"
-    "include/PointType.h"
-    )
-
-# 将这些头文件归类到"头文件"文件夹中（仅在IDE中可见） 
-source_group("头文件" FILES ${HEADERFILE}) 
-
-set( SOURCEFILE
-    "src/shader.cpp" 
-    "src/PointCloud.cpp" 
-    "src/OpenGLViewer.cpp" 
-    "src/Camera.cpp" 
-    "src/main.cpp"
-    )
-
-source_group("源文件" FILES ${SOURCEFILE}) 
-
-set(ALL_FILES
-    ${HEADERFILE}
-    ${SOURCEFILE}
-    )
-
-add_executable(
-    ${PROJECT_NAME}
-    ${ALL_FILES}
-    )
+# 设置头文件路径
+set(GLFW_INCLUDE_PATH "${CMAKE_SOURCE_DIR}/libs/glfw-3.4.bin.WIN64/include")
+set(GLAD_INCLUDE_PATH "${CMAKE_SOURCE_DIR}/libs/glad/include")
+set(GLM_INCLUDE_PATH "${CMAKE_SOURCE_DIR}/libs/glm-0.9.9.8/glm")
 
 # -------- glad --------
 add_library(glad STATIC
     "libs/glad/src/glad.c"
 )
+target_include_directories(glad
+    PUBLIC 
+    ${GLAD_INCLUDE_PATH}
+    )
 set_target_properties(glad PROPERTIES LINKER_LANGUAGE C)
-set_source_files_properties(glad.c PROPERTIES LANGUAGE CXX)
 
-target_link_libraries(${PROJECT_NAME} 
-glfw3
-glad
-opengl32
-)
-
-
+add_subdirectory(src/Shader)
+add_subdirectory(src/Camera)
+add_subdirectory(src/Core)

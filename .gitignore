@@ -17,6 +17,7 @@
 # !commit.bat
 # # 不忽略以下文件夹
 # !libs/
+
 # 忽略以下文件夹
 x64/
 data/
@@ -24,3 +25,4 @@ data/
 build/
 vcpkg_installed/
 .vs/
+.vscode/

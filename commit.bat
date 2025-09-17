@@ -1,6 +1,15 @@
 @echo off
 setlocal enabledelayedexpansion
 
+:: 检查是否提供了提交信息参数
+if "%1"=="" (
+    echo 请提供提交信息作为参数！
+    echo 使用方法: %0 "你的提交信息"
+    exit /b 1
+)
+
+:: 存储提交信息（支持包含空格的参数）
+set "commit_msg=%*"
 
 :: 执行Git操作
 echo 正在添加所有更改...
