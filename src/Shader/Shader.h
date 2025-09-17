@@ -5,8 +5,9 @@
 #include <sstream>
 #include <iostream>
 #include <glad/glad.h>;// 管理OpenGL函数指针
+#include "ShaderExport.h"
 
-class Shader
+class Shader_API Shader
 {
 public:
     // 程序ID
