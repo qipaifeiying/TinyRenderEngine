@@ -1,5 +1,63 @@
 cmake_minimum_required(VERSION 3.18.0) 
 
+
+# 检查vcpkg是否存在
+find_program(VCPKG_EXE "vcpkg")
+
+if(VCPKG_EXE)
+    message(STATUS "找到vcpkg: ${VCPKG_EXE}")
+    
+    # 可以进一步获取vcpkg的版本信息
+    execute_process(
+        COMMAND ${VCPKG_EXE} --version
+        OUTPUT_VARIABLE VCPKG_VERSION_OUTPUT
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+    )
+    message(STATUS "vcpkg版本: ${VCPKG_VERSION_OUTPUT}")
+
+    # 从vcpkg可执行文件路径推导安装根目录
+    get_filename_component(VCPKG_PATH ${VCPKG_EXE} DIRECTORY)
+    message(STATUS "vcpkg安装目录: ${VCPKG_PATH}")
+
+    # 构建工具链文件完整路径，在project命令之前
+    set(VCPKG_TOOLCHAIN_FILE "${VCPKG_PATH}/scripts/buildsystems/vcpkg.cmake")
+
+    # 验证工具链文件是否存在
+    if(EXISTS ${VCPKG_TOOLCHAIN_FILE})
+        # 设置CMake工具链
+        set(CMAKE_TOOLCHAIN_FILE ${VCPKG_TOOLCHAIN_FILE} CACHE STRING "vcpkg toolchain file")
+        message(STATUS "找到vcpkg工具链文件: ${VCPKG_TOOLCHAIN_FILE}")
+
+    else()
+        message(FATAL_ERROR "未找到vcpkg工具链文件，请检查vcpkg安装是否完整！")
+    endif()
+
+else()
+    message(FATAL_ERROR "未找到vcpkg，请确保vcpkg已安装并添加到系统PATH中")
+    # 可以选择在这里终止配置或使用备用方案
+    # message(WARNING "vcpkg是必需的，请先安装vcpkg")
+endif()
+
+
+# 执行vcpkg install 命令准备环境
+message(STATUS "执行命令：vcpkg install")
+execute_process(
+    COMMAND vcpkg install  # 要执行的命令
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}   # 命令执行的工作目录
+    RESULT_VARIABLE VCPKG_INSTALL_RESULT
+    ERROR_VARIABLE VCPKG_INSTALL_ERROR
+    COMMAND_ECHO STDOUT  # 实时输出 stdout 到 CMake 控制台
+    # OUTPUT_VARIABLE CMD_OUTPUT  # 存储命令的标准输出
+    )
+
+if(NOT VCPKG_INSTALL_RESULT EQUAL 0)
+    message(FATAL_ERROR 
+        "vcpkg安装依赖失败！\n"
+        "错误信息: ${VCPKG_INSTALL_ERROR}"
+        "输出:${CMD_OUTPUT}"
+    )
+endif()
+
 project(MyRenderEngine
 VERSION 1.0.0
 DESCRIPTION "NWAFU ShaoKanJie"

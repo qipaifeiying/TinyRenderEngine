@@ -1,1 +1,7 @@
-{}
+{
+  "dependencies": [
+    "assimp",
+    "glm",
+    "pcl"
+  ]
+}
