@@ -9,10 +9,10 @@
 #  ifndef Shader_API
 #    ifdef Shader_EXPORTS
         /* We are building this library */
-#      define Shader_API __declspec(dllexport)
+#      define Shader_API 
 #    else
         /* We are using this library */
-#      define Shader_API __declspec(dllimport)
+#      define Shader_API 
 #    endif
 #  endif
 

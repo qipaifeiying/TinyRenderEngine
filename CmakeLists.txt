@@ -1,6 +1,5 @@
 cmake_minimum_required(VERSION 3.18.0) 
 
-
 # 检查vcpkg是否存在
 find_program(VCPKG_EXE "vcpkg")
 
@@ -71,6 +70,9 @@ if(CMAKE_GENERATOR MATCHES "Visual Studio")
     set(CMAKE_GENERATOR_PLATFORM "x64" CACHE INTERNAL "" FORCE) 
 endif()
 
+find_package(glm CONFIG REQUIRED)
+find_package(assimp CONFIG REQUIRED)
+
 # 添加cmake模块路径 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake") 
 
@@ -85,7 +87,7 @@ set(GLFW_LIBRARY_PATH "${CMAKE_SOURCE_DIR}/libs/glfw-3.4.bin.WIN64/lib-vc2022")
 # 设置头文件路径
 set(GLFW_INCLUDE_PATH "${CMAKE_SOURCE_DIR}/libs/glfw-3.4.bin.WIN64/include")
 set(GLAD_INCLUDE_PATH "${CMAKE_SOURCE_DIR}/libs/glad/include")
-set(GLM_INCLUDE_PATH "${CMAKE_SOURCE_DIR}/libs/glm-0.9.9.8/glm")
+# set(GLM_INCLUDE_PATH "${CMAKE_SOURCE_DIR}/libs/glm-0.9.9.8/glm")
 
 # -------- glad --------
 add_library(glad STATIC

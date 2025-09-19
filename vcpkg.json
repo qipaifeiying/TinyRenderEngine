@@ -1,7 +1,6 @@
 {
   "dependencies": [
     "assimp",
-    "glm",
-    "pcl"
+    "glm"
   ]
 }

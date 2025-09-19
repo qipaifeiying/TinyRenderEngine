@@ -38,6 +38,7 @@ Shader::Shader(std::string vertexPath, std::string fragmentPath)
 	GLuint vertexShader, fragmentShader;
 	GLint success;
 	GLchar infoLog[512];
+
 	vertexShader = glCreateShader(GL_VERTEX_SHADER);
 	//编译着色器
 	glShaderSource(vertexShader, 1, &vShaderCode, NULL);

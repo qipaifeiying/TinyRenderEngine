@@ -58,9 +58,12 @@ target_include_directories(${PROJECT_NAME}
     PUBLIC 
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${GLFW_INCLUDE_PATH}
-    ${GLM_INCLUDE_PATH}
 )
 target_link_directories(${PROJECT_NAME}
     PUBLIC
     ${GLFW_LIBRARY_PATH}
-)   
+)
+target_link_libraries(${PROJECT_NAME} 
+    PUBLIC
+    glm::glm
+)

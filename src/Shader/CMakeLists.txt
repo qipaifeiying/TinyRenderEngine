@@ -20,7 +20,7 @@ set(ALL_FILES
 )
 
 
-add_library(${PROJECT_NAME} SHARED
+add_library(${PROJECT_NAME} STATIC
     ${ALL_FILES}
 )
 

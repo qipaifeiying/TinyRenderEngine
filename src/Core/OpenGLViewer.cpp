@@ -6,7 +6,7 @@ OpenGLViewer::OpenGLViewer() {
     offset = glm::vec3(0.0, 0.0, 0.0);          //点云的平移向量
     model = glm::mat4(1);                       //模型矩阵
     pointNum = 8;                               //点的数量
-    propertyNum = 6;                            //点的属性长度
+    propertyNum = 3;                            //点的属性长度
 }
 
 void OpenGLViewer::initData() {
@@ -25,14 +25,14 @@ void OpenGLViewer::initData(PointCloud pc) {
     pointNum = pc.size;
     vertices = new GLfloat[pointNum * propertyNum];
     int j = 0;
-    for (int i = 0; i < pointNum * propertyNum; i+=6)
+    for (int i = 0; i < pointNum * propertyNum; i+= propertyNum)
     {
         vertices[i] = pc.points[j].x;
         vertices[i + 1] = pc.points[j].y;
         vertices[i + 2] = pc.points[j].z;
-        vertices[i + 3] = pc.points[j].r / 255.0f;
-        vertices[i + 4] = pc.points[j].g / 255.0f;
-        vertices[i + 5] = pc.points[j].b / 255.0f;
+        //vertices[i + 3] = pc.points[j].r / 255.0f;
+        //vertices[i + 4] = pc.points[j].g / 255.0f;
+        //vertices[i + 5] = pc.points[j].b / 255.0f;
         j++;
     }
 }
@@ -90,14 +90,14 @@ void OpenGLViewer::BindVertexArray() {
 
 
     //设置顶点位置属性指针
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(GLfloat), (GLvoid*)0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, propertyNum * sizeof(GLfloat), (GLvoid*)0);
 
     //启用顶点属性
     glEnableVertexAttribArray(0);
 
-    //设置顶点颜色属性指针
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(GLfloat), (GLvoid*)(3 * sizeof(GLfloat)));
-    glEnableVertexAttribArray(1);
+    ////设置顶点颜色属性指针
+    //glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, propertyNum * sizeof(GLfloat), (GLvoid*)(3 * sizeof(GLfloat)));
+    //glEnableVertexAttribArray(1);
 
     //解绑VAO
     glBindVertexArray(0);
@@ -105,8 +105,12 @@ void OpenGLViewer::BindVertexArray() {
 }
 
 void OpenGLViewer::addShader() {
-    std::string vShaderPath = "../shaders/default.vs";
-    std::string fShaderPath = "../shaders/default.fs";
+    std::string vShaderPath = std::string(PROJECT_ROOT_DIR)+"/shaders/default.vs";
+    std::string fShaderPath = std::string(PROJECT_ROOT_DIR)+"/shaders/default.fs";
+    if (glfwGetCurrentContext() != glviewer.window) {
+        cerr << "上下文未激活或已切换！" << endl;
+        exit(1);
+    }
     shader=Shader(vShaderPath, fShaderPath);
 
     //配置OpenGL如何绘制图元默认是GL_FILL,GL_LINE,GL_POINT

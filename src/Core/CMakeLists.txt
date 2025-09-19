@@ -41,7 +41,6 @@ target_include_directories(${PROJECT_NAME}
     PUBLIC 
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${GLAD_INCLUDE_PATH}
-    ${GLM_INCLUDE_PATH}
     ${GLFW_INCLUDE_PATH}
 )
 
@@ -52,6 +51,7 @@ target_link_directories(${PROJECT_NAME}
 target_link_libraries(${PROJECT_NAME}
     glfw3
     glad
+    glm::glm
     Camera
     Shader
 )
