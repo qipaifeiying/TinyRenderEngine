@@ -66,7 +66,7 @@ void Camera::updateCamera() {
     cameraRight = glm::normalize(glm::cross(worldUp, cameraDir));
     
     cameraUp = glm::normalize(glm::cross(cameraDir, cameraRight));
-    //Е╕┌Ф·°Г⌡╦Ф°╨Д╦┼Е░▒И┤▐Д╦▌Д╦┼Ф╛║Г⌡╦Ф°╨Д╦┼Е░▒И┤▐Г └Е╓╧Х╖▓Е╓╖Д╨▌90Е╨╕Х╞╢Ф≤▌Г⌡╦Ф°╨Д╦┼Е░▒И┤▐Е▐▒Г■÷Д╨├Г©╩Х╫╛
+    //хГ╧ШоЮ╩ЗиооРа©сКио╢ноЮ╩ЗиооРа©╣д╪п╫г╢Ссз90╤хк╣цВоЮ╩ЗиооРа©╥╒иЗак╥╜в╙
     if (glm::dot(lastCamUp, cameraUp)<0) {
         worldUp = -worldUp;
         cameraUp = -cameraUp;

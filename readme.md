@@ -1,6 +1,8 @@
 # 介绍
 基于OpenGL实现的渲染引擎
 
+项目源码编码为windows默认编码GBK
+
 # 待办
 
 - [x] 结构调整
@@ -29,6 +31,8 @@
 # 项目结构
 
 应用-》场景-》渲染-》窗口和OpenGL上下文
+
+应用层（Application）→ 场景层（Scene）→ 渲染层（Renderer）→ 资源层（Resources）                          ↑                   ↑                          └——— 输入层（Input）—┘
 
 # 仓库结构
 

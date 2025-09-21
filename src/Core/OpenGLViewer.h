@@ -78,9 +78,6 @@ public:
 
 };
 
-
-
-
 // ´òÓ¡¾ØÕó
 void printMatrix4(const glm::mat4 matrix);
 // ¼ÓÔØÎÆÀí

@@ -64,8 +64,8 @@ void OpenGLViewer::initializeOpenGL() {
 
 void OpenGLViewer::addShader() {
 
-    shader=Shader("anti_aliasing.vs", "anti_aliasing.fs");
-    screenShader=Shader("aa_post.vs", "aa_post.fs");
+    shader=Shader(std::string(PROJECT_ROOT_DIR)+"/shaders/anti_aliasing.vs", std::string(PROJECT_ROOT_DIR)+"/shaders/anti_aliasing.fs");
+    screenShader=Shader(std::string(PROJECT_ROOT_DIR)+"/shaders/aa_post.vs", std::string(PROJECT_ROOT_DIR)+"/shaders/aa_post.fs");
 
     float cubeVertices[] = {
         // positions       

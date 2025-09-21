@@ -10,15 +10,15 @@ using namespace std;
 class PointCloud
 {
 public:
-	vector<PointXYZRGB> points;	//ä¿å­˜ç‚¹çš„vector
-	unsigned int size;			//ç‚¹çš„æ•°é‡
+	vector<PointXYZRGB> points;	//±£´æµãµÄvector
+	unsigned int size;			//µãµÄÊıÁ¿
 
 	PointCloud();
-	//è¯»å–XYZæ ¼å¼çš„ç‚¹äº‘ï¼Œé¢œè‰²é»˜è®¤ä¸º(255,255,255)
+	//¶ÁÈ¡XYZ¸ñÊ½µÄµãÔÆ£¬ÑÕÉ«Ä¬ÈÏÎª(255,255,255)
 	void loadXYZFile(string filepath);
-	//è¯»å–XYZRGBæ ¼å¼çš„ç‚¹äº‘
+	//¶ÁÈ¡XYZRGB¸ñÊ½µÄµãÔÆ
 	void loadXYZRGBFile(string filepath);
-	//å¯¹ç‚¹äº‘è¿›è¡Œå½’ä¸€åŒ–
+	//¶ÔµãÔÆ½øĞĞ¹éÒ»»¯
 	void normalizeMaxD();
 	void normalizeMaxXYZ();
 };

@@ -1,6 +1,5 @@
 # 忽略以下文件夹
 x64/
-data/
 .vshistory/
 build/
 vcpkg_installed/
@@ -25,7 +24,6 @@ bin/
 # # 不忽略特定文件
 # !.gitignore
 # !commit.bat
-!data/bun_zipper_res4.ply
 # # 不忽略以下文件夹
 # !libs/
 
