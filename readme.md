@@ -6,9 +6,10 @@
 # 待办
 
 - [x] 结构调整
-- [ ] 相机
-- [ ] 着色器
-- [ ] 绘制第一幅点云
+- [x] 相机
+- [x] 着色器
+- [x] 绘制第一幅点云
+- [ ] 重新设计项目架构
 - [ ] 添加场景控制
 - [ ] 模型加载
 - [ ] 灯光添加
@@ -32,14 +33,16 @@
 
 应用-》场景-》渲染-》窗口和OpenGL上下文
 
-应用层（Application）→ 场景层（Scene）→ 渲染层（Renderer）→ 资源层（Resources）                          ↑                   ↑                          └——— 输入层（Input）—┘
+应用层（Application）→ 场景层（Scene）→ 渲染层（Renderer）→ 资源层（Resources）                
+
+​                                              └——— 输入层（Input）—┘
 
 # 仓库结构
 
 ```
 MyRenderingEngine
-|-- assets              
-|   |-- models              # Meshes and textures
+|-- resources              
+|   |-- PointCloud          # 点云文件
 |   |-- scenes              # Scene description files in JSON format
 |   |-- shaders             
 |   |   |-- computeShaders  # Compute shaders for clustered forward
@@ -54,10 +57,15 @@ MyRenderingEngine
 |   |-- Glad 
 |   |-- Json c++            
 |   |-- GLI 
-|   |-- GLM 
 |   |-- stb_image 
 |   `-- SDL2 
 |-- modules                 # CMake lib setup scripts
 |-- src                     # C++ implementation files
 `-- CMakeLists.txt          # CMake build script
 ```
+
+# 参考
+
+[Angelo1211/HybridRenderingEngine: Clustered Forward/Deferred renderer with Physically Based Shading, Image Based Lighting and a whole lot of OpenGL.](https://github.com/Angelo1211/HybridRenderingEngine)
+
+![](./assets/hybridRenderEngineStructure.svg)
