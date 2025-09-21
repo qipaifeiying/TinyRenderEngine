@@ -1,59 +1,87 @@
-ï»¿#pragma once
-#include <glad/glad.h>;// ç®¡ç†OpenGLå‡½æ•°æŒ‡é’ˆ
-#include <GLFW/glfw3.h>
+#pragma once
 #include "shader.h"
 #include "Camera.h"
-#include "PointCloud.h"
+#include "stb_image.h"
+#include <vector>
+#include <GLFW/glfw3.h>
 
 class OpenGLViewer {
 public:
-	const GLuint WIDTH = 800, HEIGHT = 600;	//çª—å£å¤§å°
-	int height, width;		//çª—å£å¤§å°
-	float pSize;			//ç»˜åˆ¶ç‚¹å¤§å°ï¼Œé»˜è®¤ä¸º2
-	GLfloat lastx, lasty;	//è®°å½•ä¸Šä¸€å¸§é¼ æ ‡ä½ç½®
-	glm::vec3 offset;		//ç‚¹äº‘çš„å¹³ç§»å‘é‡
-	Camera camera;			//ç›¸æœº
-	glm::mat4 model;		//æ¨¡å‹çŸ©é˜µ
-	GLfloat *vertices;		//è¦ç»˜åˆ¶çš„æ•°æ®
-	GLFWwindow* window;		//çª—å£
-	GLuint VAO, VBO;		//é¡¶ç‚¹ç¼“å†²å¯¹è±¡VBOå’Œé¡¶ç‚¹æ•°ç»„å¯¹è±¡VAO
-	Shader shader;			//ç€è‰²å™¨
-	GLuint modelLoc, viewLoc, projectionLoc;	//ç€è‰²å™¨å˜é‡åœ°å€
-	long long pointNum;			//ç‚¹çš„æ•°é‡
-	int propertyNum;			//ç‚¹çš„å±æ€§é•¿åº¦
+	const GLuint WIDTH = 800, HEIGHT = 600;	//´°¿Ú´óĞ¡
+	int height, width;		//´°¿Ú´óĞ¡
+	float pSize;			//»æÖÆµã´óĞ¡£¬Ä¬ÈÏÎª1
+
+	GLfloat lastx, lasty;	//¼ÇÂ¼ÉÏÒ»Ö¡Êó±êÎ»ÖÃ
+	glm::vec3 offset;		//µãÔÆµÄÆ½ÒÆÏòÁ¿
+	Camera camera;			//Ïà»ú
+
+	glm::mat4 model;		//Ä£ĞÍ¾ØÕó
+
+	GLFWwindow* window;			//´°¿Ú
+	//extern glm::vec3 rotationAxis;  //ÎïÌåĞı×ªÖá
+	//extern float angle;             //ÎïÌåĞı×ª½Ç¶È
+	//GLint* index;				//¶¥µãË÷Òı
+
+	//¶¥µã»º³å¶ÔÏóVBOºÍ¶¥µãÊı×é¶ÔÏóVAO
+	GLuint cubeVAO, cubeVBO, planeVAO,planeVBO,quadVAO,quadVBO;
+	//×ÅÉ«Æ÷
+	Shader shader, screenShader;
+
+	//ÎÆÀí
+	unsigned int texture1, texture2, colorBuffer, rboDepth;
+	//Ö¡»º³å
+	unsigned int framebuffer, textureColorBufferMultiSampled, rbo, intermediateFBO, screenTexture;
+	//µãµÄÊıÁ¿
+	int pointNum;
+	std::vector<glm::vec3> lightPositions;
+	std::vector<glm::vec3> lightColors;
+	bool bloom = true;
+	bool bloomKeyPressed = false;
+	float exposure = 1.0f;
+
+
+
+	void renderQuad();
+	void renderCube();
+
 public:
 	OpenGLViewer();
-
-	//åˆå§‹åŒ–æ•°æ®
-	void initData();
-	void initData(PointCloud);
-
-	//åˆå§‹åŒ–ä¸€ä¸ªOpenGLçª—å£
+	
+	//³õÊ¼»¯Ò»¸öOpenGL´°¿Ú
 	void initializeOpenGL();
-	//ç»‘å®šé¡¶ç‚¹æ•°ç»„
-	void BindVertexArray();
-	//æ·»åŠ ç€è‰²å™¨
+
+	//Ìí¼Ó×ÅÉ«Æ÷
 	void addShader();
 
-	//ç»˜åˆ¶
+	//»æÖÆ
 	void paint();
+	/*
+	* °´¼ü»Øµ÷º¯Êı£¬°´ÏÂESCÍË³ö´°¿Ú
+	* GLFWwindowÖ¸Õë×÷ÎªËüµÄµÚÒ»¸ö²ÎÊı
+	* keyÓÃÀ´±íÊ¾°´ÏÂµÄ°´¼ü
+	* action²ÎÊı±íÊ¾Õâ¸ö°´¼üÊÇ±»°´ÏÂ»¹ÊÇÊÍ·Å
+	* mode±íÊ¾ÊÇ·ñÓĞCtrl¡¢Shift¡¢Alt¡¢SuperµÈ°´Å¥µÄ²Ù×÷
+	* Ò»¸ö´°¿ÚÖ»ÄÜ×¢²áÒ»¸ö°´¼ü»Øµ÷º¯Êı
+	*/
+	void key_callback(GLFWwindow* window, int key, int scannode, int action, int mode);
+	static void static_key_callback(GLFWwindow* window, int key, int scannode, int action, int mode);
+	//Êó±ê°´¼ü»Øµ÷º¯Êı
+	void mouse_button_callback(GLFWwindow* window, int button, int action, int mods);
+	static void static_mouse_button_callback(GLFWwindow* window, int button, int action, int mods);
+
+	//Êó±ê»Øµ÷º¯Êı
+	void cursor_position_callback(GLFWwindow* window, double xpos, double ypos);
+	static void static_cursor_position_callback(GLFWwindow* window, double xpos, double ypos);
+	//Êó±ê¹öÂÖ°´¼ü»Øµ÷º¯Êı
+	void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
+	static void static_scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
+
 };
 
-extern OpenGLViewer glviewer;
 
-//å‡½æ•°åŸå‹
-/*
-* æŒ‰é”®å›è°ƒå‡½æ•°ï¼ŒæŒ‰ä¸‹ESCé€€å‡ºçª—å£
-* GLFWwindowæŒ‡é’ˆä½œä¸ºå®ƒçš„ç¬¬ä¸€ä¸ªå‚æ•°
-* keyç”¨æ¥è¡¨ç¤ºæŒ‰ä¸‹çš„æŒ‰é”®
-* actionå‚æ•°è¡¨ç¤ºè¿™ä¸ªæŒ‰é”®æ˜¯è¢«æŒ‰ä¸‹è¿˜æ˜¯é‡Šæ”¾
-* modeè¡¨ç¤ºæ˜¯å¦æœ‰Ctrlã€Shiftã€Altã€Superç­‰æŒ‰é’®çš„æ“ä½œ
-* ä¸€ä¸ªçª—å£åªèƒ½æ³¨å†Œä¸€ä¸ªæŒ‰é”®å›è°ƒå‡½æ•°
-*/
-void key_callback(GLFWwindow* window, int key, int scannode, int action, int mode);
-//é¼ æ ‡å›è°ƒå‡½æ•°
-void cursor_position_callback(GLFWwindow* window, double xpos, double ypos);
-//é¼ æ ‡æŒ‰é”®å›è°ƒå‡½æ•°
-void mouse_button_callback(GLFWwindow* window, int button, int action, int mods);
-//é¼ æ ‡æ»šè½®æŒ‰é”®å›è°ƒå‡½æ•°
-void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
+
+
+// ´òÓ¡¾ØÕó
+void printMatrix4(const glm::mat4 matrix);
+// ¼ÓÔØÎÆÀí
+unsigned int loadTexture(std::string path);

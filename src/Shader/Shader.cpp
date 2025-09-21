@@ -1,28 +1,30 @@
-#include "Shader.h"
-Shader::Shader() { Program = 0; }
+#include "shader.h"
+
+Shader::Shader() {}
+
 Shader::Shader(std::string vertexPath, std::string fragmentPath)
 {
-	//æºç 
+	//Ô´Âë
 	std::string vertexCode;
 	std::string fragmentCode;
-	//æ–‡ä»¶æµ
+	//ÎÄ¼şÁ÷
 	std::ifstream vShaderFile;
 	std::ifstream fShaderFile;
-	//ä¿è¯ifstreamå¯¹è±¡å¯ä»¥æŠ›å‡ºå¼‚å¸¸
+	//±£Ö¤ifstream¶ÔÏó¿ÉÒÔÅ×³öÒì³£
 	vShaderFile.exceptions(std::ifstream::badbit);
 	fShaderFile.exceptions(std::ifstream::badbit);
 	try {
-		//æ‰“å¼€æ–‡ä»¶
+		//´ò¿ªÎÄ¼ş
 		vShaderFile.open(vertexPath);
 		fShaderFile.open(fragmentPath);
 		std::stringstream vShaderStream, fShaderStream;
-		// è¯»å–æ–‡ä»¶çš„ç¼“å†²å†…å®¹åˆ°æµä¸­
+		// ¶ÁÈ¡ÎÄ¼şµÄ»º³åÄÚÈİµ½Á÷ÖĞ
 		vShaderStream << vShaderFile.rdbuf();
 		fShaderStream << fShaderFile.rdbuf();
-		// å…³é—­æ–‡ä»¶
+		// ¹Ø±ÕÎÄ¼ş
 		vShaderFile.close();
 		fShaderFile.close();
-		// è½¬æ¢æµè‡³stringç±»å‹
+		// ×ª»»Á÷ÖÁstringÀàĞÍ
 		vertexCode = vShaderStream.str();
 		fragmentCode = fShaderStream.str();
 	}
@@ -30,25 +32,24 @@ Shader::Shader(std::string vertexPath, std::string fragmentPath)
 	{
 		std::cout << "ERROR::SHADER::FILE_NOT_SUCCESFULLY_READ" << std::endl;
 	}
-	//stringç±»å‹è½¬ä¸ºGLchar*
+	//stringÀàĞÍ×ªÎªGLchar*
 	const GLchar* vShaderCode = vertexCode.c_str();
 	const GLchar* fShaderCode = fragmentCode.c_str();
 
-	//åˆ›å»ºç€è‰²å™¨å¯¹è±¡
+	//´´½¨×ÅÉ«Æ÷¶ÔÏó
 	GLuint vertexShader, fragmentShader;
 	GLint success;
 	GLchar infoLog[512];
-
 	vertexShader = glCreateShader(GL_VERTEX_SHADER);
-	//ç¼–è¯‘ç€è‰²å™¨
+	//±àÒë×ÅÉ«Æ÷
 	glShaderSource(vertexShader, 1, &vShaderCode, NULL);
 	glCompileShader(vertexShader);
-	//å¤„ç†é”™è¯¯ä¿¡æ¯
+	//´¦Àí´íÎóĞÅÏ¢
 	glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
 	if (!success)
 	{
 		glGetShaderInfoLog(vertexShader, 512, NULL, infoLog);
-		std::cout << "ERROR::SHADER::VERTEX::COMPILATION_FAILED\n" << infoLog << std::endl;
+		std::cout << vertexPath << " ERROR::SHADER::VERTEX::COMPILATION_FAILED\n" << infoLog << std::endl;
 	}
 	fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
 	glShaderSource(fragmentShader, 1, &fShaderCode, NULL);
@@ -56,31 +57,155 @@ Shader::Shader(std::string vertexPath, std::string fragmentPath)
 	glGetShaderiv(fragmentShader, GL_COMPILE_STATUS, &success);
 	if (!success) {
 		glGetShaderInfoLog(fragmentShader, 512, NULL, infoLog);
-		std::cout << "ERROR::SHADER::FRAGMENT::COMPILATION_FAILED\n" << infoLog << std::endl;
+		std::cout << fragmentPath << " ERROR::SHADER::FRAGMENT::COMPILATION_FAILED\n" << infoLog << std::endl;
 	}
 
-	//åˆ›å»ºç€è‰²å™¨ç¨‹åºå¯¹è±¡
+	//´´½¨×ÅÉ«Æ÷³ÌĞò¶ÔÏó
 	Program = glCreateProgram();
-	//æ·»åŠ ç€è‰²å™¨
+	//Ìí¼Ó×ÅÉ«Æ÷
 	glAttachShader(Program, vertexShader);
 	glAttachShader(Program, fragmentShader);
 	glLinkProgram(Program);
-	//å¤„ç†é”™è¯¯ä¿¡æ¯
+	//´¦Àí´íÎóĞÅÏ¢
 	glGetProgramiv(Program, GL_LINK_STATUS, &success);
 	if (!success) {
 		glGetProgramInfoLog(Program, 512, NULL, infoLog);
 		std::cout << "ERROR::SHADER::PROGRAM::LINK_FAILED\n" << infoLog << std::endl;
 	}
 
-	//é“¾æ¥ç¨‹åºåå³å¯åˆ é™¤ç€è‰²å™¨å¯¹è±¡
+	//Á´½Ó³ÌĞòºó¼´¿ÉÉ¾³ı×ÅÉ«Æ÷¶ÔÏó
 	glDeleteShader(vertexShader);
 	glDeleteShader(fragmentShader);
 }
 void Shader::Use() {
-	if (Program == 0)
+	glUseProgram(Program);
+}
+
+void Shader::setBool(const std::string& name, bool value) const
+{
+	int loc = glGetUniformLocation(Program, name.c_str());
+	if (loc == -1)
 	{
-		std::cout << L"æœªåˆ›å»ºç€è‰²å™¨ï¼Œå¯èƒ½æ˜¯å› ä¸ºshaderçš„æ„é€ å‡½æ•°æœªæ‰§è¡Œ" << std::endl;
+		std::cout << name << " is not found" << std::endl;
 		exit(1);
 	}
-	glUseProgram(Program);
+	glUniform1i(loc, (int)value);
+}
+// ------------------------------------------------------------------------
+void Shader::setInt(const std::string& name, int value) const
+{
+	int loc = glGetUniformLocation(Program, name.c_str());
+	if (loc == -1)
+	{
+		std::cout << name << " is not found" << std::endl;
+		exit(1);
+	}
+	glUniform1i(loc, value);
+}
+// ------------------------------------------------------------------------
+void Shader::setFloat(const std::string& name, float value) const
+{
+	int loc = glGetUniformLocation(Program, name.c_str());
+	if (loc == -1)
+	{
+		std::cout << name << " is not found" << std::endl;
+		exit(1);
+	}
+	glUniform1f(loc, value);
+}
+// ------------------------------------------------------------------------
+void Shader::setVec2(const std::string& name, const glm::vec2& value) const
+{
+	int loc = glGetUniformLocation(Program, name.c_str());
+	if (loc == -1)
+	{
+		std::cout << name << " is not found" << std::endl;
+		exit(1);
+	}
+	glUniform2fv(loc, 1, &value[0]);
+}
+void Shader::setVec2(const std::string& name, float x, float y) const
+{
+	int loc = glGetUniformLocation(Program, name.c_str());
+	if (loc == -1)
+	{
+		std::cout << name << " is not found" << std::endl;
+		exit(1);
+	}
+	glUniform2f(loc, x, y);
+}
+// ------------------------------------------------------------------------
+void Shader::setVec3(const std::string& name, const glm::vec3& value) const
+{
+	int loc = glGetUniformLocation(Program, name.c_str());
+	if (loc == -1)
+	{
+		std::cout << name << " is not found" << std::endl;
+		exit(1);
+	}
+	glUniform3fv(loc, 1, &value[0]);
+}
+void Shader::setVec3(const std::string& name, float x, float y, float z) const
+{
+	int loc = glGetUniformLocation(Program, name.c_str());
+	if (loc == -1)
+	{
+		std::cout << name << " is not found" << std::endl;
+		exit(1);
+	}
+	glUniform3f(loc, x, y, z);
+}
+// ------------------------------------------------------------------------
+void Shader::setVec4(const std::string& name, const glm::vec4& value) const
+{
+	int loc = glGetUniformLocation(Program, name.c_str());
+	if (loc == -1)
+	{
+		std::cout << name << " is not found" << std::endl;
+		exit(1);
+	}
+	glUniform4fv(loc, 1, &value[0]);
+}
+void Shader::setVec4(const std::string& name, float x, float y, float z, float w) const
+{
+	int loc = glGetUniformLocation(Program, name.c_str());
+	if (loc == -1)
+	{
+		std::cout << name << " is not found" << std::endl;
+		exit(1);
+	}
+	glUniform4f(loc, x, y, z, w);
+}
+// ------------------------------------------------------------------------
+void Shader::setMat2(const std::string& name, const glm::mat2& mat) const
+{
+	int loc = glGetUniformLocation(Program, name.c_str());
+	if (loc == -1)
+	{
+		std::cout << name << " is not found" << std::endl;
+		exit(1);
+	}
+	glUniformMatrix2fv(loc, 1, GL_FALSE, &mat[0][0]);
+}
+// ------------------------------------------------------------------------
+void Shader::setMat3(const std::string& name, const glm::mat3& mat) const
+{
+	int loc = glGetUniformLocation(Program, name.c_str());
+	if (loc == -1)
+	{
+		std::cout << name << " is not found" << std::endl;
+		exit(1);
+	}
+	glUniformMatrix3fv(loc, 1, GL_FALSE, &mat[0][0]);
+}
+// ------------------------------------------------------------------------
+void Shader::setMat4(const std::string& name, const glm::mat4& mat) const
+{
+	int loc = glGetUniformLocation(Program, name.c_str());
+	if (loc == -1)
+	{
+		std::cout << name << " is not found" << std::endl;
+		exit(1);
+	}
+	glUniformMatrix4fv(loc, 1, GL_FALSE, &mat[0][0]);
 }

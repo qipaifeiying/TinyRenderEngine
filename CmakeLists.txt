@@ -37,30 +37,11 @@ else()
     # message(WARNING "vcpkg是必需的，请先安装vcpkg")
 endif()
 
-
-# 执行vcpkg install 命令准备环境
-message(STATUS "执行命令：vcpkg install")
-execute_process(
-    COMMAND vcpkg install  # 要执行的命令
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}   # 命令执行的工作目录
-    RESULT_VARIABLE VCPKG_INSTALL_RESULT
-    ERROR_VARIABLE VCPKG_INSTALL_ERROR
-    COMMAND_ECHO STDOUT  # 实时输出 stdout 到 CMake 控制台
-    # OUTPUT_VARIABLE CMD_OUTPUT  # 存储命令的标准输出
-    )
-
-if(NOT VCPKG_INSTALL_RESULT EQUAL 0)
-    message(FATAL_ERROR 
-        "vcpkg安装依赖失败！\n"
-        "错误信息: ${VCPKG_INSTALL_ERROR}"
-        "输出:${CMD_OUTPUT}"
-    )
-endif()
-
 project(MyRenderEngine
 VERSION 1.0.0
 DESCRIPTION "NWAFU ShaoKanJie"
 LANGUAGES C CXX)
+
 
 set(CMAKE_CXX_STANDARD 17) 
 set(CMAKE_CXX_STANDARD_REQUIRED ON) 
@@ -70,8 +51,58 @@ if(CMAKE_GENERATOR MATCHES "Visual Studio")
     set(CMAKE_GENERATOR_PLATFORM "x64" CACHE INTERNAL "" FORCE) 
 endif()
 
+find_package(glm CONFIG)
+if(NOT glm_FOUND)
+    # 执行vcpkg install 命令准备环境
+    message(STATUS "执行命令：vcpkg install")
+    execute_process(
+        COMMAND vcpkg install  # 要执行的命令
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}   # 命令执行的工作目录
+        RESULT_VARIABLE VCPKG_INSTALL_RESULT
+        ERROR_VARIABLE VCPKG_INSTALL_ERROR
+        COMMAND_ECHO STDOUT  # 实时输出 stdout 到 CMake 控制台
+        # OUTPUT_VARIABLE CMD_OUTPUT  # 存储命令的标准输出
+        )
+
+    if(NOT VCPKG_INSTALL_RESULT EQUAL 0)
+        message(FATAL_ERROR 
+            "vcpkg安装依赖失败！\n"
+            "错误信息: ${VCPKG_INSTALL_ERROR}"
+            "输出:${CMD_OUTPUT}"
+        )
+    endif()
+else()
+    message( "glm found")
+endif()
+
+find_package(assimp CONFIG)
+
+if(NOT assimp_FOUND)
+    # 执行vcpkg install 命令准备环境
+    message(STATUS "执行命令：vcpkg install")
+    execute_process(
+        COMMAND vcpkg install  # 要执行的命令
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}   # 命令执行的工作目录
+        RESULT_VARIABLE VCPKG_INSTALL_RESULT
+        ERROR_VARIABLE VCPKG_INSTALL_ERROR
+        COMMAND_ECHO STDOUT  # 实时输出 stdout 到 CMake 控制台
+        # OUTPUT_VARIABLE CMD_OUTPUT  # 存储命令的标准输出
+        )
+
+    if(NOT VCPKG_INSTALL_RESULT EQUAL 0)
+        message(FATAL_ERROR 
+            "vcpkg安装依赖失败！\n"
+            "错误信息: ${VCPKG_INSTALL_ERROR}"
+            "输出:${CMD_OUTPUT}"
+        )
+    endif()
+else()
+    message( "assimp found")
+endif()
+
 find_package(glm CONFIG REQUIRED)
 find_package(assimp CONFIG REQUIRED)
+
 
 # 添加cmake模块路径 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake") 
@@ -98,6 +129,7 @@ target_include_directories(glad
     ${GLAD_INCLUDE_PATH}
     )
 set_target_properties(glad PROPERTIES LINKER_LANGUAGE C)
+
 
 add_subdirectory(src/Shader)
 add_subdirectory(src/Camera)
