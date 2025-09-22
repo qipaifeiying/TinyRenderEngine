@@ -1,11 +1,13 @@
 cmake_minimum_required(VERSION 3.18.0)
 
-project(MyRenderEngine LANGUAGES C CXX)
+project(RenderEngine LANGUAGES C CXX)
 
 set(HEADERFILE
     "PointCloud.h"
     "OpenGLViewer.h"
     "PointType.h"
+    "DisplayManager.h"
+    "InputManager.h"
 )
 
 # 将这些头文件归类到"头文件"文件夹中（仅在IDE中可见） 
@@ -15,7 +17,8 @@ set( SOURCEFILE
     "main.cpp"
     "PointCloud.cpp"
     "OpenGLViewer.cpp"
-    # "${CMAKE_SOURCE_DIR}/libs/glad/src/glad.c"
+    "InputManager.cpp"
+    "DisplayManager.cpp"
 )
 
 source_group("源文件" FILES ${SOURCEFILE}) 
@@ -38,7 +41,7 @@ target_compile_definitions(${PROJECT_NAME}
 )
 
 target_include_directories(${PROJECT_NAME}
-    PUBLIC 
+    PRIVATE 
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${GLAD_INCLUDE_PATH}
     ${GLFW_INCLUDE_PATH}

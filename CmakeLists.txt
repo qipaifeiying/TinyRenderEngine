@@ -43,7 +43,7 @@ DESCRIPTION "NWAFU ShaoKanJie"
 LANGUAGES C CXX)
 
 
-set(CMAKE_CXX_STANDARD 17) 
+set(CMAKE_CXX_STANDARD 14) 
 set(CMAKE_CXX_STANDARD_REQUIRED ON) 
 
 # 全局设置 x64 架构（仅对 Visual Studio 生效） 
@@ -56,7 +56,7 @@ find_package(assimp CONFIG)
 
 if(NOT glm_FOUND OR NOT assimp_FOUND)
     # 执行vcpkg install 命令准备环境
-    message(STATUS "执行命令：vcpkg install --clean-buildtrees-after-build")
+    message(STATUS "执行命令：vcpkg install --clean-buildtrees-after-build 安装依赖环境")
     execute_process(
         COMMAND vcpkg install --clean-buildtrees-after-build # 要执行的命令
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}   # 命令执行的工作目录
@@ -73,13 +73,11 @@ if(NOT glm_FOUND OR NOT assimp_FOUND)
             "输出:${CMD_OUTPUT}"
         )
     endif()
+    find_package(glm CONFIG REQUIRED)
+    find_package(assimp CONFIG REQUIRED)
 else()
     message( "FOUND glm assimp")
 endif()
-
-
-find_package(glm CONFIG REQUIRED)
-find_package(assimp CONFIG REQUIRED)
 
 
 # 添加cmake模块路径 
@@ -111,5 +109,5 @@ set_target_properties(glad PROPERTIES LINKER_LANGUAGE C)
 
 add_subdirectory(src/Shader)
 add_subdirectory(src/Camera)
-add_subdirectory(src/Core)
+add_subdirectory(src/RenderEngine)
 add_subdirectory(examples/PointCloudViewer)

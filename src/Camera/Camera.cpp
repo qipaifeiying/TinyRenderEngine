@@ -8,15 +8,21 @@ Camera::Camera() {
     moveSensitivity = 0.01;
     rotSensitivy = 0.3;
     zoomSensitivy = 0.005;
-    yaw = 90.0;
-    pitch = 0;
     fov = 45;
 
     cameraFront = glm::normalize(cameraTarget - cameraPos);
+    yaw = 90.0;
+    pitch = 0;
     cameraDir = -cameraFront;
     cameraRight = glm::normalize(glm::cross(worldUp, cameraDir));
     cameraUp = glm::normalize(glm::cross(cameraDir, cameraRight));
     lastCamUp = cameraUp;
+}
+float Camera::getPitch(glm::vec3 front) {
+    return glm::degrees(glm::asin(front.y));
+}
+float Camera::getYaw(glm::vec3 front, float pitch) {
+    return glm::degrees(glm::acos(front.x / cos(glm::radians(pitch))));
 }
 void Camera::init() {
     cameraPos = glm::vec3(0, 0, 3);
@@ -24,6 +30,7 @@ void Camera::init() {
     cameraTarget = glm::vec3(0, 0, 0);
     updateCamera();
 }
+
 void Camera::process_cursor_move(float xoffset, float yoffset)
 {
     pitch -= yoffset * rotSensitivy;
@@ -33,8 +40,8 @@ void Camera::process_cursor_move(float xoffset, float yoffset)
     if (yaw < -360) {
         yaw += 360;
     }
-    if (pitch > 360) {
-        pitch -= 360;
+    if (pitch >= 90) {
+        pitch = 89;
     }
     if (pitch < -360) {
         pitch += 360;
@@ -55,6 +62,7 @@ void Camera::process_scroll(float yoffset) {
     cameraTarget += offset;
     updateCamera();
 }
+
 glm::mat4 Camera::get_view_matrix() {
     glm::mat4 view;
     view = glm::lookAt(cameraPos, cameraTarget, worldUp);
@@ -66,7 +74,7 @@ void Camera::updateCamera() {
     cameraRight = glm::normalize(glm::cross(worldUp, cameraDir));
     
     cameraUp = glm::normalize(glm::cross(cameraDir, cameraRight));
-    //Èç¹ûÏà»úÉÏÏòÁ¿ÓëÉÏ´ÎÏà»úÉÏÏòÁ¿µÄ¼Ð½Ç´óÓÚ90¶ÈËµÃ÷Ïà»úÉÏÏòÁ¿·¢ÉúÁË·­×ª
+    //å¦‚æžœç›¸æœºä¸Šå‘é‡ä¸Žä¸Šæ¬¡ç›¸æœºä¸Šå‘é‡çš„å¤¹è§’å¤§äºŽ90åº¦è¯´æ˜Žç›¸æœºä¸Šå‘é‡å‘ç”Ÿäº†ç¿»è½¬
     if (glm::dot(lastCamUp, cameraUp)<0) {
         worldUp = -worldUp;
         cameraUp = -cameraUp;
