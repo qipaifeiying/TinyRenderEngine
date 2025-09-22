@@ -56,9 +56,9 @@ find_package(assimp CONFIG)
 
 if(NOT glm_FOUND OR NOT assimp_FOUND)
     # 执行vcpkg install 命令准备环境
-    message(STATUS "执行命令：vcpkg install")
+    message(STATUS "执行命令：vcpkg install --clean-buildtrees-after-build")
     execute_process(
-        COMMAND vcpkg install  # 要执行的命令
+        COMMAND vcpkg install --clean-buildtrees-after-build # 要执行的命令
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}   # 命令执行的工作目录
         RESULT_VARIABLE VCPKG_INSTALL_RESULT
         ERROR_VARIABLE VCPKG_INSTALL_ERROR
