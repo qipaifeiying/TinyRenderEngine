@@ -7,66 +7,83 @@
 #include <string>
 //相机接口
 class ICamera {
-	virtual glm::mat4 get_view_matrix() = 0;
+public:
+	//获取观察矩阵
+	virtual glm::mat4 getViewMatrix() = 0;
+	//获取投影矩阵
+	virtual glm::mat4 getPerspectiveMatrix() = 0;
+	//设置相机位置
+	virtual void setPosition(const glm::vec3& position) = 0;
+	//获取相机位置
+	virtual glm::vec3 getPosition() = 0;
+	//获取相机前方向
+	virtual glm::vec3 getFront() = 0;
+	//获取相机右方向
+	virtual glm::vec3 getRight() = 0;
+	//获取俯仰角
+	virtual float getPitch()=0;
+	//获取偏航角
+	virtual float getYaw()=0;
+	//设置俯仰角
+	virtual void setPitch(const float& p)=0;
+	//设置偏航角
+	virtual void setYaw(const float& y)=0;
 
 };
+
 class Camera:public ICamera{
-public:
+private:
 	glm::vec3 cameraPos;		//相机位置
-	glm::vec3 cameraFront;		//相机面向的方向 单位向量
-	glm::vec3 cameraTarget;		//相机注视点 
-	glm::vec3 cameraUp;			//相机上向量  单位向量
-	glm::vec3 lastCamUp;		//上一个相机上向量 单位向量
-	glm::vec3 cameraRight;		//相机右向量 单位向量
-	glm::vec3 cameraDir;		//相机正向向量 单位向量
-	glm::vec3 worldUp;			//世界坐标上向量 单位向量
+	glm::vec3 cameraTarget;		//相机注视点
+	glm::vec3 cameraFront;		//相机面向的方向	单位向量
+	glm::vec3 cameraUp;			//相机上向量		单位向量
+	glm::vec3 cameraRight;		//相机右向量		单位向量
+	glm::vec3 worldUp;			//世界坐标上向量	单位向量
 	float fov;					//相机视野
-	float rotSensitivy;			//旋转灵敏度
-	float zoomSensitivy;		//缩放灵敏度
-	float moveSensitivity;		//图像平移灵敏度
 	float pitch;				//俯仰角
 	float yaw;					//偏航角
-	std::set<std::string> keyPressed; //维护按键状态
+	float nearClip, farClip;	//近平面远平面
+	float aspect;				//宽高比
+	bool dirty;					//相机参数是否改变
+public:
+	//构造函数：初始观察方向沿-z轴
 	Camera();
-	/*
-	处理光标移动
-	xoffset光标x轴偏移量
-	yoffset光标y轴偏移量
-	*/
-	void process_cursor_move(float xoffset, float yoffset);
-
-	/*处理鼠标滚轮
-	* 通过前后平移相机实现缩放
-	* yoffset 滚轮移动量
-	* scroll_sensitivy 滚轮灵敏度
-	*/
-	void process_scroll(float yoffset);
-
-	/*根据键盘输入平移相机
-	*/
-	void process_keyboard();
-
-	// 维护键盘按键状态
-	void press_key(std::string str);
-	void release_key(std::string str);
 	
-	//计算俯仰角
-	float Camera::getPitch(glm::vec3 front);
-	//计算偏航角
-	float Camera::getYaw(glm::vec3 front, float pitch);
+	//获取俯仰角
+	float getPitch() {
+		return pitch;
+	}
+	//获取偏航角
+	float getYaw() {
+		return yaw;
+	}
+	//设置俯仰角
+	void setPitch(const float& p) {
+		pitch=p;
+		dirty = true;
+	}
+	//设置偏航角
+	void setYaw(const float& y) {
+		yaw=y;
+		dirty = true;
+	}
 
-	/*根据鼠标平移相机
-	xoffset 光标x轴偏移量
-	yoffset 光标y轴偏移量*/
-	//void move(float xoffset, float yoffset);
+	//计算观察矩阵
+	glm::mat4 getViewMatrix();
+	//计算投影矩阵
+	glm::mat4 getPerspectiveMatrix();
 
-	/*获取观察矩阵*/
-	glm::mat4 get_view_matrix();
-
-	//初始化相机参数
-	void init();
-
+	//设置相机位置
+	void setPosition(const glm::vec3& position);
+	//获取相机位置
+	glm::vec3 getPosition() { return cameraPos; };
+	
+	//获取相机前方向
+	glm::vec3 getFront() { return cameraFront; };
+	//获取相机右方向
+	glm::vec3 getRight() { return cameraRight; };
 	/*更新相机参数*/
 	void updateCamera();
-
+	// 复位相机参数
+	void init();
 };

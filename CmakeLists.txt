@@ -53,8 +53,9 @@ endif()
 
 find_package(glm CONFIG)
 find_package(assimp CONFIG)
+find_package(sdl3 CONFIG)
 
-if(NOT glm_FOUND OR NOT assimp_FOUND)
+if(NOT glm_FOUND OR NOT assimp_FOUND OR NOT sdl3_FOUND)
     # 执行vcpkg install 命令准备环境
     message(STATUS "执行命令：vcpkg install --clean-buildtrees-after-build 安装依赖环境")
     execute_process(
@@ -75,8 +76,9 @@ if(NOT glm_FOUND OR NOT assimp_FOUND)
     endif()
     find_package(glm CONFIG REQUIRED)
     find_package(assimp CONFIG REQUIRED)
+    find_package(sdl3 CONFIG REQUIRED)
 else()
-    message( "FOUND glm assimp")
+    message( "FOUND glm assimp sdl3")
 endif()
 
 
@@ -110,4 +112,6 @@ set_target_properties(glad PROPERTIES LINKER_LANGUAGE C)
 add_subdirectory(src/Shader)
 add_subdirectory(src/Camera)
 add_subdirectory(src/RenderEngine)
+add_subdirectory(src/DisplayManager)
+add_subdirectory(src/InputManager)
 add_subdirectory(examples/PointCloudViewer)

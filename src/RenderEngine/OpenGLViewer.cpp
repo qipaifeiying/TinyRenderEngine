@@ -221,7 +221,7 @@ void OpenGLViewer::paint() {
 	
         shader.Use();
         shader.setMat4("projection", projection);
-        shader.setMat4("view", camera.get_view_matrix());
+        shader.setMat4("view", camera.getViewMatrix());
         shader.setMat4("model", model);
 
         glBindVertexArray(cubeVAO);

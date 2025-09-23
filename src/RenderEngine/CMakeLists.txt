@@ -1,13 +1,13 @@
 cmake_minimum_required(VERSION 3.18.0)
 
-project(RenderEngine LANGUAGES C CXX)
+project(RenderEngine 
+LANGUAGES C CXX)
 
 set(HEADERFILE
     "PointCloud.h"
     "OpenGLViewer.h"
     "PointType.h"
-    "DisplayManager.h"
-    "InputManager.h"
+    "CameraController.h"
 )
 
 # 将这些头文件归类到"头文件"文件夹中（仅在IDE中可见） 
@@ -17,8 +17,7 @@ set( SOURCEFILE
     "main.cpp"
     "PointCloud.cpp"
     "OpenGLViewer.cpp"
-    "InputManager.cpp"
-    "DisplayManager.cpp"
+    "CameraController.cpp"
 )
 
 source_group("源文件" FILES ${SOURCEFILE}) 
@@ -45,6 +44,7 @@ target_include_directories(${PROJECT_NAME}
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${GLAD_INCLUDE_PATH}
     ${GLFW_INCLUDE_PATH}
+    ${CMAKE_SOURCE_DIR}/src/InputManager
 )
 
 target_link_directories(${PROJECT_NAME}
@@ -57,4 +57,6 @@ target_link_libraries(${PROJECT_NAME}
     glm::glm
     Camera
     Shader
+    DisplayManager
+    InputManager
 )

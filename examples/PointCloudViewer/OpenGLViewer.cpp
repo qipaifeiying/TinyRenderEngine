@@ -2,11 +2,11 @@
 OpenGLViewer glviewer;
 
 OpenGLViewer::OpenGLViewer() {
-    pSize = 2;                                  //»æÖÆµã´óĞ¡£¬Ä¬ÈÏÎª2
-    offset = glm::vec3(0.0, 0.0, 0.0);          //µãÔÆµÄÆ½ÒÆÏòÁ¿
-    model = glm::mat4(1);                       //Ä£ĞÍ¾ØÕó
-    pointNum = 8;                               //µãµÄÊıÁ¿
-    propertyNum = 3;                            //µãµÄÊôĞÔ³¤¶È
+    pSize = 2;                                  //ç»˜åˆ¶ç‚¹å¤§å°ï¼Œé»˜è®¤ä¸º2
+    offset = glm::vec3(0.0, 0.0, 0.0);          //ç‚¹äº‘çš„å¹³ç§»å‘é‡
+    model = glm::mat4(1);                       //æ¨¡å‹çŸ©é˜µ
+    pointNum = 8;                               //ç‚¹çš„æ•°é‡
+    propertyNum = 3;                            //ç‚¹çš„å±æ€§é•¿åº¦
 }
 
 void OpenGLViewer::initData() {
@@ -38,16 +38,16 @@ void OpenGLViewer::initData(PointCloud pc) {
 }
 void OpenGLViewer::initializeOpenGL() {
     glfwInit();
-    //Ê¹ÓÃµÄOpenGL°æ±¾ÊÇ3.3
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);//¸æËßglfwOpenGLÖ÷°æ±¾3
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);//¸æËßglfwOpenGL´Î°æ±¾3
-    //Ê¹ÓÃºËĞÄÄ£Ê½
+    //ä½¿ç”¨çš„OpenGLç‰ˆæœ¬æ˜¯3.3
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);//å‘Šè¯‰glfwOpenGLä¸»ç‰ˆæœ¬3
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);//å‘Šè¯‰glfwOpenGLæ¬¡ç‰ˆæœ¬3
+    //ä½¿ç”¨æ ¸å¿ƒæ¨¡å¼
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-    //ÉèÖÃÊÇ·ñÔÊĞíµ÷Õû´°¿Ú
+    //è®¾ç½®æ˜¯å¦å…è®¸è°ƒæ•´çª—å£
     glfwWindowHint(GLFW_RESIZABLE, GL_TRUE);
     //glfwWindowHint(GLFW_RESIZABLE, GL_FALSE);
 
-    //´´½¨Ò»¸ö´°¿Ú¶ÔÏó
+    //åˆ›å»ºä¸€ä¸ªçª—å£å¯¹è±¡
     window = glfwCreateWindow(WIDTH, HEIGHT, "LearnOpenGL", nullptr, nullptr);
     if (window == nullptr)
     {
@@ -55,7 +55,7 @@ void OpenGLViewer::initializeOpenGL() {
         glfwTerminate();
         //return -1;
     }
-    //Í¨ÖªGLFW½«ÎÒÃÇ´°¿ÚµÄÉÏÏÂÎÄÉèÖÃÎªµ±Ç°Ïß³ÌµÄÖ÷ÉÏÏÂÎÄ
+    //é€šçŸ¥GLFWå°†æˆ‘ä»¬çª—å£çš„ä¸Šä¸‹æ–‡è®¾ç½®ä¸ºå½“å‰çº¿ç¨‹çš„ä¸»ä¸Šä¸‹æ–‡
     glfwMakeContextCurrent(window);
 
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
@@ -66,40 +66,40 @@ void OpenGLViewer::initializeOpenGL() {
 }
 
 void OpenGLViewer::BindVertexArray() {
-    //Ê¹ÓÃglGenBuffersº¯ÊıºÍÒ»¸ö»º³åIDÉú³ÉÒ»¸ö¶¥µã»º³å¶ÔÏóVBOºÍ¶¥µãÊı×é¶ÔÏóVAO
+    //ä½¿ç”¨glGenBufferså‡½æ•°å’Œä¸€ä¸ªç¼“å†²IDç”Ÿæˆä¸€ä¸ªé¡¶ç‚¹ç¼“å†²å¯¹è±¡VBOå’Œé¡¶ç‚¹æ•°ç»„å¯¹è±¡VAO
     glGenVertexArrays(1, &VAO);
     glGenBuffers(1, &VBO);
-    //°ó¶¨VAO
+    //ç»‘å®šVAO
     glBindVertexArray(VAO);
 
-    //Ê¹ÓÃglBindBufferº¯Êı°ÑĞÂ´´½¨µÄ»º³å°ó¶¨µ½GL_ARRAY_BUFFERÄ¿±êÉÏ
+    //ä½¿ç”¨glBindBufferå‡½æ•°æŠŠæ–°åˆ›å»ºçš„ç¼“å†²ç»‘å®šåˆ°GL_ARRAY_BUFFERç›®æ ‡ä¸Š
     glBindBuffer(GL_ARRAY_BUFFER, VBO);
 
     /*
-    °ÑÖ®Ç°¶¨ÒåµÄ¶¥µãÊı¾İ¸´ÖÆµ½»º³åµÄÄÚ´æ
-    µÚÒ»¸ö²ÎÊıÊÇÄ¿±ê»º³åµÄÀàĞÍ
-    µÚ¶ş¸ö²ÎÊıÖ¸¶¨´«ÊäÊı¾İµÄ´óĞ¡(ÒÔ×Ö½ÚÎªµ¥Î»)
-    µÚÈı¸ö²ÎÊıÊÇÎÒÃÇÏ£Íû·¢ËÍµÄÊµ¼ÊÊı¾İ
-    µÚËÄ¸ö²ÎÊıÖ¸¶¨ÁËÎÒÃÇÏ£ÍûÏÔ¿¨ÈçºÎ¹ÜÀí¸ø¶¨µÄÊı¾İ
-    ÓĞÈıÖÖĞÎÊ½£º
-    GL_STATIC_DRAW £ºÊı¾İ²»»á»ò¼¸ºõ²»»á¸Ä±ä¡£
-    GL_DYNAMIC_DRAW£ºÊı¾İ»á±»¸Ä±äºÜ¶à¡£
-    GL_STREAM_DRAW £ºÊı¾İÃ¿´Î»æÖÆÊ±¶¼»á¸Ä±ä¡£
+    æŠŠä¹‹å‰å®šä¹‰çš„é¡¶ç‚¹æ•°æ®å¤åˆ¶åˆ°ç¼“å†²çš„å†…å­˜
+    ç¬¬ä¸€ä¸ªå‚æ•°æ˜¯ç›®æ ‡ç¼“å†²çš„ç±»å‹
+    ç¬¬äºŒä¸ªå‚æ•°æŒ‡å®šä¼ è¾“æ•°æ®çš„å¤§å°(ä»¥å­—èŠ‚ä¸ºå•ä½)
+    ç¬¬ä¸‰ä¸ªå‚æ•°æ˜¯æˆ‘ä»¬å¸Œæœ›å‘é€çš„å®é™…æ•°æ®
+    ç¬¬å››ä¸ªå‚æ•°æŒ‡å®šäº†æˆ‘ä»¬å¸Œæœ›æ˜¾å¡å¦‚ä½•ç®¡ç†ç»™å®šçš„æ•°æ®
+    æœ‰ä¸‰ç§å½¢å¼ï¼š
+    GL_STATIC_DRAW ï¼šæ•°æ®ä¸ä¼šæˆ–å‡ ä¹ä¸ä¼šæ”¹å˜ã€‚
+    GL_DYNAMIC_DRAWï¼šæ•°æ®ä¼šè¢«æ”¹å˜å¾ˆå¤šã€‚
+    GL_STREAM_DRAW ï¼šæ•°æ®æ¯æ¬¡ç»˜åˆ¶æ—¶éƒ½ä¼šæ”¹å˜ã€‚
     */
     glBufferData(GL_ARRAY_BUFFER, sizeof(GLfloat)* pointNum * propertyNum, vertices, GL_STATIC_DRAW);
 
 
-    //ÉèÖÃ¶¥µãÎ»ÖÃÊôĞÔÖ¸Õë
+    //è®¾ç½®é¡¶ç‚¹ä½ç½®å±æ€§æŒ‡é’ˆ
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, propertyNum * sizeof(GLfloat), (GLvoid*)0);
 
-    //ÆôÓÃ¶¥µãÊôĞÔ
+    //å¯ç”¨é¡¶ç‚¹å±æ€§
     glEnableVertexAttribArray(0);
 
-    ////ÉèÖÃ¶¥µãÑÕÉ«ÊôĞÔÖ¸Õë
+    ////è®¾ç½®é¡¶ç‚¹é¢œè‰²å±æ€§æŒ‡é’ˆ
     //glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, propertyNum * sizeof(GLfloat), (GLvoid*)(3 * sizeof(GLfloat)));
     //glEnableVertexAttribArray(1);
 
-    //½â°óVAO
+    //è§£ç»‘VAO
     glBindVertexArray(0);
 
 }
@@ -108,20 +108,20 @@ void OpenGLViewer::addShader() {
     std::string vShaderPath = std::string(PROJECT_ROOT_DIR)+"/examples/PointCloudViewer/shaders/default.vs";
     std::string fShaderPath = std::string(PROJECT_ROOT_DIR)+"/examples/PointCloudViewer/shaders/default.fs";
     if (glfwGetCurrentContext() != glviewer.window) {
-        cerr << "ÉÏÏÂÎÄÎ´¼¤»î»òÒÑÇĞ»»£¡" << endl;
+        cerr << "ä¸Šä¸‹æ–‡æœªæ¿€æ´»æˆ–å·²åˆ‡æ¢ï¼" << endl;
         exit(1);
     }
     shader=Shader(vShaderPath, fShaderPath);
 
-    //ÅäÖÃOpenGLÈçºÎ»æÖÆÍ¼ÔªÄ¬ÈÏÊÇGL_FILL,GL_LINE,GL_POINT
+    //é…ç½®OpenGLå¦‚ä½•ç»˜åˆ¶å›¾å…ƒé»˜è®¤æ˜¯GL_FILL,GL_LINE,GL_POINT
     //glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
-    //¹Û²ì¾ØÕó
+    //è§‚å¯ŸçŸ©é˜µ
     //glm::mat4 view(1);
     //view = glm::translate(view, glm::vec3(0, 0, -10.0));
 
 
-    //»ñÈ¡±äÁ¿µØÖ·
+    //è·å–å˜é‡åœ°å€
     
     modelLoc = glGetUniformLocation(shader.Program, "model");
     viewLoc = glGetUniformLocation(shader.Program, "view");
@@ -134,57 +134,57 @@ void OpenGLViewer::paint() {
     
     while (!glfwWindowShouldClose(window))
     {
-        //´Óglfw»ñÈ¡¿íºÍ¸ß
+        //ä»glfwè·å–å®½å’Œé«˜
         glfwGetFramebufferSize(window, &width, &height);
-        //ÉèÖÃÊÓ¿ÚµÄ´óĞ¡
+        //è®¾ç½®è§†å£çš„å¤§å°
         glViewport(0, 0, width, height);
 
-        //ÊÂ¼ş´¦Àíº¯Êı
+        //äº‹ä»¶å¤„ç†å‡½æ•°
         glfwPollEvents();
 
-        //¸üĞÂµãµÄ´óĞ¡
+        //æ›´æ–°ç‚¹çš„å¤§å°
         glPointSize(pSize);
 
-        //äÖÈ¾Ö¸Áî
-        //ÉèÖÃÇå¿ÕÆÁÄ»µÄÑÕÉ«Ä¬ÈÏºÚÉ«
+        //æ¸²æŸ“æŒ‡ä»¤
+        //è®¾ç½®æ¸…ç©ºå±å¹•çš„é¢œè‰²é»˜è®¤é»‘è‰²
         glClearColor(0.2, 0.3, 0.3, 1.0);
-        //Çå¿ÕÆÁÄ»ºÍÉî¶È»º³å
+        //æ¸…ç©ºå±å¹•å’Œæ·±åº¦ç¼“å†²
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        //Ïà»ú£¨¹Û²ì£©Î»ÖÃ
+        //ç›¸æœºï¼ˆè§‚å¯Ÿï¼‰ä½ç½®
         glm::mat4 view;
-        view = camera.get_view_matrix();
+        view = camera.getViewMatrix();
         //view = glm::lookAt(cameraPos, glm::vec3(0.0, 0.0, 0.0), worldUp);
-        //Í¶Ó°¾ØÕó
-        glm::mat4 projection = glm::perspective((float)glm::radians(camera.fov), WIDTH * 1.0f / HEIGHT, 0.1f, 100.0f);;
+        //æŠ•å½±çŸ©é˜µ
+        glm::mat4 projection = camera.getPerspectiveMatrix();
 
-        //»æÖÆÈı½ÇĞÎ
-        //¼¤»î×ÅÉ«Æ÷³ÌĞò¶ÔÏó
+        //ç»˜åˆ¶ä¸‰è§’å½¢
+        //æ¿€æ´»ç€è‰²å™¨ç¨‹åºå¯¹è±¡
         shader.Use();
         //model = glm::rotate(model, (float)glm::radians(glfwGetTime()/1000), glm::vec3(1.0f, 0.3f, 0.5f));
 
-        //¸ø×ÅÉ«Æ÷ÖĞ±äÁ¿´«Öµ
+        //ç»™ç€è‰²å™¨ä¸­å˜é‡ä¼ å€¼
         glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
         glUniformMatrix4fv(viewLoc, 1, GL_FALSE, glm::value_ptr(view));
         glUniformMatrix4fv(projectionLoc, 1, GL_FALSE, glm::value_ptr(projection));
 
-        //°ó¶¨¶¥µãÊı×é¶ÔÏó
+        //ç»‘å®šé¡¶ç‚¹æ•°ç»„å¯¹è±¡
         glBindVertexArray(VAO);
 
         //glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
-        //»æÖÆÄ£Ê½
+        //ç»˜åˆ¶æ¨¡å¼
         //glDrawArrays(GL_TRIANGLES, 0, 36);
         glDrawArrays(GL_POINTS, 0, pointNum);
 
-        //½â°ó¶¥µãÊı×é¶ÔÏó
+        //è§£ç»‘é¡¶ç‚¹æ•°ç»„å¯¹è±¡
         glBindVertexArray(0);
 
-        //Ê¹ÓÃË«»º³å»æÖÆ´°¿Ú
+        //ä½¿ç”¨åŒç¼“å†²ç»˜åˆ¶çª—å£
         glfwSwapBuffers(window);
     }
     glDeleteVertexArrays(1, &VAO);
     glDeleteBuffers(1, &VBO);
-    //ÊÍ·ÅÉ¾³ıÖ®Ç°·ÖÅäµÄ×ÊÔ´
+    //é‡Šæ”¾åˆ é™¤ä¹‹å‰åˆ†é…çš„èµ„æº
     glfwTerminate();
 }
 
@@ -194,28 +194,28 @@ void key_callback(GLFWwindow* window, int key, int scannode, int action, int mod
         switch (key)
         {
         case GLFW_KEY_ESCAPE:
-            // µ±ÓÃ»§°´ÏÂESC¼ü,ÎÒÃÇÉèÖÃwindow´°¿ÚµÄWindowShouldCloseÊôĞÔÎªtrue
+            // å½“ç”¨æˆ·æŒ‰ä¸‹ESCé”®,æˆ‘ä»¬è®¾ç½®windowçª—å£çš„WindowShouldCloseå±æ€§ä¸ºtrue
             glfwSetWindowShouldClose(window, GL_TRUE);
             std::cout << "ESC" << std::endl;
             break;
         case GLFW_KEY_RIGHT_BRACKET:
-            //GLFW_KEY_RIGHT_BRACKET /* { */ °´ÏÂ}¼üÔö¼ÓµãµÄ´óĞ¡
+            //GLFW_KEY_RIGHT_BRACKET /* { */ æŒ‰ä¸‹}é”®å¢åŠ ç‚¹çš„å¤§å°
             glviewer.pSize += 2;
-            std::cout << L"µãµÄ´óĞ¡Îª£º" << glviewer.pSize << std::endl;
+            std::cout << L"ç‚¹çš„å¤§å°ä¸ºï¼š" << glviewer.pSize << std::endl;
             break;
         case GLFW_KEY_LEFT_BRACKET:
-            //GLFW_KEY_RIGHT_BRACKET /* } */ °´ÏÂ{¼ü¼õĞ¡µãµÄ´óĞ¡
+            //GLFW_KEY_RIGHT_BRACKET /* } */ æŒ‰ä¸‹{é”®å‡å°ç‚¹çš„å¤§å°
             if (glviewer.pSize - 2 > 0)
             {
                 glviewer.pSize -= 2;
-                std::cout << L"µãµÄ´óĞ¡Îª£º" << glviewer.pSize << std::endl;
+                std::cout << L"ç‚¹çš„å¤§å°ä¸ºï¼š" << glviewer.pSize << std::endl;
             }
             break;
         case GLFW_KEY_SPACE:
-            //¿Õ¸ñ¼ü¸´Î»
-            glviewer.pSize = 2;                                  //»æÖÆµã´óĞ¡£¬Ä¬ÈÏÎª2
-            glviewer.offset = glm::vec3(0.0, 0.0, 0.0);          //µãÔÆµÄÆ½ÒÆÏòÁ¿
-            glviewer.model = glm::mat4(1);                       //Ä£ĞÍ¾ØÕó
+            //ç©ºæ ¼é”®å¤ä½
+            glviewer.pSize = 2;                                  //ç»˜åˆ¶ç‚¹å¤§å°ï¼Œé»˜è®¤ä¸º2
+            glviewer.offset = glm::vec3(0.0, 0.0, 0.0);          //ç‚¹äº‘çš„å¹³ç§»å‘é‡
+            glviewer.model = glm::mat4(1);                       //æ¨¡å‹çŸ©é˜µ
 
             glviewer.camera.init();
             break;
@@ -227,7 +227,7 @@ void key_callback(GLFWwindow* window, int key, int scannode, int action, int mod
 void mouse_button_callback(GLFWwindow* window, int button, int action, int mods) {
     double xpos, ypos;
 
-    //Êó±ê½øÈëÊÓ´°
+    //é¼ æ ‡è¿›å…¥è§†çª—
     bool enter = glfwGetWindowAttrib(window, GLFW_HOVERED);
     if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS && enter) {
         glfwGetCursorPos(window, &xpos, &ypos);
@@ -236,11 +236,11 @@ void mouse_button_callback(GLFWwindow* window, int button, int action, int mods)
     }
 }
 void cursor_position_callback(GLFWwindow* window, double xpos, double ypos) {
-    //Æ«ÒÆÁ¿
+    //åç§»é‡
     GLfloat xoffset, yoffset;
-    //»ñÈ¡Êó±ê×´Ì¬press|release
+    //è·å–é¼ æ ‡çŠ¶æ€press|release
     int state = glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT);
-    //»ñÈ¡ctrl¼ü×´Ì¬
+    //è·å–ctrlé”®çŠ¶æ€
     int ctrl = glfwGetKey(window, GLFW_KEY_LEFT_CONTROL);
     xoffset = xpos - glviewer.lastx;
     yoffset = glviewer.lasty - ypos;
@@ -248,9 +248,9 @@ void cursor_position_callback(GLFWwindow* window, double xpos, double ypos) {
     if (state == GLFW_PRESS)
     {
         if (ctrl == GLFW_PRESS) {
-            //Æ½ÒÆÏà»ú
+            //å¹³ç§»ç›¸æœº
             //camera.move(xoffset, yoffset);
-            //ÒÆ¶¯µãÔÆ
+            //ç§»åŠ¨ç‚¹äº‘
 
             glviewer.offset = glm::vec3(xoffset * glviewer.camera.moveSensitivity, yoffset * glviewer.camera.moveSensitivity, 0);
             glm::mat4 temp(1);
@@ -258,7 +258,7 @@ void cursor_position_callback(GLFWwindow* window, double xpos, double ypos) {
             glviewer.model = temp * glviewer.model;
         }
         else {
-            //½«Êó±êÎ»ÖÃ×ª»»µ½ÊÀ½ç×ø±êÏµÖĞ
+            //å°†é¼ æ ‡ä½ç½®è½¬æ¢åˆ°ä¸–ç•Œåæ ‡ç³»ä¸­
             glm::vec3 lastCursorPos = glm::normalize(glm::vec3(glviewer.lastx * 2.0 / glviewer.width - 1, 1 - 2.0 * glviewer.lasty / glviewer.height, 3));
             glm::vec3 curCursorPos = glm::normalize(glm::vec3(xpos * 2.0 / glviewer.width - 1, 1 - 2.0 * ypos / glviewer.height, 3));
             //glm::vec3 lastCursorPos = glm::vec3(glviewer.lastx * 2.0 / glviewer.width - 1, 1 - 2.0 * glviewer.lasty / glviewer.height, 3);
@@ -266,15 +266,15 @@ void cursor_position_callback(GLFWwindow* window, double xpos, double ypos) {
             //std::cout << "lastCursorPos:" << lastCursorPos.x << "," << lastCursorPos.y << "," << lastCursorPos.z << std::endl;
             //std::cout << "curCursorPos:" << curCursorPos.x << "," << curCursorPos.y << "," << curCursorPos.z << std::endl;
 
-            //Ğı×ªÖá
+            //æ—‹è½¬è½´
             glm::vec3 rotationAxis = glm::normalize(glm::cross(lastCursorPos, curCursorPos));
             //std::cout << "rotationAxis:" << rotationAxis.x << "," << rotationAxis.y << "," << rotationAxis.z << std::endl;
             float cursorMoveDis = sqrt(xoffset * xoffset + yoffset * yoffset);
 
-            //·ÀÖ¹ÒòÎªÊó±êÒÆ¶¯¾àÀë¹ı½üµ¼ÖÂµÄÎŞĞ§rotationAxis
+            //é˜²æ­¢å› ä¸ºé¼ æ ‡ç§»åŠ¨è·ç¦»è¿‡è¿‘å¯¼è‡´çš„æ— æ•ˆrotationAxis
             if (cursorMoveDis > 1e-6) { 
                 float angle = cursorMoveDis * 0.5;
-                //×¢Òâ±ä»»¾ØÕóÏà³ËµÄË³Ğò£¬±ä»»ÊÇ´ÓÓÒÏò×óÒÀ´Î½øĞĞ¶ÔÓ¦¾ØÕóµÄ±ä»»
+                //æ³¨æ„å˜æ¢çŸ©é˜µç›¸ä¹˜çš„é¡ºåºï¼Œå˜æ¢æ˜¯ä»å³å‘å·¦ä¾æ¬¡è¿›è¡Œå¯¹åº”çŸ©é˜µçš„å˜æ¢
                 glm::mat4 temp(1);
                 temp = glm::rotate(temp, glm::radians(angle), rotationAxis);
                 glviewer.model = temp * glviewer.model;
@@ -287,7 +287,7 @@ void cursor_position_callback(GLFWwindow* window, double xpos, double ypos) {
 }
 
 void scroll_callback(GLFWwindow* window, double xoffset, double yoffset) {
-    //Êó±ê½øÈëÊÓ´°
+    //é¼ æ ‡è¿›å…¥è§†çª—
     bool enter = glfwGetWindowAttrib(window, GLFW_HOVERED);
     if (enter) {
         glviewer.camera.process_scroll(yoffset);

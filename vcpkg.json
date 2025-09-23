@@ -1,6 +1,7 @@
 {
   "dependencies": [
     "assimp",
-    "glm"
+    "glm",
+    "sdl3"
   ]
 }
