@@ -4,10 +4,8 @@ project(RenderEngine
 LANGUAGES C CXX)
 
 set(HEADERFILE
-    "PointCloud.h"
-    "OpenGLViewer.h"
-    "PointType.h"
     "CameraController.h"
+    "RenderEngine.h"
 )
 
 # 将这些头文件归类到"头文件"文件夹中（仅在IDE中可见） 
@@ -15,9 +13,8 @@ source_group("头文件" FILES ${HEADERFILE})
 
 set( SOURCEFILE
     "main.cpp"
-    "PointCloud.cpp"
-    "OpenGLViewer.cpp"
     "CameraController.cpp"
+    "RenderEngine.cpp"
 )
 
 source_group("源文件" FILES ${SOURCEFILE}) 
@@ -34,29 +31,27 @@ add_executable(${PROJECT_NAME}
     ${ALL_FILES}
 )
 
-# 为特定目标添加宏定义（推荐）
-target_compile_definitions(${PROJECT_NAME}
-    PRIVATE PROJECT_ROOT_DIR="${CMAKE_SOURCE_DIR}"
-)
-
 target_include_directories(${PROJECT_NAME}
-    PRIVATE 
+    PUBLIC 
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${GLAD_INCLUDE_PATH}
     ${GLFW_INCLUDE_PATH}
-    ${CMAKE_SOURCE_DIR}/src/InputManager
+    ${CMAKE_SOURCE_DIR}/src
 )
 
 target_link_directories(${PROJECT_NAME}
-    PRIVATE 
+    PUBLIC
     ${CMAKE_SOURCE_DIR}/bin/$<CONFIG>
 )
 target_link_libraries(${PROJECT_NAME}
+    PUBLIC
     glfw3
     glad
     glm::glm
-    Camera
-    Shader
+    SceneManager
+    RenderManager
     DisplayManager
     InputManager
+    ResourceManager
+    Camera
 )

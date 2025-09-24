@@ -6,31 +6,24 @@
 # 待办
 
 - [x] 结构调整
-- [x] 绘制第一幅点云
-- [ ] 修改相机控制
-- [ ] 修改事件分发方案
-- [ ] 改用SDL2管理窗口
-- [ ] 场景加载
-- [ ] 着色器
+- [x] 修改相机控制方案
+- [x] 改用SDL2管理窗口
 - [ ] 重新设计项目架构
 - [ ] 模型加载
-- [ ] 灯光添加
-- [ ] 模型渲染
+- [ ] 最小RHI实现，绘制第一幅点云
+- [ ] 
+- [ ] 灯光管理
 - [ ] 材质
 - [ ] 纹理
 - [ ] PBR材质
 - [ ] 光追渲染管线
-- [ ] imgui管理窗口
+- [ ] imgui模块
 - [ ] 日志 spdlog模块
 
 # 功能介绍
 
-1. 滚轮放大缩小场景
-
-2. 左键拖拽旋转场景
-
-3. ctrl+左键拖拽平移场景
-
+1. wasdqe操作相机
+2. 鼠标拖拽旋转相机
 4. 空格键复位
 
 # 项目结构
@@ -41,14 +34,107 @@
 
 ​                                              └——— 输入层（Input）—┘
 
-# 仓库结构
+
+
+# 项目结构
+
+## 引擎模块
+
+```
+[ Application / Game Layer ]
+   ├─ GameLogic / Editor / Script
+   └─ 使用 SceneManager 创建对象、控制 RenderManager 渲染
+          │
+          ▼
+[ Engine Layer ]
+   ├─ Engine
+   │    ├─ 初始化/更新/销毁各模块
+   │    └─ 主循环（Update → Render）
+   │
+   ├─ SceneManager
+   │    ├─ SceneObject / Entity
+   │    │    ├─ Transform (位置/旋转/缩放)
+   │    │    ├─ MeshRef → ResourceManager.Mesh
+   │    │    └─ MaterialRef → ResourceManager.Material
+   │    ├─ Camera
+   │    └─ Light
+   │
+   ├─ ResourceManager
+   │    ├─ Mesh (顶点/索引/法线/UV)
+   │    ├─ Material (Shader + 参数)
+   │    └─ Texture
+   │
+   ├─ RenderManager
+   │    ├─ 遍历 SceneObjects
+   │    ├─ 构建 DrawCall / RenderCommand
+   │    └─ 提交 CommandList 到 RHI
+   │
+   └─ Display/WindowManager
+        ├─ 窗口创建/销毁
+        └─ 输入事件处理
+          │
+          ▼
+[ RHI Layer ]
+   ├─ Buffer (Vertex/Index/Uniform)
+   ├─ Texture (GPU纹理)
+   ├─ Shader
+   ├─ Pipeline (绑定Shader + RenderState + VertexLayout)
+   └─ CommandList (绘制命令)
+          │
+          ▼
+[ Platform Layer ]
+   ├─ OS API (Win32, Cocoa, X11)
+   └─ GPU API (OpenGL, Vulkan, DX12, Metal)
+
+```
+
+## 数据流示意图
+
+```
+Application/Game Layer
+        ↓
+   Engine Layer
+   ├── SceneManager → 遍历对象
+   ├── ResourceManager → 提供 Mesh/Material/Texture 数据
+   ├── RenderManager → 构建 DrawCalls
+        ↓
+    RHI Layer
+   ├── Buffer / Texture / Shader / Pipeline
+   └── CommandList → GPU 指令
+        ↓
+   Platform Layer
+   ├── OS API → 窗口、输入
+   └── GPU API → 实际提交渲染
+
+```
+
+## 简化数据流
+
+```
+ResourceManager (CPU 数据)
+          │
+   SceneObject 引用 CPU 数据
+          │
+    RenderManager / MeshGPU
+          │ 调用
+          ▼
+   RHI (Buffer/Texture/Shader)
+          │
+       GPU API 提交
+          ▼
+       GPU 渲染
+```
+
+
+
+## 仓库结构
 
 ```
 MyRenderingEngine
-|-- resources              
+|-- resources
 |   |-- PointCloud          # 点云文件
 |   |-- scenes              # Scene description files in JSON format
-|   |-- shaders             
+|   |-- shaders
 |   |   |-- computeShaders  # Compute shaders for clustered forward
 |   |   |-- OldShaders      # Shaders not currently in use
 |   |   `-- currentShaders  # Shaders for the current rendering pipeline
@@ -66,6 +152,34 @@ MyRenderingEngine
 |-- modules                 # CMake lib setup scripts
 |-- src                     # C++ implementation files
 `-- CMakeLists.txt          # CMake build script
+```
+
+
+
+## 渲染引擎分层
+
+```
+
+[ Application/Game Layer ]
+
+   - 游戏逻辑 / 编辑器 / 脚本
+
+[ Engine Layer ]
+
+   - Engine (统一入口)
+   - SceneManager (场景管理：对象、相机、灯光)
+   - RenderManager (渲染调度：负责把场景绘制出来)
+   - ResourceManager (资源管理：模型、材质、纹理)
+   - Display/WindowManager (窗口系统 / 输入输出)
+
+[ Render Hardware Interface (RHI) Layer ]
+
+   - Buffer / Texture / Shader / Pipeline / CommandList
+
+[ Platform Layer ]
+
+   - OS API (Win32, Cocoa, X11)
+   - GPU API (OpenGL, Vulkan, DX12, Metal)
 ```
 
 # 参考

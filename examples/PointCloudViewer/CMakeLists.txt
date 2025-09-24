@@ -11,6 +11,8 @@ set(HEADERFILE
     "PointCloud.h"
     "OpenGLViewer.h"
     "PointType.h"
+    "Shader.h"
+    "Camera.h"
 )
 
 # 将这些头文件归类到"头文件"文件夹中（仅在IDE中可见） 
@@ -20,6 +22,8 @@ set( SOURCEFILE
     "main.cpp"
     "PointCloud.cpp"
     "OpenGLViewer.cpp"
+    "Camera.cpp"
+    "Shader.cpp"
     # "${CMAKE_SOURCE_DIR}/libs/glad/src/glad.c"
 )
 
@@ -48,15 +52,13 @@ target_include_directories(${PROJECT_NAME}
     ${GLAD_INCLUDE_PATH}
     ${GLFW_INCLUDE_PATH}
 )
-
 target_link_directories(${PROJECT_NAME}
-    PRIVATE 
-    ${CMAKE_SOURCE_DIR}/bin/$<CONFIG>
+    PRIVATE
+    ${GLFW_LIBRARY_PATH}
 )
+
 target_link_libraries(${PROJECT_NAME}
     glfw3
     glad
     glm::glm
-    Camera
-    Shader
 )

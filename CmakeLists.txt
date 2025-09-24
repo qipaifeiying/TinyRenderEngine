@@ -1,5 +1,20 @@
 cmake_minimum_required(VERSION 3.18.0) 
 
+# 添加一个开关选项，默认开启代理设置（ON）
+# 可以通过 -DUSE_PROXY=OFF 在命令行关闭
+option(USE_PROXY "是否启用代理设置" ON)
+# 添加cmake模块路径
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
+
+# 仅当 USE_PROXY 为 ON 时才执行代理设置
+if(USE_PROXY)
+    message(STATUS "启用代理设置...")
+    include(proxy)
+    set_proxy()
+else()
+    message(STATUS "已禁用代理设置")
+endif()
+
 # 检查vcpkg是否存在
 find_program(VCPKG_EXE "vcpkg")
 
@@ -41,7 +56,6 @@ project(MyRenderEngine
 VERSION 1.0.0
 DESCRIPTION "NWAFU ShaoKanJie"
 LANGUAGES C CXX)
-
 
 set(CMAKE_CXX_STANDARD 14) 
 set(CMAKE_CXX_STANDARD_REQUIRED ON) 
@@ -95,12 +109,11 @@ set(GLFW_LIBRARY_PATH "${CMAKE_SOURCE_DIR}/libs/glfw-3.4.bin.WIN64/lib-vc2022")
 
 # 设置头文件路径
 set(GLFW_INCLUDE_PATH "${CMAKE_SOURCE_DIR}/libs/glfw-3.4.bin.WIN64/include")
-set(GLAD_INCLUDE_PATH "${CMAKE_SOURCE_DIR}/libs/glad/include")
-# set(GLM_INCLUDE_PATH "${CMAKE_SOURCE_DIR}/libs/glm-0.9.9.8/glm")
+set(GLAD_INCLUDE_PATH "${CMAKE_SOURCE_DIR}/libs/glad/gl4.6/include")
 
 # -------- glad --------
 add_library(glad STATIC
-    "libs/glad/src/glad.c"
+    "${CMAKE_SOURCE_DIR}/libs/glad/gl4.6/src/glad.c"
 )
 target_include_directories(glad
     PUBLIC 
@@ -108,10 +121,11 @@ target_include_directories(glad
     )
 set_target_properties(glad PROPERTIES LINKER_LANGUAGE C)
 
-
-add_subdirectory(src/Shader)
 add_subdirectory(src/Camera)
-add_subdirectory(src/RenderEngine)
 add_subdirectory(src/DisplayManager)
 add_subdirectory(src/InputManager)
+add_subdirectory(src/ResourceManager)
+add_subdirectory(src/SceneManager)
+add_subdirectory(src/RenderManager)
+add_subdirectory(src/RenderEngine)
 add_subdirectory(examples/PointCloudViewer)

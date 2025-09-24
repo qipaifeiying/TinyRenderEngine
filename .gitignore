@@ -6,6 +6,7 @@ vcpkg_installed/
 .vs/
 .vscode/
 bin/
+out/
 
 # 不忽略以下后缀文件
 # !*.h

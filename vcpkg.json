@@ -2,6 +2,14 @@
   "dependencies": [
     "assimp",
     "glm",
+    {
+      "name": "imgui",
+      "features": [
+        "sdl3-binding",
+        "opengl3-binding"
+      ]
+    },
+    "nlohmann-json",
     "sdl3"
   ]
 }

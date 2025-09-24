@@ -10,17 +10,19 @@
 //使用std_image.h
 #define STB_IMAGE_IMPLEMENTATION
 
-#include "OpenGLViewer.h"
+#include "RenderEngine.h"
 
 //OpenGLViewer glviewer;
 int main()
 {
-    OpenGLViewer glviewer;
-    glviewer.initializeOpenGL();
+    RenderEngine re;
+    re.startUp();
+    //glviewer.initializeOpenGL();
+    // 
     //glviewer.addShader();
 
 
 
-    glviewer.paint();
+    re.shutDown();
     return 0;
 }

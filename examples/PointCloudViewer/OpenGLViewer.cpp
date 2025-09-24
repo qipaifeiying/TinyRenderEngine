@@ -153,10 +153,10 @@ void OpenGLViewer::paint() {
 
         //相机（观察）位置
         glm::mat4 view;
-        view = camera.getViewMatrix();
+        view = camera.get_view_matrix();
         //view = glm::lookAt(cameraPos, glm::vec3(0.0, 0.0, 0.0), worldUp);
         //投影矩阵
-        glm::mat4 projection = camera.getPerspectiveMatrix();
+        glm::mat4 projection = glm::perspective((float)glm::radians(camera.fov), WIDTH * 1.0f / HEIGHT, 0.1f, 100.0f);
 
         //绘制三角形
         //激活着色器程序对象

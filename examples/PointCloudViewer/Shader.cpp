@@ -4,27 +4,27 @@ Shader::Shader() {}
 
 Shader::Shader(std::string vertexPath, std::string fragmentPath)
 {
-	//Ô´Âë
+	//æºç 
 	std::string vertexCode;
 	std::string fragmentCode;
-	//ÎÄ¼şÁ÷
+	//æ–‡ä»¶æµ
 	std::ifstream vShaderFile;
 	std::ifstream fShaderFile;
-	//±£Ö¤ifstream¶ÔÏó¿ÉÒÔÅ×³öÒì³£
+	//ä¿è¯ifstreamå¯¹è±¡å¯ä»¥æŠ›å‡ºå¼‚å¸¸
 	vShaderFile.exceptions(std::ifstream::badbit);
 	fShaderFile.exceptions(std::ifstream::badbit);
 	try {
-		//´ò¿ªÎÄ¼ş
+		//æ‰“å¼€æ–‡ä»¶
 		vShaderFile.open(vertexPath);
 		fShaderFile.open(fragmentPath);
 		std::stringstream vShaderStream, fShaderStream;
-		// ¶ÁÈ¡ÎÄ¼şµÄ»º³åÄÚÈİµ½Á÷ÖĞ
+		// è¯»å–æ–‡ä»¶çš„ç¼“å†²å†…å®¹åˆ°æµä¸­
 		vShaderStream << vShaderFile.rdbuf();
 		fShaderStream << fShaderFile.rdbuf();
-		// ¹Ø±ÕÎÄ¼ş
+		// å…³é—­æ–‡ä»¶
 		vShaderFile.close();
 		fShaderFile.close();
-		// ×ª»»Á÷ÖÁstringÀàĞÍ
+		// è½¬æ¢æµè‡³stringç±»å‹
 		vertexCode = vShaderStream.str();
 		fragmentCode = fShaderStream.str();
 	}
@@ -32,19 +32,19 @@ Shader::Shader(std::string vertexPath, std::string fragmentPath)
 	{
 		std::cout << "ERROR::SHADER::FILE_NOT_SUCCESFULLY_READ" << std::endl;
 	}
-	//stringÀàĞÍ×ªÎªGLchar*
+	//stringç±»å‹è½¬ä¸ºGLchar*
 	const GLchar* vShaderCode = vertexCode.c_str();
 	const GLchar* fShaderCode = fragmentCode.c_str();
 
-	//´´½¨×ÅÉ«Æ÷¶ÔÏó
+	//åˆ›å»ºç€è‰²å™¨å¯¹è±¡
 	GLuint vertexShader, fragmentShader;
 	GLint success;
 	GLchar infoLog[512];
 	vertexShader = glCreateShader(GL_VERTEX_SHADER);
-	//±àÒë×ÅÉ«Æ÷
+	//ç¼–è¯‘ç€è‰²å™¨
 	glShaderSource(vertexShader, 1, &vShaderCode, NULL);
 	glCompileShader(vertexShader);
-	//´¦Àí´íÎóĞÅÏ¢
+	//å¤„ç†é”™è¯¯ä¿¡æ¯
 	glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
 	if (!success)
 	{
@@ -60,20 +60,20 @@ Shader::Shader(std::string vertexPath, std::string fragmentPath)
 		std::cout << fragmentPath << " ERROR::SHADER::FRAGMENT::COMPILATION_FAILED\n" << infoLog << std::endl;
 	}
 
-	//´´½¨×ÅÉ«Æ÷³ÌĞò¶ÔÏó
+	//åˆ›å»ºç€è‰²å™¨ç¨‹åºå¯¹è±¡
 	Program = glCreateProgram();
-	//Ìí¼Ó×ÅÉ«Æ÷
+	//æ·»åŠ ç€è‰²å™¨
 	glAttachShader(Program, vertexShader);
 	glAttachShader(Program, fragmentShader);
 	glLinkProgram(Program);
-	//´¦Àí´íÎóĞÅÏ¢
+	//å¤„ç†é”™è¯¯ä¿¡æ¯
 	glGetProgramiv(Program, GL_LINK_STATUS, &success);
 	if (!success) {
 		glGetProgramInfoLog(Program, 512, NULL, infoLog);
 		std::cout << "ERROR::SHADER::PROGRAM::LINK_FAILED\n" << infoLog << std::endl;
 	}
 
-	//Á´½Ó³ÌĞòºó¼´¿ÉÉ¾³ı×ÅÉ«Æ÷¶ÔÏó
+	//é“¾æ¥ç¨‹åºåå³å¯åˆ é™¤ç€è‰²å™¨å¯¹è±¡
 	glDeleteShader(vertexShader);
 	glDeleteShader(fragmentShader);
 }

@@ -1,9 +1,11 @@
 #pragma once
+// 摄像机控制器，处理用户输入以控制摄像机移动和旋转
 
-#include "Camera.h"
-#include "InputManager.h"
 #include <SDL3/SDL.h>
 #include <memory>
+
+#include "Camera/Camera.h"
+#include "InputManager/InputManager.h"
 
 class CameraController {
 private:

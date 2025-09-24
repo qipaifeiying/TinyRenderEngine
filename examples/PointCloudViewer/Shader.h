@@ -1,5 +1,5 @@
 #pragma once
-//×Ô¼ºµÄ×ÅÉ«Æ÷Àà
+//è‡ªå·±çš„ç€è‰²å™¨ç±»
 #include <string>
 #include <fstream>
 #include <sstream>
@@ -9,19 +9,19 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
-#include <glad/glad.h>; // °üº¬gladÀ´»ñÈ¡ËùÓĞµÄ±ØĞëOpenGLÍ·ÎÄ¼ş
+#include <glad/glad.h>; // åŒ…å«gladæ¥è·å–æ‰€æœ‰çš„å¿…é¡»OpenGLå¤´æ–‡ä»¶
 
 class Shader
 {
 public:
-    // ³ÌĞòID
+    // ç¨‹åºID
     GLuint Program;
     Shader();
-    // ¹¹ÔìÆ÷¶ÁÈ¡²¢¹¹½¨×ÅÉ«Æ÷
+    // æ„é€ å™¨è¯»å–å¹¶æ„å»ºç€è‰²å™¨
     Shader(std::string vertexPath, std::string fragmentPath);
-    // Ê¹ÓÃ³ÌĞò
+    // ä½¿ç”¨ç¨‹åº
     void Use();
-    // ÉèÖÃ±äÁ¿
+    // è®¾ç½®å˜é‡
     void setBool(const std::string& name, bool value) const;
     void setInt(const std::string& name, int value) const;
     void setFloat(const std::string& name, float value) const;
