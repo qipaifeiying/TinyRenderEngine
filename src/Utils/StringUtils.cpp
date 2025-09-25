@@ -9,3 +9,6 @@ std::string getFilenameWithExtension(const std::string& path) {
 std::string getFilenameWithoutExtension(const std::string& path) {
     return fs::path(path).stem().string();
 }
+std::string getAbsolutePath(const std::string& relativePath) {
+	return fs::absolute(fs::path(relativePath)).string();
+}

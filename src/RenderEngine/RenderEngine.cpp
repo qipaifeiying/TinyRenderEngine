@@ -15,13 +15,20 @@ bool RenderEngine::startUp() {
 	displayManager->startUp();
 
 	//加载资源
-	resourceManager->loadMesh(std::string(PROJECT_ROOT_DIR)+"\\resources\\DamagedHelmet\\DamagedHelmet.gltf");
+	uint32_t id = resourceManager->loadMesh(std::string(PROJECT_ROOT_DIR)+"\\resources\\DamagedHelmet\\DamagedHelmet.gltf");
+
 
 	//创建场景
 	std::shared_ptr<Scene> scene = std::make_shared<Scene>();
-	scene->addMesh(std::make_shared<MeshObject>(resourceManager->getMesh("DamagedHelmet")));
-	//添加场景
-	sceneManager->addScene(scene);
+	
+	std::vector<std::shared_ptr<LightObject>> lights;
+
+	std::vector<std::shared_ptr<ModelObject>> models;
+
+	////添加模型
+	//scene->addMesh(id);
+	////添加场景
+	//sceneManager->addScene(scene);
 	
 
 	//创建相机控制器

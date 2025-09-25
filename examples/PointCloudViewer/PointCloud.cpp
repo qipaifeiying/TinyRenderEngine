@@ -13,7 +13,7 @@ void PointCloud::loadXYZFile(string filepath) {
 		return;
 	}
 	string str;
-	//¶ÁÈ¡ÓĞ¶àÉÙµã
+	//è¯»å–æœ‰å¤šå°‘ç‚¹
 	while (infile >> str)
 	{
 		if (str == "element")
@@ -33,12 +33,12 @@ void PointCloud::loadXYZFile(string filepath) {
 	float position[3];
 	unsigned int pointnum = 0;
 	std::getline(infile, str);
-	//¶ÁµãµÄĞÅÏ¢
+	//è¯»ç‚¹çš„ä¿¡æ¯
 	for (int i = 0; i < size; i++)
 	{
 		std::getline(infile, str);
 		string sstr = "";
-		//¼ÇÂ¼¶ÁÈ¡Êı×ÖµÄÊıÁ¿£¬Ã¿Ò»ĞĞÖ»¶ÁÇ°6¸öÊı¾İ
+		//è®°å½•è¯»å–æ•°å­—çš„æ•°é‡ï¼Œæ¯ä¸€è¡Œåªè¯»å‰6ä¸ªæ•°æ®
 		int k = 0;
 		for (int j = 0; j < str.size(); j++)
 		{
@@ -69,11 +69,11 @@ void PointCloud::loadXYZRGBFile(string filepath) {
 	infile.open(filepath, ios::in);
 	if (!infile.is_open())
 	{
-		cout << "¶ÁÈ¡ÎÄ¼şÊ§°Ü" << endl;
+		cout << "è¯»å–æ–‡ä»¶å¤±è´¥" << endl;
 		return;
 	}
 	string str;
-	//¶ÁÈ¡ÓĞ¶àÉÙµã
+	//è¯»å–æœ‰å¤šå°‘ç‚¹
 	while (infile >> str)
 	{
 		if (str == "element")
@@ -94,12 +94,12 @@ void PointCloud::loadXYZRGBFile(string filepath) {
 	int color[3];
 	unsigned int pointnum=0;
 	std::getline(infile, str);
-	//¶ÁµãµÄĞÅÏ¢
+	//è¯»ç‚¹çš„ä¿¡æ¯
 	for (int i = 0; i < size; i++)
 	{
 		std::getline(infile, str);
 		string sstr = "";
-		//¼ÇÂ¼¶ÁÈ¡Êı×ÖµÄÊıÁ¿£¬Ã¿Ò»ĞĞÖ»¶ÁÇ°6¸öÊı¾İ
+		//è®°å½•è¯»å–æ•°å­—çš„æ•°é‡ï¼Œæ¯ä¸€è¡Œåªè¯»å‰6ä¸ªæ•°æ®
 		int k = 0;
 		for (int j = 0; j < str.size(); j++)
 		{
@@ -131,7 +131,7 @@ void PointCloud::loadXYZRGBFile(string filepath) {
 }
 void PointCloud::normalizeMaxD() {
 	float maxd = 0,d;
-	//ÇóxyzÉÏµÄÆ½¾ùÖµ£¬ÒÔ½«µãÔÆÆ½ÒÆµ½ÖĞ¼ä
+	//æ±‚xyzä¸Šçš„å¹³å‡å€¼ï¼Œä»¥å°†ç‚¹äº‘å¹³ç§»åˆ°ä¸­é—´
 	float sumx = 0, sumy = 0, sumz = 0;
 	for (unsigned int i = 0; i < size; i++) {
 		sumx += points[i].x;
@@ -145,7 +145,7 @@ void PointCloud::normalizeMaxD() {
 		points[i].y -= my;
 		points[i].z -= mz;
 	}
-	//Çó³öµãÔÆÖĞ×î´óµÄ¾àÀë£¬½øĞĞ·ÅËõ
+	//æ±‚å‡ºç‚¹äº‘ä¸­æœ€å¤§çš„è·ç¦»ï¼Œè¿›è¡Œæ”¾ç¼©
 	for (unsigned int i = 0; i < size; i++)
 	{
 		d = sqrt(points[i].x * points[i].x + points[i].y * points[i].y + points[i].z * points[i].z);

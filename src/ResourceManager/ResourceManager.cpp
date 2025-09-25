@@ -1,9 +1,8 @@
 #include "ResourceManager.h"
 
-bool ResourceManager::loadMesh(const std::string& path) {
-    //MeshGL meshGL;
-	std::shared_ptr<Mesh> loadmesh = std::make_shared<Mesh>();
-    std::string filename = getFilenameWithoutExtension(path);
+std::shared_ptr<Mesh> ResourceLoader::loadMeshFromFile(const std::string& path) {
+    std::shared_ptr<Mesh> loadmesh = std::make_shared<Mesh>();
+
     Assimp::Importer importer;
     const aiScene* scene = importer.ReadFile(path,
         aiProcess_Triangulate |
@@ -20,13 +19,13 @@ bool ResourceManager::loadMesh(const std::string& path) {
     aiMesh* mesh = scene->mMeshes[0]; // 取第一个网格
 
     std::vector<Vertex> vertices(mesh->mNumVertices);
-    
+
     loadmesh->hasNormal = mesh->HasNormals();
     loadmesh->hasTexCoord = mesh->HasTextureCoords(0);
     loadmesh->hasTangent = mesh->HasTangentsAndBitangents();
     loadmesh->hasBiTangent = mesh->HasTangentsAndBitangents();
     loadmesh->hasColor = mesh->HasVertexColors(0);
-	// 顶点
+    // 顶点
     for (unsigned int i = 0; i < mesh->mNumVertices; ++i) {
         vertices[i].position = glm::vec3(
             mesh->mVertices[i].x,
@@ -53,11 +52,11 @@ bool ResourceManager::loadMesh(const std::string& path) {
                 mesh->mTangents[i].y,
                 mesh->mTangents[i].z
             );
-            vertices[i].biTangent= glm::vec3(
+            vertices[i].biTangent = glm::vec3(
                 mesh->mBitangents[i].x,
                 mesh->mBitangents[i].y,
                 mesh->mBitangents[i].z
-			);
+            );
         }
         if (loadmesh->hasColor) {
             aiColor4D c = mesh->mColors[0][i];
@@ -73,15 +72,26 @@ bool ResourceManager::loadMesh(const std::string& path) {
             indices.push_back(face.mIndices[j]);
         }
     }
-	loadmesh->vertices = vertices;
-	loadmesh->indices = indices;
-    if (meshes.count(filename)) {
-        std::cerr << "Mesh "<<filename<<" already loaded: " << filename << std::endl;
-        return false;
-    }
-    meshes[filename] = loadmesh;
-    return true;
+
+    loadmesh->vertices = vertices;
+    loadmesh->indices = indices;
+
+    return loadmesh;
 }
-std::shared_ptr<Mesh> ResourceManager::getMesh(const std::string& name) {
+std::shared_ptr<Texture> ResourceLoader::loadTextureFromFile(const std::string& path) {
     return nullptr;
+}
+std::shared_ptr<Material> ResourceLoader::loadMaterialFromFile(const std::string& path) {
+	return nullptr;
+}
+
+
+uint32_t ResourceManager::loadMesh(const std::string& path) {
+	return meshManager->loadMesh(path);
+}
+std::shared_ptr<Mesh> ResourceManager::getMesh(int id) {
+	return meshManager->getMesh(id);
+}
+uint32_t ResourceManager::loadMaterial(const std::string& path) {
+    return -1;
 }

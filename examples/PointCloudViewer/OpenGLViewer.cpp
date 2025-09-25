@@ -106,7 +106,7 @@ void OpenGLViewer::BindVertexArray() {
 
 void OpenGLViewer::addShader() {
     std::string vShaderPath = std::string(PROJECT_ROOT_DIR)+"/examples/PointCloudViewer/shaders/default.vs";
-    std::string fShaderPath = std::string(PROJECT_ROOT_DIR)+"/examples/PointCloudViewer/shaders/default.fs";
+    std::string fShaderPath = std::string(PROJECT_ROOT_DIR)+"/shaders/Blinn-Phong.fs";
     if (glfwGetCurrentContext() != glviewer.window) {
         cerr << "上下文未激活或已切换！" << endl;
         exit(1);
@@ -120,9 +120,7 @@ void OpenGLViewer::addShader() {
     //glm::mat4 view(1);
     //view = glm::translate(view, glm::vec3(0, 0, -10.0));
 
-
     //获取变量地址
-    
     modelLoc = glGetUniformLocation(shader.Program, "model");
     viewLoc = glGetUniformLocation(shader.Program, "view");
     projectionLoc = glGetUniformLocation(shader.Program, "projection");

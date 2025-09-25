@@ -1,5 +1,5 @@
 # 介绍
-基于OpenGL实现的渲染引擎
+基于OpenGL4.6实现的渲染引擎
 
 项目源码编码为UTF8
 
@@ -7,11 +7,13 @@
 
 - [x] 结构调整
 - [x] 修改相机控制方案
-- [x] 改用SDL2管理窗口
+- [x] 改用SDL3管理窗口
 - [ ] 重新设计项目架构
 - [ ] 模型加载
-- [ ] 最小RHI实现，绘制第一幅点云
-- [ ] 
+- [ ] 最小RHI实现，绘制第一个场景
+- [ ] 场景管理，以model为单位
+- [ ] 资源管理方式采用全局ID和name
+- [ ] 统一顶点属性格式，设置固定格式shader
 - [ ] 灯光管理
 - [ ] 材质
 - [ ] 纹理
@@ -19,6 +21,7 @@
 - [ ] 光追渲染管线
 - [ ] imgui模块
 - [ ] 日志 spdlog模块
+- [ ] 资源加载异步化
 
 # 功能介绍
 
@@ -33,7 +36,6 @@
 应用层（Application）→ 场景层（Scene）→ 渲染层（Renderer）→ 资源层（Resources）                
 
 ​                                              └——— 输入层（Input）—┘
-
 
 
 # 项目结构
@@ -181,6 +183,40 @@ MyRenderingEngine
    - OS API (Win32, Cocoa, X11)
    - GPU API (OpenGL, Vulkan, DX12, Metal)
 ```
+# 可优化
+1. shader当前采用固定格式
+
+可用方案：多套着色器，按需切换
+    
+为不同顶点格式的模型写不同的着色器。
+比如：
+Shader_PosTex 处理只有位置+UV 的模型。
+Shader_PosNormal 处理位置+法线的模型。
+Shader_Full 处理位置+法线+UV+切线的模型。
+渲染时，根据模型的顶点格式选择对应的 Shader。
+优点：更高效，显存占用少。
+缺点：Shader 数量爆炸，管理起来麻烦。
+
+一个shader对应多种顶点格式 通过条件判断决定是否使用某些属性。
+例如：
+layout (location = 0) in vec3 aPos;
+layout (location = 1) in vec3 aNormal;   // 可选
+layout (location = 2) in vec2 aTexCoord; // 可选
+
+uniform bool useNormal;
+uniform bool useTexcoord;
+
+void main() {
+    if (useNormal) { ... }
+    if (useTexcoord) { ... }
+}
+加载模型时，如果模型没有某个属性 → 在 VAO 里给这个 attribute 禁用 (glDisableVertexAttribArray)。
+优点：只需一套 Shader，灵活。
+缺点：Shader 逻辑复杂，可能有分支开销。
+
+
+1. 当前使用静态ID管理资源
+对象池 + Handle (index + generation) 的方式 管理资源
 
 # 参考
 

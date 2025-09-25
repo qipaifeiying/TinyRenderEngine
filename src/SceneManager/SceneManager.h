@@ -16,95 +16,150 @@ public:
 	Transform() : position(0.0f), rotation(1.0f, 0.0f, 0.0f, 0.0f), scale(1.0f) {}
 };
 
-class MeshObject {
-public:
-    Transform transform;
-    std::shared_ptr<Mesh> mesh;           // 引用 ResourceManager 的 Mesh
-    std::shared_ptr<Material> material;   // 引用 ResourceManager 的 Material
+class Model {
+
+    std::vector<uint32_t> meshIds;          // 引用 ResourceManager 的 Mesh
+    std::vector<uint32_t> textureIds;       // 引用 ResourceManager 的 Texture
+    std::vector<uint32_t> materialIds;      // 引用 ResourceManager 的 Material
 	
-    MeshObject(const std::shared_ptr<Mesh>& m, const std::shared_ptr<Material>& mat): transform(),mesh(m), material(mat) {}
-    MeshObject(const std::shared_ptr<Mesh>& m): MeshObject(m,nullptr) {}
-    MeshObject():MeshObject (nullptr,nullptr){}
+public:
+    uint32_t id;                            // 唯一标识符
+    std::string name;					    // 模型名称
+    std::string path;                       // 模型路径
+    Model(std::vector<uint32_t> meshIdst, std::vector<uint32_t> textureIdst, std::vector<uint32_t> materialIdst):
+    meshIds(meshIdst),textureIds(textureIdst),materialIds(materialIdst){}
+    Model() {}
+    ~Model() {}
+    bool addMesh(uint32_t id) {
+        meshIds.push_back(id);
+        return true;
+    }
+    bool addTexture(uint32_t id) {
+        textureIds.push_back(id);
+        return true;
+    }
+    bool addMaterial(uint32_t id) {
+        materialIds.push_back(id);
+        return true;
+    }
 };
 
-class LightObject {
+class ModelManager {
+    std::unordered_map<uint32_t, std::shared_ptr<Model>> modelIdMap; // 使用ID映射模型
+	std::set<std::string> modelPathSet;         // 使用path确保唯一性
+	uint32_t nextId = 0;
+	std::shared_ptr<ResourceManager> resourceManager; // 引用资源管理器
+
+public:
+	ModelManager(std::shared_ptr<ResourceManager> resMgr) : resourceManager(resMgr) {}
+	// 加载模型，返回模型ID
+    uint32_t loadModel(const std::string& path) {
+
+		// 检查模型是否已加载
+        if (modelPathSet.find(path) != modelPathSet.end()) {
+            std::cerr << "Model already loaded: " << path << std::endl;
+            return -1;
+		}
+        return -1;
+    }
+	// 创建模型，返回模型ID
+    uint32_t createModel(std::vector<uint32_t> meshIds, std::vector<uint32_t> textureIds, std::vector<uint32_t> materialIds) {
+        auto model = std::make_shared<Model>(meshIds,textureIds,materialIds);
+        return registerModel(model);
+	}
+    uint32_t registerModel(std::shared_ptr<Model> model) {
+        if (nextId == UINT32_MAX) {
+            std::cerr << "Maximum model ID reached." << std::endl;
+            return -1;
+        }
+        modelIdMap[nextId] = model;
+		model->id=nextId;
+        return nextId++;
+    }
+    std::shared_ptr<Model> getModel(uint32_t id) {
+        auto it = modelIdMap.find(id);
+        if (it != modelIdMap.end()) {
+            return it->second;
+        }
+        return nullptr;
+	}
+};
+
+class SceneObject {
+protected:
     Transform transform;
-	std::shared_ptr<Light> light; // 光源
+public:
+	SceneObject() : transform(Transform()) {}
+    virtual ~SceneObject() = default;
+    virtual const Transform& getTransform() { return transform; }
+    virtual void setTransform(const Transform& t) { transform = t; }
+};
+
+class ModelObject : public SceneObject {
+    std::shared_ptr<Model> model; // 模型
+public:
+    ModelObject() {}
+    ModelObject(std::shared_ptr<Model> modelt): model(modelt), SceneObject() {}
+    ~ModelObject() {}
+    const Transform& getTransform() { return transform; }
+    void setTransform(const Transform& t) { transform = t; }
+};
+
+class LightObject :public SceneObject {
+    std::shared_ptr<Light> light; // 光源
+public:
+    LightObject() {}
+	LightObject(std::shared_ptr<Light> lightt) : light(lightt) {}
+    const Transform& getTransform() { return transform; }
+    void setTransform(const Transform& t) { transform = t; }
 };
 
 class Scene {
 public:
-	Scene(int id, const std::string& sceneName) : sceneID(id), name(sceneName) {}
-	Scene() : Scene(0,"defaultScene") {}
+	Scene(std::vector<std::shared_ptr<LightObject>> lightst, std::vector<std::shared_ptr<ModelObject>> modelst) :
+        lights(lightst), models(modelst) {}
+	Scene() {}
 	~Scene() {}
-    // 添加 / 移除对象
-    void addMesh(const std::shared_ptr<MeshObject>& obj) {
-        meshes.push_back(obj);
-    }
-	// 删除指定对象，如果存在
-    void removeMesh(const std::shared_ptr<MeshObject>& obj) {
-        auto it = std::find(meshes.begin(), meshes.end(), obj);
-        if (it != meshes.end()) {
-            meshes.erase(it);
-        }
-    }
-
-    // 获取所有对象
-    const std::vector<std::shared_ptr<MeshObject>>& getAllObjects() const {
-        return meshes;
-    }
-
-    // 获取光源
-    const std::vector<std::shared_ptr<LightObject>>& getLights() const {
-        return lights;
-    }
-    bool addLight(const std::shared_ptr<LightObject>& light) {
+    bool addLight(std::shared_ptr<LightObject> light) {
         lights.push_back(light);
         return true;
+	}
+    bool addModel(std::shared_ptr<ModelObject> model) {
+        models.push_back(model);
+        return true;
     }
-	int getID() const { return sceneID; }
-    std::string getName() const { return name; }
-	void setID(int id) { sceneID = id; }
-	void setName(const std::string& sceneName) { name = sceneName; }
+    bool addLight(std::shared_ptr<Light> light) {
+        lights.push_back(std::make_shared<LightObject>(light));
+        return true;
+    }
+    bool addModel(std::shared_ptr<Model> model) {
+        models.push_back(std::make_shared<ModelObject>(model));
+        return true;
+    }
 
+    int id;        // 场景唯一标识符
+    std::string name;   // 场景名称
+    std::string path;   // 场景名称
 private:
-    //确保无重复对象
-    std::vector<std::shared_ptr<MeshObject>> meshes;
-    std::vector<std::shared_ptr<LightObject>> lights;
-	int sceneID;        // 场景唯一标识符
-	std::string name;   // 场景名称
+	std::vector<std::shared_ptr<LightObject>> lights; // 网格对象
+	std::vector<std::shared_ptr<ModelObject>> models; // 模型对象
 };
 
 class SceneManager {
-	std::vector<std::shared_ptr<Scene>> scenes;
-	std::unordered_map<std::string, int> sceneObjectMap; // 场景ID到对象ID的映射
-
+	std::set<std::string> scenePathSet; // 使用path确保唯一性
+	std::unordered_map<uint32_t, std::shared_ptr<Scene>> scenes; // 场景ID到场景的映射
+	uint32_t nextId;
 	int currentSceneIndex;
+
 public:
-    SceneManager() { currentSceneIndex = 0; }
-	std::shared_ptr<Scene> getCurrentScene() { 
-        if(currentSceneIndex<0 || currentSceneIndex>=scenes.size()) {
-            return nullptr;
-		}
-        return scenes[currentSceneIndex]; 
-    }
-    std::shared_ptr<Scene> getScene(int id) {
-        if (id < 0 || id >= scenes.size()) {
-            return nullptr;
-        }
-        return scenes[id];
-    }
-	int numScenes() const { return scenes.size(); }
-    bool addScene(std::shared_ptr<Scene> scene) {
-        std::string name=scene->getName();
-        if (sceneObjectMap.count(name)) {
-			std::cerr << "Scene with name " << name << " already exists." << std::endl;
-            return false;
-        }
-        else {
-            scenes.push_back(scene);
-            scenes[sceneObjectMap[name]]->setID(scenes.size() - 1);
-            return true;
-        }
-    }
+    //SceneManager();
+
+    uint32_t loadScene(const std::string& path);
+    uint32_t createScene();
+    std::shared_ptr<Scene> getCurrentScene();
+    std::shared_ptr<Scene> getScene(int id);
+    uint32_t registerScene(std::shared_ptr<Scene> scene);
+    bool removeScene(int id);
+
+    int numScenes() const;
 };

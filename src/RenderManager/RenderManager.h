@@ -23,6 +23,7 @@ public:
 	VertexBuffer() { bufferType = GL_ARRAY_BUFFER; id = 0; size = 0; }
 	void create(const void* data, GLenum usage) override {};
 	void create(const Mesh& mesh, GLenum usage) override;
+	void createFull(const Mesh& mesh, GLenum usage);
 };
 
 class IndexBuffer : public Buffer {
@@ -65,6 +66,7 @@ public:
 		glDrawArrays(GL_POINTS, 0, vertexBuffer.size);
 	}
 };
+
 class LightGL {
 
 };
