@@ -34,6 +34,7 @@ target_include_directories(${PROJECT_NAME}
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${GLAD_INCLUDE_PATH}
     ${GLFW_INCLUDE_PATH}
+    ${CMAKE_SOURCE_DIR}/src
 )
 
 target_link_directories(${PROJECT_NAME}
@@ -44,4 +45,5 @@ target_link_libraries(${PROJECT_NAME}
     PUBLIC
     glm::glm
     assimp::assimp
+    Utils
 )

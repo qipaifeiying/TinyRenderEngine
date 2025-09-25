@@ -57,7 +57,7 @@ VERSION 1.0.0
 DESCRIPTION "NWAFU ShaoKanJie"
 LANGUAGES C CXX)
 
-set(CMAKE_CXX_STANDARD 14) 
+set(CMAKE_CXX_STANDARD 17) 
 set(CMAKE_CXX_STANDARD_REQUIRED ON) 
 
 # 全局设置 x64 架构（仅对 Visual Studio 生效） 
@@ -121,6 +121,7 @@ target_include_directories(glad
     )
 set_target_properties(glad PROPERTIES LINKER_LANGUAGE C)
 
+add_subdirectory(src/Utils)
 add_subdirectory(src/Camera)
 add_subdirectory(src/DisplayManager)
 add_subdirectory(src/InputManager)

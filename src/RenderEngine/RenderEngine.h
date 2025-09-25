@@ -4,10 +4,11 @@
 #include "DisplayManager/DisplayManager.h"
 #include "SceneManager/SceneManager.h"
 #include "RenderManager/RenderManager.h"
+#include "CameraController.h"
 
 class RenderEngine {
 public:
-	RenderEngine() = default;
+	RenderEngine();
 	~RenderEngine() = default;
 	//启动渲染引擎
 	bool startUp();
@@ -16,9 +17,11 @@ public:
 	//渲染
 	void render();
 private:
-	Camera camera;
-	InputManager inputManager;
-	DisplayManager displayManager;
-	SceneManager sceneManager;
-	RenderManager rendererManager; //渲染器管理器
+	std::shared_ptr<Camera> camera;
+	std::shared_ptr<InputManager> inputManager;
+	std::shared_ptr<DisplayManager> displayManager;
+	std::shared_ptr<SceneManager> sceneManager;
+	std::shared_ptr<RenderManager> rendererManager; //渲染器管理器
+	std::shared_ptr<CameraController> cameraController;
+	std::shared_ptr<ResourceManager> resourceManager;
 };

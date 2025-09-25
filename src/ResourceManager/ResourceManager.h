@@ -12,6 +12,7 @@
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
 #include <glm/glm.hpp>
+#include "Utils/StringUtils.h"
 
 struct Vertex {
     glm::vec3 position;     // 位置
@@ -45,11 +46,12 @@ class Material {
 
 class ResourceManager {
 public:
-    std::shared_ptr<Mesh> loadMesh(const std::string& path);
-    std::shared_ptr<Material> loadMaterial(const std::string& path);
-    std::shared_ptr<Texture> loadTexture(const std::string& path);
+    bool loadMesh(const std::string& path);
+    bool loadMaterial(const std::string& path);
+    bool loadTexture(const std::string& path);
+	std::shared_ptr<Mesh> getMesh(const std::string& name);
 private:
-    std::unordered_map<std::string, std::shared_ptr<Mesh>> meshCache;
-    std::unordered_map<std::string, std::shared_ptr<Material>> materialCache;
-    std::unordered_map<std::string, std::shared_ptr<Texture>> textureCache;
+    std::unordered_map<std::string, std::shared_ptr<Mesh>> meshes;
+    std::unordered_map<std::string, std::shared_ptr<Material>> materials;
+    std::unordered_map<std::string, std::shared_ptr<Texture>> textures;
 };

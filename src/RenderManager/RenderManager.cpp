@@ -14,13 +14,14 @@ void Buffer::destroy() {
     }
 }
 
-void VertexBuffer::create(const Mesh& mesh, int size, GLenum usage) {
+void VertexBuffer::create(const Mesh& mesh, GLenum usage) {
     // OpenGL 缓冲
     glGenBuffers(1, &id);
-
+    
     const auto& vertices = mesh.vertices;
+    size = vertices.size();
     glBindBuffer(bufferType, id);
-    glBufferData(bufferType, vertices.size() * sizeof(Vertex), vertices.data(), GL_STATIC_DRAW);
+    glBufferData(bufferType, vertices.size() * sizeof(Vertex), vertices.data(), usage);
 
     // 绑定顶点属性
     GLuint attribIndex = 0;
@@ -58,9 +59,20 @@ void VertexBuffer::create(const Mesh& mesh, int size, GLenum usage) {
 	}
 	glBindBuffer(bufferType, 0); // 解绑
 }
-void IndexBuffer::create(const Mesh& mesh, int size, GLenum usage) {
-	indexCount = mesh.indices.size();
+void IndexBuffer::create(const Mesh& mesh, GLenum usage) {
+	size = mesh.indices.size();
     glBindBuffer(bufferType, id);
-    glBufferData(bufferType, mesh.indices.size() * sizeof(uint32_t), mesh.indices.data(), GL_STATIC_DRAW);
+    glBufferData(bufferType, size * sizeof(uint32_t), mesh.indices.data(), usage);
 	glBindBuffer(bufferType, 0); // 解绑
+}
+void RenderManager::renderScene() {
+	std::shared_ptr<Scene> scene = sceneManager->getCurrentScene();
+    if (!scene) {
+        std::cerr << "No scene to render!" << std::endl;
+        return;
+	}
+    
+}
+void RenderManager::buildDrawCalls() {
+
 }

@@ -1,9 +1,9 @@
 #include "ResourceManager.h"
 
-std::shared_ptr<Mesh> ResourceManager::loadMesh(const std::string& path) {
+bool ResourceManager::loadMesh(const std::string& path) {
     //MeshGL meshGL;
 	std::shared_ptr<Mesh> loadmesh = std::make_shared<Mesh>();
-
+    std::string filename = getFilenameWithoutExtension(path);
     Assimp::Importer importer;
     const aiScene* scene = importer.ReadFile(path,
         aiProcess_Triangulate |
@@ -75,6 +75,13 @@ std::shared_ptr<Mesh> ResourceManager::loadMesh(const std::string& path) {
     }
 	loadmesh->vertices = vertices;
 	loadmesh->indices = indices;
-
-    return loadmesh;
+    if (meshes.count(filename)) {
+        std::cerr << "Mesh "<<filename<<" already loaded: " << filename << std::endl;
+        return false;
+    }
+    meshes[filename] = loadmesh;
+    return true;
+}
+std::shared_ptr<Mesh> ResourceManager::getMesh(const std::string& name) {
+    return nullptr;
 }

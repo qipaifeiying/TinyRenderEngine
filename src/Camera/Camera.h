@@ -33,10 +33,13 @@ public:
 
 class Camera:public ICamera{
 private:
+	glm::vec3 originCameraPos;		//初始相机位置
+	glm::vec3 originCameraTarget;	//初始相机注视点
+	//相机参数
 	glm::vec3 cameraPos;		//相机位置
 	glm::vec3 cameraTarget;		//相机注视点
 	glm::vec3 cameraFront;		//相机面向的方向	单位向量
-	glm::vec3 cameraUp;			//相机上向量		单位向量
+	//glm::vec3 cameraUp;			//相机上向量		单位向量
 	glm::vec3 cameraRight;		//相机右向量		单位向量
 	glm::vec3 worldUp;			//世界坐标上向量	单位向量
 	float fov;					//相机视野
@@ -48,7 +51,8 @@ private:
 public:
 	//构造函数：初始观察方向沿-z轴
 	Camera();
-	
+	Camera(glm::vec3 pos, glm::vec3 target);
+
 	//获取俯仰角
 	float getPitch() {
 		return pitch;

@@ -35,7 +35,7 @@ set(ALL_FILES
 )
 
 # 传入项目根目录路径
-# add_definitions(-D PROJECT_ROOT_DIR="${CMAKE_SOURCE_DIR}")
+# add_definitions(-D PROJECT_ROOT_DIR=\"${CMAKE_SOURCE_DIR}\")
 
 add_executable(${PROJECT_NAME}
     ${ALL_FILES}

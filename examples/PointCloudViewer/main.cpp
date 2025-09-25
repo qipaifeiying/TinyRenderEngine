@@ -1,13 +1,13 @@
-//³¢ÊÔÓÃOpenGL½«µãÔÆ¿ÉÊÓ»¯
+//å°è¯•ç”¨OpenGLå°†ç‚¹äº‘å¯è§†åŒ–
 
 #include "OpenGLViewer.h"
 #include "PointCloud.h"
 //#include <filesystem>
 int main()
 {
-    //// »ñÈ¡²¢´òÓ¡µ±Ç°Â·¾¶
+    //// è·å–å¹¶æ‰“å°å½“å‰è·¯å¾„
     //std::filesystem::path currentPath = std::filesystem::current_path();
-    //std::cout << "µ±Ç°Â·¾¶£¨Working Directory£©£º" << currentPath << std::endl;
+    //std::cout << "å½“å‰è·¯å¾„ï¼ˆWorking Directoryï¼‰ï¼š" << currentPath << std::endl;
     ////return 0;
 
     PointCloud pointCloud;
@@ -18,12 +18,12 @@ int main()
     //glviewer.initData();
     glviewer.initData(pointCloud);
     glviewer.initializeOpenGL();
-    // 3. È·ÈÏOpenGLº¯Êı¿ÉÓÃ
+    // 3. ç¡®è®¤OpenGLå‡½æ•°å¯ç”¨
     if (glCreateShader == nullptr) {
-        cerr << "OpenGLº¯ÊıÎ´ÕıÈ·¼ÓÔØ!" << endl;
+        cerr << "OpenGLå‡½æ•°æœªæ­£ç¡®åŠ è½½!" << endl;
         return -1;
     }
-    //Í¨¹ıGLFW×¢²áº¯ÊıÖÁºÏÊÊµÄ»Øµ÷
+    //é€šè¿‡GLFWæ³¨å†Œå‡½æ•°è‡³åˆé€‚çš„å›è°ƒ
     glfwSetKeyCallback(glviewer.window, key_callback);
     glfwSetMouseButtonCallback(glviewer.window, mouse_button_callback);
     glfwSetCursorPosCallback(glviewer.window, cursor_position_callback);
@@ -31,7 +31,7 @@ int main()
 
     glviewer.BindVertexArray();
     glviewer.addShader();
-    //cout << "ÕıÔÚ»æÖÆ..." << endl;
+    //cout << "æ­£åœ¨ç»˜åˆ¶..." << endl;
     glviewer.paint();
     return 0;
 }

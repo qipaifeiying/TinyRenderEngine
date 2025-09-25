@@ -1,9 +1,15 @@
 #include "Camera.h"
 
 Camera::Camera() {
+	originCameraPos = glm::vec3(0, 0, 3);
+	originCameraTarget = glm::vec3(0, 0, 0);
     init();
 }
-
+Camera::Camera(glm::vec3 pos,glm::vec3 target) {
+    originCameraPos = pos;
+    originCameraTarget = target;
+    init();
+}
 glm::mat4 Camera::getPerspectiveMatrix() {
     if(dirty) {
         updateCamera();
@@ -29,13 +35,13 @@ void Camera::updateCamera() {
     cameraFront.y = sin(glm::radians(pitch));
     cameraFront.z = cos(glm::radians(pitch)) * sin(glm::radians(yaw));
     cameraRight = glm::normalize(glm::cross(cameraFront, worldUp));
-    cameraUp = glm::normalize(glm::cross(cameraRight, cameraFront));
+    //cameraUp = glm::normalize(glm::cross(cameraRight, cameraFront));
 	cameraTarget = cameraPos + cameraFront;
 }
 void Camera::init() {
-    cameraPos = glm::vec3(0, 0, 3);
+    cameraPos = originCameraPos;
     worldUp = glm::vec3(0, 1, 0);
-    cameraTarget = glm::vec3(0, 0, 0);
+    cameraTarget = originCameraTarget;
     fov = 45;
     aspect = 4.0f / 3.0f;
     nearClip = 0.1;

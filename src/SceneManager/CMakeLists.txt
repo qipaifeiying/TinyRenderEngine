@@ -3,6 +3,7 @@ LANGUAGES CXX)
 
 set(HEADERFILE
     "SceneManager.h"
+    "Light.h"
 )
 
 # 将这些头文件归类到"头文件"文件夹中（仅在IDE中可见） 
@@ -10,6 +11,7 @@ source_group("头文件" FILES ${HEADERFILE})
 
 set( SOURCEFILE
     "SceneManager.cpp"
+    "Light.cpp"
 )
 
 source_group("源文件" FILES ${SOURCEFILE}) 

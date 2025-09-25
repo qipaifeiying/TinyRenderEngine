@@ -25,12 +25,17 @@ set(ALL_FILES
 )
 
 # 传入项目根目录路径
-# add_definitions(-D PROJECT_ROOT_DIR="${CMAKE_SOURCE_DIR}")
+# add_definitions(-D PROJECT_ROOT_DIR=\"${CMAKE_SOURCE_DIR}\")
+
 
 add_executable(${PROJECT_NAME}
     ${ALL_FILES}
 )
 
+# 为特定目标添加宏定义（推荐）
+target_compile_definitions(${PROJECT_NAME}
+    PRIVATE PROJECT_ROOT_DIR="${CMAKE_SOURCE_DIR}"
+)
 target_include_directories(${PROJECT_NAME}
     PUBLIC 
     ${CMAKE_CURRENT_SOURCE_DIR}
@@ -54,4 +59,5 @@ target_link_libraries(${PROJECT_NAME}
     InputManager
     ResourceManager
     Camera
+    Utils
 )
