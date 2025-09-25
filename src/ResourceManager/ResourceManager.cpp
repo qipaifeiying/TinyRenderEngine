@@ -21,7 +21,6 @@ std::shared_ptr<Mesh> ResourceManager::loadMesh(const std::string& path) {
 
     std::vector<Vertex> vertices(mesh->mNumVertices);
     
-    
     loadmesh->hasNormal = mesh->HasNormals();
     loadmesh->hasTexCoord = mesh->HasTextureCoords(0);
     loadmesh->hasTangent = mesh->HasTangentsAndBitangents();

@@ -8,20 +8,32 @@
 class Buffer {
 public:
 	unsigned int id;
-	//int size; // in bytes
 	GLenum bufferType; // GL_ARRAY_BUFFER, GL_ELEMENT_ARRAY_BUFFER, etc.
 	Buffer() : id(0), bufferType(0) {}
-	void create(GLenum bufferType, const void* data, int size, GLenum usage);
-	void create(GLenum bufferType, const Mesh& mesh, int size, GLenum usage);
-	void bind(GLenum bufferType);
-	void unbind(GLenum bufferType);
-	void destroy();
+	virtual void create(const void* data, int size, GLenum usage)=0;
+	virtual void create(const Mesh& mesh, int size, GLenum usage)=0;
+	virtual void bind();
+	virtual void unbind();
+	virtual void destroy();
+};
+class VertexBuffer : public Buffer {
+	VertexBuffer() { bufferType = GL_ARRAY_BUFFER; id = 0; }
+	void create(const void* data, int size, GLenum usage) override {};
+	void create(const Mesh& mesh, int size, GLenum usage) override;
+};
+class IndexBuffer : public Buffer {
+public:
+	int indexCount;
+
+	IndexBuffer() { bufferType = GL_ELEMENT_ARRAY_BUFFER; id = 0; }
+	void create(const void* data, int size, GLenum usage) override {};
+	void create(const Mesh& mesh, int size, GLenum usage) override;
 };
 
-class MeshGPU {
+class MeshGL {
 public:
-	Buffer vertexBuffer;
-	Buffer indexBuffer;
+	VertexBuffer vertexBuffer;
+	IndexBuffer indexBuffer;
 	int indexCount;
 };
 
