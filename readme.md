@@ -9,17 +9,18 @@
 - [x] 修改相机控制方案
 - [x] 改用SDL3管理窗口
 - [ ] 重新设计项目架构
-- [ ] 模型加载
+- [x] 模型加载
 - [ ] 最小RHI实现，绘制第一个场景
-- [ ] 场景管理，以model为单位
-- [ ] 资源管理方式采用全局ID和name
+- [x] 场景管理，以model为单位
+- [x] 资源管理方式采用全局ID和name
 - [ ] 统一顶点属性格式，设置固定格式shader
+- [ ] Shader管理
 - [ ] 灯光管理
 - [ ] 材质
 - [ ] 纹理
 - [ ] PBR材质
 - [ ] 光追渲染管线
-- [ ] imgui模块
+- [x] imgui模块
 - [ ] 日志 spdlog模块
 - [ ] 资源加载异步化
 
@@ -183,11 +184,62 @@ MyRenderingEngine
    - OS API (Win32, Cocoa, X11)
    - GPU API (OpenGL, Vulkan, DX12, Metal)
 ```
+## RenderEngine vs RenderManager 的职责划分
+RenderEngine（引擎核心）
+
+作为全局的调度者，负责：
+
+初始化图形 API（OpenGL / Vulkan / DX12）
+
+创建/销毁窗口和上下文
+
+管理 RenderManager / SceneManager / ResourceManager
+
+驱动整个渲染帧循环（update → render → present）
+
+它不直接管具体的绘制细节，只是调用 RenderManager 去执行渲染。
+
+RenderManager（渲染子系统管理器）
+
+负责真正的绘制流程：
+
+从 Scene 中获取对象（ModelObject、LightObject、Camera）
+
+组织渲染队列（比如按材质/透明度/距离排序）
+
+上传数据到 GPU（Mesh VBO、Texture、UBO 等）
+
+调用底层 API（glDraw*/vkCmdDraw 等）
+
+可细分职责：
+
+渲染准备阶段：清理缓冲区、设置 viewport
+
+遍历场景对象：收集需要绘制的模型和光源
+
+执行绘制：绑定 shader/program → 设置 uniform → draw call
+
+后处理：bloom、shadow、HDR、tone mapping 等
+
+## 模块职责划分
+
+- RenderEngine（引擎层）
+- GPU Resource Manager
+    - 保存所有 GPU 资源的句柄（Buffer、Texture、Shader）
+    - 按需创建/销毁 GPU 资源
+    - GPU资源和CPU资源采用相同ID管理（确保不会重复加载资源）
+- Resource Manager(CPU 资源)
+- Scene Manager
+- Render Manager
+- Input Manager
+- Window Manager
+
+- GPU API 抽象（RHI）
 # 可优化
 1. shader当前采用固定格式
 
 可用方案：多套着色器，按需切换
-    
+
 为不同顶点格式的模型写不同的着色器。
 比如：
 Shader_PosTex 处理只有位置+UV 的模型。
@@ -215,9 +267,25 @@ void main() {
 缺点：Shader 逻辑复杂，可能有分支开销。
 
 
-1. 当前使用静态ID管理资源
-对象池 + Handle (index + generation) 的方式 管理资源
+1. 当前使用全局唯一ID管理资源
 
+可以考虑对象池 + Handle (index + generation) 的方式管理资源
+
+1. 当前模式为单线程
+
+1. 当前渲染管线为Forward（不支持透明物体）
+
+1. 当前未实现灯光管理
+
+1. 当前DrawCall模式为逐个对象绘制，可以考虑用Indirect Drawing的基本思路
+OpenGL 提供了一种方式：把绘制命令本身（例如 indexCount、instanceCount、baseIndex、baseVertex、baseInstance 等）放进 GPU Buffer（GL_DRAW_INDIRECT_BUFFER），
+然后用一次 API 调用，让 GPU 批量执行这些命令。
+也就是说：
+以前：CPU 多次调用 glDrawElements，把参数从 CPU 传给 GPU。
+现在：CPU 一次调用 glMultiDrawElementsIndirect，GPU 从 buffer 中自己读出所有 draw 参数。
+
+1. 当前未实现后处理
+1. 当前未实现实例化渲染
 # 参考
 
 [Angelo1211/HybridRenderingEngine: Clustered Forward/Deferred renderer with Physically Based Shading, Image Based Lighting and a whole lot of OpenGL.](https://github.com/Angelo1211/HybridRenderingEngine)

@@ -13,16 +13,18 @@ Camera::Camera(glm::vec3 pos,glm::vec3 target) {
 glm::mat4 Camera::getPerspectiveMatrix() {
     if(dirty) {
         updateCamera();
+		projectionMatrix = glm::perspective((float)glm::radians(fov), aspect, nearClip, farClip);
         dirty = false;
 	}
-    return glm::perspective((float)glm::radians(fov), aspect, nearClip, 100.0f);
+    return projectionMatrix;
 }
 glm::mat4 Camera::getViewMatrix() {
     if (dirty) {
         updateCamera();
+		viewMatrix = glm::lookAt(cameraPos, cameraTarget, worldUp);
         dirty = false;
     }
-    return glm::lookAt(cameraPos, cameraTarget, worldUp);
+    return viewMatrix;
 }
 
 void Camera::setPosition(const glm::vec3& position) {

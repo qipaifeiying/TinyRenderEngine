@@ -38,7 +38,6 @@ target_include_directories(${PROJECT_NAME}
     PUBLIC 
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${GLAD_INCLUDE_PATH}
-    ${GLFW_INCLUDE_PATH}
     ${CMAKE_SOURCE_DIR}/src
 )
 
@@ -48,6 +47,7 @@ target_link_directories(${PROJECT_NAME}
     ${CMAKE_SOURCE_DIR}/bin/$<CONFIG>
 )
 target_link_libraries(${PROJECT_NAME}
+    PUBLIC
     glad
     glm::glm
 )

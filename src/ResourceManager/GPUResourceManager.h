@@ -1,0 +1,46 @@
+#pragma once
+/* GPU资源管理器，负责CPU相关数据上传到CPU
+*/
+#include <vector>
+#include <memory>
+#include <unordered_map>
+#include <glad/glad.h>; // 包含glad来获取OpenGL头文件
+#include "CPUResourceManager.h"
+
+class MeshGL {
+public:
+	GLuint vao;
+	GLuint vbo;
+	GLuint ebo;
+	int indexCount;
+	void destroy();
+	MeshGL() : vao(0), vbo(0), ebo(0), indexCount(0) {}
+	~MeshGL() {
+		destroy();
+	}
+};
+
+//class LightGL {
+//
+//};
+class GPUResourceManager {
+	std::shared_ptr<CPUResourceManager> cpuResourceManager; // CPU资源管理器的引用
+	std::unordered_map<uint32_t, std::shared_ptr<MeshGL>> meshGLMap; // 使用meshID映射meshGL
+	//std::unordered_map<uint32_t, std::shared_ptr<LightGL>> lightGLMap; // 使用lightID映射lightGL
+
+	GLuint createVAO(const Mesh& mesh);
+	GLuint createVAOFull(const Mesh& mesh);
+	//usage GL_DYNAMIC_DRAW, GL_STATIC_DRAW, GL_STREAM_DRAW
+	GLuint createVBO(const Mesh& mesh, GLenum usage = GL_STATIC_DRAW);
+	GLuint createEBO(const Mesh& mesh, GLenum usage = GL_STATIC_DRAW);
+	void setVertexAttrib(const Mesh& mesh);
+	void setVertexAttribFull();
+public:
+	GPUResourceManager() {}
+	~GPUResourceManager() {}
+	bool uploadMesh(uint32_t meshId, GLenum usage = GL_STATIC_DRAW, bool isfull = true);
+
+	//bool uploadLight(std::shared_ptr<Light> light);
+	const MeshGL& getMeshGL(uint32_t id);
+	bool removeMeshGL(uint32_t id);
+};

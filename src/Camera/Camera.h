@@ -42,6 +42,8 @@ private:
 	//glm::vec3 cameraUp;			//相机上向量		单位向量
 	glm::vec3 cameraRight;		//相机右向量		单位向量
 	glm::vec3 worldUp;			//世界坐标上向量	单位向量
+	glm::mat4 viewMatrix;		//观察矩阵
+	glm::mat4 projectionMatrix; //投影矩阵
 	float fov;					//相机视野
 	float pitch;				//俯仰角
 	float yaw;					//偏航角

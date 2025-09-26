@@ -9,11 +9,40 @@
 #include "Light.h"
 
 class Transform {
-public:
+protected:
     glm::vec3 position;
     glm::quat rotation;
     glm::vec3 scale;
-	Transform() : position(0.0f), rotation(1.0f, 0.0f, 0.0f, 0.0f), scale(1.0f) {}
+    glm::mat4 modelMatrix;
+    bool dirty;
+public:
+	Transform() : position(0.0f), rotation(1.0f, 0.0f, 0.0f, 0.0f), scale(1.0f),dirty(false) {
+        updateMatrix();
+    }
+    void setPos(glm::vec3 pos) { position = pos; dirty = true;
+    }
+    void setRot(glm::quat rot) { rotation = rot; dirty = true;
+    }
+    void setRot(glm::mat4 rot) { rotation = glm::quat_cast(rot); dirty = true;
+    }
+    void setScale(glm::vec3 scalet) { scale = scalet; dirty = true;
+    }
+
+    void updateMatrix() {
+        // 设置模型的变换矩阵
+        modelMatrix = glm::mat4(1.0f);
+        // 应用平移、旋转和缩放
+        modelMatrix = glm::scale(modelMatrix, scale);
+        modelMatrix = glm::mat4_cast(rotation) * modelMatrix;
+        modelMatrix = glm::translate(modelMatrix, position);
+        dirty = false;
+    }
+    const glm::mat4& getModelMatrix() {
+        if (dirty) {
+            updateMatrix();
+        }
+        return modelMatrix;
+    }
 };
 
 class Model {
@@ -27,8 +56,9 @@ public:
     std::string name;					    // 模型名称
     std::string path;                       // 模型路径
     Model(std::vector<uint32_t> meshIdst, std::vector<uint32_t> textureIdst, std::vector<uint32_t> materialIdst):
-    meshIds(meshIdst),textureIds(textureIdst),materialIds(materialIdst){}
-    Model() {}
+    meshIds(meshIdst),textureIds(textureIdst),materialIds(materialIdst),id(-1) {}
+    Model():id(-1),name(""),path("") {}
+
     ~Model() {}
     bool addMesh(uint32_t id) {
         meshIds.push_back(id);
@@ -96,29 +126,35 @@ public:
 };
 
 class ModelObject : public SceneObject {
-    std::shared_ptr<Model> model; // 模型
+    uint32_t meshId; // 模型
+    std::shared_ptr<ResourceManager> resourceManager;
 public:
     ModelObject() {}
-    ModelObject(std::shared_ptr<Model> modelt): model(modelt), SceneObject() {}
+    ModelObject(uint32_t meshIdt): meshId(meshIdt), SceneObject() {}
     ~ModelObject() {}
-    const Transform& getTransform() { return transform; }
+    const Transform& getTransform() const{ return transform; }
     void setTransform(const Transform& t) { transform = t; }
+    const uint32_t& getId() const { return meshId; }
+    const glm::mat4& getModelMatrix() { return transform.getModelMatrix(); }
+    const int& getVertexCount() { return resourceManager->getVertexCount(meshId); }
+    const int& getIndexCount() { return resourceManager->getIndexCount(meshId); }
 };
 
 class LightObject :public SceneObject {
-    std::shared_ptr<Light> light; // 光源
+    uint32_t lightId; // 光源
 public:
     LightObject() {}
-	LightObject(std::shared_ptr<Light> lightt) : light(lightt) {}
+	LightObject(uint32_t lightIdt) : lightId(lightIdt) {}
     const Transform& getTransform() { return transform; }
     void setTransform(const Transform& t) { transform = t; }
+    const uint32_t& getId() const { return lightId; }
 };
 
 class Scene {
 public:
 	Scene(std::vector<std::shared_ptr<LightObject>> lightst, std::vector<std::shared_ptr<ModelObject>> modelst) :
-        lights(lightst), models(modelst) {}
-	Scene() {}
+        lights(lightst), models(modelst),id(-1),name(""),path("") {}
+	Scene():id(-1), name(""), path("") {}
 	~Scene() {}
     bool addLight(std::shared_ptr<LightObject> light) {
         lights.push_back(light);
@@ -129,13 +165,15 @@ public:
         return true;
     }
     bool addLight(std::shared_ptr<Light> light) {
-        lights.push_back(std::make_shared<LightObject>(light));
+        lights.push_back(std::make_shared<LightObject>(light->getId()));
         return true;
     }
     bool addModel(std::shared_ptr<Model> model) {
-        models.push_back(std::make_shared<ModelObject>(model));
+        models.push_back(std::make_shared<ModelObject>(model->id));
         return true;
     }
+	const std::vector<std::shared_ptr<LightObject>>& getLights() const { return lights; }
+	const std::vector<std::shared_ptr<ModelObject>>& getModels() const { return models; }
 
     int id;        // 场景唯一标识符
     std::string name;   // 场景名称
@@ -146,20 +184,28 @@ private:
 };
 
 class SceneManager {
-	std::set<std::string> scenePathSet; // 使用path确保唯一性
+    uint32_t nextId;
+    int currentSceneId;
+	std::set<std::string> scenePathSet;     // 使用path确保唯一性
 	std::unordered_map<uint32_t, std::shared_ptr<Scene>> scenes; // 场景ID到场景的映射
-	uint32_t nextId;
-	int currentSceneIndex;
-
+	std::shared_ptr<ResourceManager> resourceManager;
 public:
-    //SceneManager();
 
-    uint32_t loadScene(const std::string& path);
-    uint32_t createScene();
+	SceneManager(std::shared_ptr<ResourceManager> resMgr) : resourceManager(resMgr), nextId(0), currentSceneId(-1) {}
+    SceneManager() :SceneManager(std::make_shared<ResourceManager>()) {};
+
     std::shared_ptr<Scene> getCurrentScene();
     std::shared_ptr<Scene> getScene(int id);
-    uint32_t registerScene(std::shared_ptr<Scene> scene);
+    //场景切换，切换到指定场景
+	bool switchCurrentScene(int id);
     bool removeScene(int id);
 
+    uint32_t createScene();
+    //从文件中加载场景
+    uint32_t loadScene(const std::string& path);
+    bool uploadScene();
+
+    uint32_t registerScene(std::shared_ptr<Scene> scene);
+    
     int numScenes() const;
 };

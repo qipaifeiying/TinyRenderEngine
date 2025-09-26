@@ -149,6 +149,7 @@ void OpenGLViewer::paint() {
         //清空屏幕和深度缓冲
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+
         //相机（观察）位置
         glm::mat4 view;
         view = camera.get_view_matrix();
@@ -172,6 +173,7 @@ void OpenGLViewer::paint() {
         //glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
         //绘制模式
         //glDrawArrays(GL_TRIANGLES, 0, 36);
+
         glDrawArrays(GL_POINTS, 0, pointNum);
 
         //解绑顶点数组对象

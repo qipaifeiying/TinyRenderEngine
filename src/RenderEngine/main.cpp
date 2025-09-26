@@ -20,7 +20,7 @@ int main()
     //glviewer.initializeOpenGL();
     // 
     //glviewer.addShader();
-
+    re.render();
 
 
     re.shutDown();

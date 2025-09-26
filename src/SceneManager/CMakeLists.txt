@@ -29,6 +29,10 @@ add_library(${PROJECT_NAME}
     ${ALL_FILES}
 )
 
+target_compile_definitions(${PROJECT_NAME}
+    PUBLIC RESOURCE_DIR="${CMAKE_SOURCE_DIR}/resources"
+)
+
 target_include_directories(${PROJECT_NAME}
     PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
@@ -40,9 +44,9 @@ target_link_directories(${PROJECT_NAME}
     PUBLIC
     ${CMAKE_SOURCE_DIR}/bin/$<CONFIG>
 )
+
 target_link_libraries(${PROJECT_NAME}
     PUBLIC 
-    glad
     glm::glm
     assimp::assimp
 )

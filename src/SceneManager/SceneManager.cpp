@@ -3,11 +3,13 @@
 //SceneManager::SceneManager() {
 //    currentSceneIndex = 0; 
 //}
+
 std::shared_ptr<Scene> SceneManager::getCurrentScene() {
-    if (currentSceneIndex < 0 || currentSceneIndex >= scenes.size()) {
+    auto it = scenes.find(currentSceneId);
+    if (it == scenes.end()) {
         return nullptr;
     }
-    return scenes[currentSceneIndex];
+    return it->second;
 }
 std::shared_ptr<Scene> SceneManager::getScene(int id) {
     auto it = scenes.find(id);
@@ -16,7 +18,17 @@ std::shared_ptr<Scene> SceneManager::getScene(int id) {
     }
     return nullptr;
 }
-int SceneManager::numScenes() const { return scenes.size(); }
+int SceneManager::numScenes() const {
+    return scenes.size();
+}
+
+bool SceneManager::switchCurrentScene(int id) {
+    if(id<-1||id>=scenes.size()) {
+        return false;
+	}
+    currentSceneId = id;
+	return true;
+}
 
 uint32_t SceneManager::registerScene(std::shared_ptr<Scene> scene) {
     if (nextId == UINT32_MAX) {
@@ -39,11 +51,42 @@ bool SceneManager::removeScene(int id) {
 }
 
 uint32_t SceneManager::createScene() {
-	std::shared_ptr<Scene> scene = std::make_shared<Scene>();
-	std::shared_ptr<Model> model = std::make_shared<Model>();
-	std::shared_ptr<Light> light = std::make_shared<DirectionalLight>();
 
-    return registerScene(scene);
+    //加载网格
+    uint32_t id = resourceManager->getCpuResourceManager()->loadMesh(std::string(RESOURCE_DIR) + "\\resources\\DamagedHelmet\\DamagedHelmet.gltf");
+
+    //创建模型
+    std::shared_ptr<Model> model = std::make_shared<Model>();
+    model->addMesh(id);
+
+    //添加灯光
+    std::shared_ptr<DirectionalLight> light = std::make_shared<DirectionalLight>(glm::vec3(-1, -1, 0));
+
+    //创建相机？
+    
+    //创建场景
+    std::shared_ptr<Scene> scene = std::make_shared<Scene>();
+
+    scene->addLight(light);
+    scene->addModel(model);
+
+    //添加场景
+    uint32_t sceneId = registerScene(scene);
+
+    return sceneId;
+}
+bool SceneManager::uploadScene() {
+    auto it = scenes.find(currentSceneId);
+    if (it == scenes.end()) {
+        return false;
+    }
+    std::shared_ptr<Scene> scene = it->second;
+    for (const auto& modelObj : scene->getModels()) {
+        resourceManager->getGpuResourceManager()->uploadMesh(modelObj->getId());
+    }
+    for (const auto& lightObj : scene->getLights()) {
+
+    }
 }
 
 uint32_t SceneManager::loadScene(const std::string& path) {
@@ -52,8 +95,8 @@ uint32_t SceneManager::loadScene(const std::string& path) {
         std::cerr << "Scene already loaded: " << path << std::endl;
         return -1;
     }
+
     // 这里添加实际的场景加载逻辑
-    // For demonstration, we create an empty scene
     auto scene = std::make_shared<Scene>();
     scene->path = path;
     scene->name = "Scene from " + path; // 这里可以根据需要设置名称
