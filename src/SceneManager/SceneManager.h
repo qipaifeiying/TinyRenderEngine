@@ -123,6 +123,8 @@ public:
     virtual ~SceneObject() = default;
     virtual const Transform& getTransform() { return transform; }
     virtual void setTransform(const Transform& t) { transform = t; }
+    virtual bool uploadData() = 0;
+    virtual void draw() = 0;
 };
 
 class ModelObject : public SceneObject {
@@ -138,6 +140,8 @@ public:
     const glm::mat4& getModelMatrix() { return transform.getModelMatrix(); }
     const int& getVertexCount() { return resourceManager->getVertexCount(meshId); }
     const int& getIndexCount() { return resourceManager->getIndexCount(meshId); }
+    bool uploadData();
+    void draw();
 };
 
 class LightObject :public SceneObject {
@@ -148,6 +152,8 @@ public:
     const Transform& getTransform() { return transform; }
     void setTransform(const Transform& t) { transform = t; }
     const uint32_t& getId() const { return lightId; }
+    bool uploadData();
+    void draw();
 };
 
 class Scene {

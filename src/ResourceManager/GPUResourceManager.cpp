@@ -101,8 +101,8 @@ GLuint GPUResourceManager::createEBO(const Mesh& mesh, GLenum usage) {
 
 bool GPUResourceManager::uploadMesh(uint32_t meshId, GLenum usage, bool isfull) {
     if (meshGLMap.find(meshId) != meshGLMap.end()) {
-        std::cerr << "Mesh already uploaded to GPU Id: " << meshId << std::endl;
-        return false;
+        std::cout << "Mesh already uploaded to GPU Id: " << meshId << std::endl;
+        return true;
     }
 	std::shared_ptr<Mesh> mesh = cpuResourceManager->getMesh(meshId);
     if (!mesh) {

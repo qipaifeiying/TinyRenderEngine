@@ -3,7 +3,14 @@
 //SceneManager::SceneManager() {
 //    currentSceneIndex = 0; 
 //}
+bool ModelObject::uploadData() {
+    return resourceManager->getGpuResourceManager()->uploadMesh(meshId);
+}
+void ModelObject::draw() {
+    MeshGL meshGL = resourceManager->getMeshGL(meshId);
+    glBindVertexArray(meshGL.vao);
 
+}
 std::shared_ptr<Scene> SceneManager::getCurrentScene() {
     auto it = scenes.find(currentSceneId);
     if (it == scenes.end()) {
@@ -11,6 +18,7 @@ std::shared_ptr<Scene> SceneManager::getCurrentScene() {
     }
     return it->second;
 }
+
 std::shared_ptr<Scene> SceneManager::getScene(int id) {
     auto it = scenes.find(id);
     if (it != scenes.end()) {
@@ -18,6 +26,7 @@ std::shared_ptr<Scene> SceneManager::getScene(int id) {
     }
     return nullptr;
 }
+
 int SceneManager::numScenes() const {
     return scenes.size();
 }
@@ -75,6 +84,7 @@ uint32_t SceneManager::createScene() {
 
     return sceneId;
 }
+
 bool SceneManager::uploadScene() {
     auto it = scenes.find(currentSceneId);
     if (it == scenes.end()) {
@@ -107,3 +117,4 @@ uint32_t SceneManager::loadScene(const std::string& path) {
     }
     return sceneId;
 }
+
