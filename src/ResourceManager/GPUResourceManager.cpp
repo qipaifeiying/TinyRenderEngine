@@ -99,15 +99,15 @@ GLuint GPUResourceManager::createEBO(const Mesh& mesh, GLenum usage) {
 }
 
 
-bool GPUResourceManager::uploadMesh(uint32_t meshId, GLenum usage, bool isfull) {
+const MeshGL& GPUResourceManager::uploadMesh(uint32_t meshId, GLenum usage, bool isfull) {
     if (meshGLMap.find(meshId) != meshGLMap.end()) {
         std::cout << "Mesh already uploaded to GPU Id: " << meshId << std::endl;
-        return true;
+        return MeshGL();
     }
 	std::shared_ptr<Mesh> mesh = cpuResourceManager->getMesh(meshId);
     if (!mesh) {
         std::cerr << "Mesh not found in CPUResourceManager: ID " << meshId << std::endl;
-        return false;
+        return MeshGL();
 	}
 	std::shared_ptr<MeshGL> meshGL = std::make_shared<MeshGL>();
     meshGLMap[mesh->id] = meshGL;
@@ -139,7 +139,7 @@ bool GPUResourceManager::uploadMesh(uint32_t meshId, GLenum usage, bool isfull) 
     meshGL->ebo = ebo;
 	meshGL->indexCount = static_cast<int>(mesh->indices.size());
 
-	return true;
+	return *meshGL;
 }
 
 const MeshGL& GPUResourceManager::getMeshGL(uint32_t id) {

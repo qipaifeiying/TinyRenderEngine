@@ -3,7 +3,6 @@ LANGUAGES CXX)
 
 set(HEADERFILE
     "RenderManager.h"
-    "Shader.h"
 )
 
 # 将这些头文件归类到"头文件"文件夹中（仅在IDE中可见） 
@@ -11,7 +10,6 @@ source_group("头文件" FILES ${HEADERFILE})
 
 set( SOURCEFILE
     "RenderManager.cpp"
-    "Shader.cpp"
 )
 
 source_group("源文件" FILES ${SOURCEFILE}) 
@@ -29,10 +27,7 @@ add_library(${PROJECT_NAME}
     ${ALL_FILES}
 )
 
-# 为特定目标添加宏定义（推荐）
-target_compile_definitions(${PROJECT_NAME}
-    PRIVATE PROJECT_ROOT_DIR="${CMAKE_SOURCE_DIR}"
-)
+
 
 target_include_directories(${PROJECT_NAME}
     PUBLIC 

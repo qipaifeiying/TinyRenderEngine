@@ -5,7 +5,7 @@ RenderEngine::RenderEngine() {
 	displayManager = std::make_shared<DisplayManager>();
 	sceneManager = std::make_shared<SceneManager>();
 	resourceManager = std::make_shared<ResourceManager>(std::make_shared<CPUResourceManager>(), std::make_shared<GPUResourceManager>());
-	rendererManager = std::make_shared<RenderManager>(sceneManager,camera,resourceManager);
+	renderManager = std::make_shared<RenderManager>();
 	cameraController = std::make_shared<CameraController>(camera, inputManager);
 }
 
@@ -30,9 +30,6 @@ void RenderEngine::shutDown() {
 }
 //渲染
 void RenderEngine::render() {
-	while (true) {
-		rendererManager->renderScene();
-
-	}
+	renderManager->render(*camera,)
 	
 }

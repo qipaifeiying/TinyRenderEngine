@@ -1,31 +1,22 @@
 #pragma once
-
-#include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
-#include "Shader.h"
+/* 决定用于渲染的渲染器，相机和场景
+*/
+#include "Renderer/Renderer.h"
+#include "RenderContext/RenderContext.h"
 #include "SceneManager/SceneManager.h"
+#include "ShaderManager/ShaderManager.h"
 
-class RenderPass {
-
-};
-
-class RenderPipeline {
-	std::vector<RenderPass> passes;
-};
-
+//决定在引擎中负责渲染，渲染方式，相机，场景
 class RenderManager {
 public:
-	RenderManager(std::shared_ptr<SceneManager> sceneMgr, std::shared_ptr<Camera> camerat,std::shared_ptr<ResourceManager> rsMgr);
-	void renderScene();
-	void renderScene(int id);
-	void renderModel(ModelObject& modelObj);
+	RenderManager(std::shared_ptr<ShaderManager> shaderManager,Camera* camera);
+	void startUp();
+	//场景，相机，渲染器，上下文
+	void render(Scene& scene);
+	void render(Scene& scene, Renderer& renderer);
 private:
-	void buildDrawCalls();
-	Shader shader;
-	std::shared_ptr<Camera> camera;
+	std::shared_ptr<RenderContext> renderContext;
+	std::shared_ptr<ShaderManager> shaderManager;
+	Camera* camera;
 	int currentSceneIndex = -1;
-	std::shared_ptr<Scene> currentScene;
-	std::shared_ptr<SceneManager> sceneManager;
-	std::shared_ptr<ResourceManager> resourceManager;
-
 };

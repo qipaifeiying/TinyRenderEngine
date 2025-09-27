@@ -20,7 +20,6 @@ private:
 	SDL_Window* mWindow;
 	SDL_GLContext mContext;
 
-
 	//启动SDL和OpenGL
 	bool startSDL();
 	bool startOpenGL();

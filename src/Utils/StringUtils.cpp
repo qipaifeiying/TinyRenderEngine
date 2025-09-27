@@ -12,3 +12,7 @@ std::string getFilenameWithoutExtension(const std::string& path) {
 std::string getAbsolutePath(const std::string& relativePath) {
 	return fs::absolute(fs::path(relativePath)).string();
 }
+//统一分隔符
+std::string normalizePath(const std::string& path) {
+    return fs::path(path).string();
+}

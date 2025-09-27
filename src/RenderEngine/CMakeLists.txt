@@ -33,9 +33,9 @@ add_executable(${PROJECT_NAME}
 )
 
 # 为特定目标添加宏定义（推荐）
-target_compile_definitions(${PROJECT_NAME}
-    PRIVATE PROJECT_ROOT_DIR="${CMAKE_SOURCE_DIR}"
-)
+# target_compile_definitions(${PROJECT_NAME}
+#     PRIVATE PROJECT_ROOT_DIR="${CMAKE_SOURCE_DIR}"
+# )
 target_include_directories(${PROJECT_NAME}
     PUBLIC 
     ${CMAKE_CURRENT_SOURCE_DIR}
@@ -56,8 +56,11 @@ target_link_libraries(${PROJECT_NAME}
     SceneManager
     RenderManager
     DisplayManager
+    Renderer
+    RenderContext
     InputManager
     ResourceManager
+    ShaderManager
     Camera
     Utils
 )

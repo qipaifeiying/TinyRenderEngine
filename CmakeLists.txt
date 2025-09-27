@@ -60,6 +60,11 @@ LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17) 
 set(CMAKE_CXX_STANDARD_REQUIRED ON) 
 
+
+# 保证 UTF-8
+add_compile_options(/utf-8)
+add_definitions(-DPROJECT_ROOT_DIR="${CMAKE_SOURCE_DIR}")
+
 # 全局设置 x64 架构（仅对 Visual Studio 生效） 
 if(CMAKE_GENERATOR MATCHES "Visual Studio") 
     set(CMAKE_GENERATOR_PLATFORM "x64" CACHE INTERNAL "" FORCE) 
@@ -111,6 +116,7 @@ set(GLFW_LIBRARY_PATH "${CMAKE_SOURCE_DIR}/libs/glfw-3.4.bin.WIN64/lib-vc2022")
 set(GLFW_INCLUDE_PATH "${CMAKE_SOURCE_DIR}/libs/glfw-3.4.bin.WIN64/include")
 set(GLAD_INCLUDE_PATH "${CMAKE_SOURCE_DIR}/libs/glad/gl4.6/include")
 
+
 # -------- glad --------
 add_library(glad STATIC
     "${CMAKE_SOURCE_DIR}/libs/glad/gl4.6/src/glad.c"
@@ -123,10 +129,13 @@ set_target_properties(glad PROPERTIES LINKER_LANGUAGE C)
 
 add_subdirectory(src/Utils)
 add_subdirectory(src/Camera)
-add_subdirectory(src/DisplayManager)
-add_subdirectory(src/InputManager)
+add_subdirectory(src/ShaderManager)
+add_subdirectory(src/RenderContext)
+add_subdirectory(src/Renderer)
 add_subdirectory(src/ResourceManager)
 add_subdirectory(src/SceneManager)
 add_subdirectory(src/RenderManager)
+add_subdirectory(src/DisplayManager)
+add_subdirectory(src/InputManager)
 add_subdirectory(src/RenderEngine)
 add_subdirectory(examples/PointCloudViewer)

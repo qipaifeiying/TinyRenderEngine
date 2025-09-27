@@ -29,9 +29,9 @@ add_library(${PROJECT_NAME}
     ${ALL_FILES}
 )
 
-target_compile_definitions(${PROJECT_NAME}
-    PUBLIC RESOURCE_DIR="${CMAKE_SOURCE_DIR}/resources"
-)
+# target_compile_definitions(${PROJECT_NAME}
+#     PUBLIC RESOURCE_DIR="${CMAKE_SOURCE_DIR}/resources"
+# )
 
 target_include_directories(${PROJECT_NAME}
     PUBLIC

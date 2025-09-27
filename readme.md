@@ -184,6 +184,56 @@ MyRenderingEngine
    - OS API (Win32, Cocoa, X11)
    - GPU API (OpenGL, Vulkan, DX12, Metal)
 ```
+
+## 调用链
+一个典型调用链可以这样：
+
+```
+
+// 渲染调度
+void RenderManager::render(SceneManager& sceneManager) {
+    Scene& scene = sceneManager.getActiveScene();
+    Camera& camera = scene.getCamera();
+
+    for (auto& renderer : renderers) {
+        renderer.render(scene, camera, renderContext);
+    }
+}
+
+
+然后进入 Renderer → Pipeline → Pass：
+
+void ForwardRenderer::render(Scene& scene, Camera& camera, RenderContext& ctx) {
+    pipeline.execute(scene, camera, ctx);
+}
+
+
+Pipeline 内部再传递 Camera 给每个 Pass：
+
+void ForwardPipeline::execute(Scene& scene, Camera& camera, RenderContext& ctx) {
+    for (auto& pass : passes) {
+        pass.execute(scene, camera, ctx);
+    }
+}
+
+
+Pass 使用 Camera：
+
+void GeometryPass::execute(Scene& scene, Camera& camera, RenderContext& ctx) {
+    ctx.bindFramebuffer(gBufferFBO);
+    ctx.setShader(geometryShader);
+
+    // 设置 Camera 的矩阵
+    ctx.setUniform("u_ViewMatrix", camera.getViewMatrix());
+    ctx.setUniform("u_ProjectionMatrix", camera.getProjectionMatrix());
+    ctx.setUniform("u_CameraPos", camera.getPosition());
+
+    // 绘制场景对象
+    for (auto& obj : scene.getObjects()) {
+        obj.draw(ctx);
+    }
+}
+```
 ## RenderEngine vs RenderManager 的职责划分
 RenderEngine（引擎核心）
 
@@ -235,7 +285,91 @@ RenderManager（渲染子系统管理器）
 - Window Manager
 
 - GPU API 抽象（RHI）
+
+## shader切换流程
+
+```plaintext
+1. 开始渲染帧
+2. 绑定Shader A → 渲染3D模型（处理光照、材质）
+3. 解绑Shader A → 绑定Shader B → 渲染UI元素（简单正交投影）
+4. 解绑Shader B → 绑定Shader C → 渲染粒子效果（加随机运动逻辑）
+5. 解绑Shader C → 绑定Shader D → 执行后期处理（全屏模糊）
+6. 结束渲染帧
+```
+
+### 简单渲染流程概览
+
+```cpp
+// 假设已编译链接好三个Shader程序
+GLuint modelShader = ...;   // 3D模型Shader
+GLuint uiShader = ...;      // UI Shader
+GLuint particleShader = ...;// 粒子Shader
+
+// 渲染3D模型
+glUseProgram(modelShader);  // 切换到模型Shader
+glBindVertexArray(modelVAO);
+glDrawElements(GL_TRIANGLES, ...);
+
+// 渲染UI
+glUseProgram(uiShader);     // 切换到UI Shader
+glBindVertexArray(uiVAO);
+glDrawArrays(GL_TRIANGLES, ...);
+
+// 渲染粒子
+glUseProgram(particleShader);  // 切换到粒子Shader
+glBindVertexArray(particleVAO);
+glDrawArraysInstanced(GL_TRIANGLES, ...);
+```
+
+### 相关类关系
+
+```
+SceneManager
+   └── Scene
+         ├── Camera
+         ├── Object[]
+         └── Light[]
+
+RenderManager
+   └── Renderer[]
+         └── RenderPipeline
+               └── RenderPass[]
+                      └── 调用 RenderContext (shader, fbo, state)
+
+RenderContext
+   ├── GPU state (blend, depth, cull)
+   ├── Current shader
+   ├── Current framebuffer
+   └── Resource bindings
+
+```
+
+## ShaderManager工作流程
+
+```
+ShaderManager
+ └── ShaderProgram("Phong")
+      ├── VertexShader
+      └── FragmentShader
+ └── ShaderProgram("ShadowMap")
+      ├── VertexShader
+      └── FragmentShader
+ └── ShaderProgram("ComputeParticles")
+      └── ComputeShader
+
+```
+## manager类的职责
+
+Manager 不负责对象的构造，而是负责：
+
+维护对象的生命周期（注册、引用计数、释放）
+
+提供检索、查找、缓存复用等功能
+
+提供统一的接口来访问已有资源
+
 # 可优化
+
 1. shader当前采用固定格式
 
 可用方案：多套着色器，按需切换

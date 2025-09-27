@@ -38,7 +38,7 @@ class GPUResourceManager {
 public:
 	GPUResourceManager() {}
 	~GPUResourceManager() {}
-	bool uploadMesh(uint32_t meshId, GLenum usage = GL_STATIC_DRAW, bool isfull = true);
+	const MeshGL& uploadMesh(uint32_t meshId, GLenum usage = GL_STATIC_DRAW, bool isfull = true);
 
 	//bool uploadLight(std::shared_ptr<Light> light);
 	const MeshGL& getMeshGL(uint32_t id);

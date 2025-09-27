@@ -8,3 +8,5 @@ std::string getFilenameWithExtension(const std::string& path);
 std::string getFilenameWithoutExtension(const std::string& path);
 // 计算绝对路径
 std::string getAbsolutePath(const std::string& relativePath);
+//统一分隔符
+std::string normalizePath(const std::string& path);

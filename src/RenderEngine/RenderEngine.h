@@ -1,4 +1,7 @@
 #pragma once
+/* 主程序
+* 提供渲染和交互的接口
+*/
 #include "Camera/Camera.h"
 #include "InputManager/InputManager.h"
 #include "DisplayManager/DisplayManager.h"
@@ -21,7 +24,7 @@ private:
 	std::shared_ptr<InputManager> inputManager;
 	std::shared_ptr<DisplayManager> displayManager;
 	std::shared_ptr<SceneManager> sceneManager;
-	std::shared_ptr<RenderManager> rendererManager; //渲染器管理器
+	std::shared_ptr<RenderManager> renderManager; //渲染器管理器
 	std::shared_ptr<CameraController> cameraController;
 	std::shared_ptr<ResourceManager> resourceManager;
 };

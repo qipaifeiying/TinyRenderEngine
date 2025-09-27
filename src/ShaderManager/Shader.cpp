@@ -1,87 +1,114 @@
-#include "shader.h"
+#include "Shader.h"
 
-Shader::Shader() {}
-
-Shader::Shader(std::string vertexPath, std::string fragmentPath)
-{
+bool Shader::compileFromFile(ShaderType type, const std::string& patht) {
+	relativepath = normalizePath(patht);
+	std::string abpath = getAbsolutePath(patht);
 	//源码
-	std::string vertexCode;
-	std::string fragmentCode;
+	std::string source;
 	//文件流
-	std::ifstream vShaderFile;
-	std::ifstream fShaderFile;
+	std::ifstream ShaderFile;
 	//保证ifstream对象可以抛出异常
-	vShaderFile.exceptions(std::ifstream::badbit);
-	fShaderFile.exceptions(std::ifstream::badbit);
+	ShaderFile.exceptions(std::ifstream::badbit);
 	try {
 		//打开文件
-		vShaderFile.open(vertexPath);
-		fShaderFile.open(fragmentPath);
-		std::stringstream vShaderStream, fShaderStream;
+		ShaderFile.open(abpath);
+
+		std::stringstream ShaderStream;
 		// 读取文件的缓冲内容到流中
-		vShaderStream << vShaderFile.rdbuf();
-		fShaderStream << fShaderFile.rdbuf();
+		ShaderStream << ShaderFile.rdbuf();
 		// 关闭文件
-		vShaderFile.close();
-		fShaderFile.close();
+		ShaderFile.close();
 		// 转换流至string类型
-		vertexCode = vShaderStream.str();
-		fragmentCode = fShaderStream.str();
+		source = ShaderStream.str();
 	}
 	catch (std::ifstream::failure e)
 	{
 		std::cout << "ERROR::SHADER::FILE_NOT_SUCCESFULLY_READ" << std::endl;
 	}
-	//string类型转为GLchar*
-	const GLchar* vShaderCode = vertexCode.c_str();
-	const GLchar* fShaderCode = fragmentCode.c_str();
+	compileFromSource(type, source);
+	name = getFilenameWithoutExtension(abpath);
+	return true;
+}
 
-	//创建着色器对象
-	GLuint vertexShader, fragmentShader;
+bool Shader::compileFromSource(ShaderType type, const std::string& source) {
+
+	GLenum shaderType;
+	switch (type) {
+		case ShaderType::VertexShader:
+			shaderType = GL_VERTEX_SHADER;
+			break;
+		case ShaderType::FragmentShader:
+			shaderType = GL_FRAGMENT_SHADER;
+			break;
+		case ShaderType::GeometryShader:
+			shaderType = GL_GEOMETRY_SHADER;
+			break;
+		case ShaderType::ComputeShader:
+			shaderType = GL_COMPUTE_SHADER;
+			break;
+		default:
+			std::cout << "ShaderType is error!" << std::endl;
+			return false;
+	}
+
+	GLuint shader = glCreateShader(shaderType);
+	const char* src = source.c_str();
+	glShaderSource(shader, 1, &src, nullptr);
+
+	glCompileShader(shader);
+
+	// 检查错误
 	GLint success;
-	GLchar infoLog[512];
-	vertexShader = glCreateShader(GL_VERTEX_SHADER);
-	//编译着色器
-	glShaderSource(vertexShader, 1, &vShaderCode, NULL);
-	glCompileShader(vertexShader);
-	//处理错误信息
-	glGetShaderiv(vertexShader, GL_COMPILE_STATUS, &success);
-	if (!success)
-	{
-		glGetShaderInfoLog(vertexShader, 512, NULL, infoLog);
-		std::cout << vertexPath << " ERROR::SHADER::VERTEX::COMPILATION_FAILED\n" << infoLog << std::endl;
-	}
-	fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-	glShaderSource(fragmentShader, 1, &fShaderCode, NULL);
-	glCompileShader(fragmentShader);
-	glGetShaderiv(fragmentShader, GL_COMPILE_STATUS, &success);
+	glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
 	if (!success) {
-		glGetShaderInfoLog(fragmentShader, 512, NULL, infoLog);
-		std::cout << fragmentPath << " ERROR::SHADER::FRAGMENT::COMPILATION_FAILED\n" << infoLog << std::endl;
+		GLint logLength;
+		glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &logLength);
+
+		std::string log(logLength, ' ');
+		glGetShaderInfoLog(shader, logLength, nullptr, &log[0]);
+		std::cerr << "Shader compilation failed ("
+			<< shaderType << "):\n" << log << std::endl;
+
+		glDeleteShader(shader);
+		return false;
 	}
 
+	return true;
+}
+
+ShaderProgram::ShaderProgram() {
 	//创建着色器程序对象
 	Program = glCreateProgram();
+}
+ShaderProgram::~ShaderProgram() {
+	glDeleteProgram(Program);
+}
+void ShaderProgram::attachShader(const Shader& shader) {
+	
 	//添加着色器
-	glAttachShader(Program, vertexShader);
-	glAttachShader(Program, fragmentShader);
+	glAttachShader(Program, shader.id);
+}
+bool ShaderProgram::link() {
+	GLint success;
 	glLinkProgram(Program);
 	//处理错误信息
 	glGetProgramiv(Program, GL_LINK_STATUS, &success);
 	if (!success) {
-		glGetProgramInfoLog(Program, 512, NULL, infoLog);
-		std::cout << "ERROR::SHADER::PROGRAM::LINK_FAILED\n" << infoLog << std::endl;
-	}
+		GLint logLength;
+		std::string log(logLength, ' ');
 
-	//链接程序后即可删除着色器对象
-	glDeleteShader(vertexShader);
-	glDeleteShader(fragmentShader);
+		glGetProgramInfoLog(Program, GL_INFO_LOG_LENGTH, NULL, &log[0]);
+		std::cout << "ERROR::SHADER::PROGRAM::LINK_FAILED\n" << log << std::endl;
+		return false;
+	}
+	//删除shader不在这里实现，shader的生命周期由shaderManager实现
+	return true;
 }
-void Shader::Use() {
+void ShaderProgram::use() const {
 	glUseProgram(Program);
 }
 
-void Shader::setBool(const std::string& name, bool value) const
+void ShaderProgram::setBool(const std::string& name, bool value) const
 {
 	int loc = glGetUniformLocation(Program, name.c_str());
 	if (loc == -1)
@@ -92,7 +119,7 @@ void Shader::setBool(const std::string& name, bool value) const
 	glUniform1i(loc, (int)value);
 }
 // ------------------------------------------------------------------------
-void Shader::setInt(const std::string& name, int value) const
+void ShaderProgram::setInt(const std::string& name, int value) const
 {
 	int loc = glGetUniformLocation(Program, name.c_str());
 	if (loc == -1)
@@ -103,7 +130,7 @@ void Shader::setInt(const std::string& name, int value) const
 	glUniform1i(loc, value);
 }
 // ------------------------------------------------------------------------
-void Shader::setFloat(const std::string& name, float value) const
+void ShaderProgram::setFloat(const std::string& name, float value) const
 {
 	int loc = glGetUniformLocation(Program, name.c_str());
 	if (loc == -1)
@@ -114,7 +141,7 @@ void Shader::setFloat(const std::string& name, float value) const
 	glUniform1f(loc, value);
 }
 // ------------------------------------------------------------------------
-void Shader::setVec2(const std::string& name, const glm::vec2& value) const
+void ShaderProgram::setVec2(const std::string& name, const glm::vec2& value) const
 {
 	int loc = glGetUniformLocation(Program, name.c_str());
 	if (loc == -1)
@@ -124,7 +151,7 @@ void Shader::setVec2(const std::string& name, const glm::vec2& value) const
 	}
 	glUniform2fv(loc, 1, &value[0]);
 }
-void Shader::setVec2(const std::string& name, float x, float y) const
+void ShaderProgram::setVec2(const std::string& name, float x, float y) const
 {
 	int loc = glGetUniformLocation(Program, name.c_str());
 	if (loc == -1)
@@ -135,7 +162,7 @@ void Shader::setVec2(const std::string& name, float x, float y) const
 	glUniform2f(loc, x, y);
 }
 // ------------------------------------------------------------------------
-void Shader::setVec3(const std::string& name, const glm::vec3& value) const
+void ShaderProgram::setVec3(const std::string& name, const glm::vec3& value) const
 {
 	int loc = glGetUniformLocation(Program, name.c_str());
 	if (loc == -1)
@@ -145,7 +172,7 @@ void Shader::setVec3(const std::string& name, const glm::vec3& value) const
 	}
 	glUniform3fv(loc, 1, &value[0]);
 }
-void Shader::setVec3(const std::string& name, float x, float y, float z) const
+void ShaderProgram::setVec3(const std::string& name, float x, float y, float z) const
 {
 	int loc = glGetUniformLocation(Program, name.c_str());
 	if (loc == -1)
@@ -156,7 +183,7 @@ void Shader::setVec3(const std::string& name, float x, float y, float z) const
 	glUniform3f(loc, x, y, z);
 }
 // ------------------------------------------------------------------------
-void Shader::setVec4(const std::string& name, const glm::vec4& value) const
+void ShaderProgram::setVec4(const std::string& name, const glm::vec4& value) const
 {
 	int loc = glGetUniformLocation(Program, name.c_str());
 	if (loc == -1)
@@ -166,7 +193,7 @@ void Shader::setVec4(const std::string& name, const glm::vec4& value) const
 	}
 	glUniform4fv(loc, 1, &value[0]);
 }
-void Shader::setVec4(const std::string& name, float x, float y, float z, float w) const
+void ShaderProgram::setVec4(const std::string& name, float x, float y, float z, float w) const
 {
 	int loc = glGetUniformLocation(Program, name.c_str());
 	if (loc == -1)
@@ -177,7 +204,7 @@ void Shader::setVec4(const std::string& name, float x, float y, float z, float w
 	glUniform4f(loc, x, y, z, w);
 }
 // ------------------------------------------------------------------------
-void Shader::setMat2(const std::string& name, const glm::mat2& mat) const
+void ShaderProgram::setMat2(const std::string& name, const glm::mat2& mat) const
 {
 	int loc = glGetUniformLocation(Program, name.c_str());
 	if (loc == -1)
@@ -188,7 +215,7 @@ void Shader::setMat2(const std::string& name, const glm::mat2& mat) const
 	glUniformMatrix2fv(loc, 1, GL_FALSE, &mat[0][0]);
 }
 // ------------------------------------------------------------------------
-void Shader::setMat3(const std::string& name, const glm::mat3& mat) const
+void ShaderProgram::setMat3(const std::string& name, const glm::mat3& mat) const
 {
 	int loc = glGetUniformLocation(Program, name.c_str());
 	if (loc == -1)
@@ -199,7 +226,7 @@ void Shader::setMat3(const std::string& name, const glm::mat3& mat) const
 	glUniformMatrix3fv(loc, 1, GL_FALSE, &mat[0][0]);
 }
 // ------------------------------------------------------------------------
-void Shader::setMat4(const std::string& name, const glm::mat4& mat) const
+void ShaderProgram::setMat4(const std::string& name, const glm::mat4& mat) const
 {
 	int loc = glGetUniformLocation(Program, name.c_str());
 	if (loc == -1)

@@ -4,9 +4,11 @@
 #include <string>
 #include <memory>
 #include <vector>
-#include "ResourceManager/ResourceManager.h"
-#include "Camera/Camera.h"
+
 #include "Light.h"
+#include "Camera/Camera.h"
+#include "ResourceManager/ResourceManager.h"
+#include "RenderContext/RenderContext.h"
 
 class Transform {
 protected:
@@ -19,13 +21,21 @@ public:
 	Transform() : position(0.0f), rotation(1.0f, 0.0f, 0.0f, 0.0f), scale(1.0f),dirty(false) {
         updateMatrix();
     }
-    void setPos(glm::vec3 pos) { position = pos; dirty = true;
+    void setPos(glm::vec3 pos) { 
+        position = pos; 
+        dirty = true;
     }
-    void setRot(glm::quat rot) { rotation = rot; dirty = true;
+    void setRot(glm::quat rot) { 
+        rotation = rot; 
+        dirty = true;
     }
-    void setRot(glm::mat4 rot) { rotation = glm::quat_cast(rot); dirty = true;
+    void setRot(glm::mat4 rot) { 
+        rotation = glm::quat_cast(rot);
+        dirty = true;
     }
-    void setScale(glm::vec3 scalet) { scale = scalet; dirty = true;
+    void setScale(glm::vec3 scalet) {
+        scale = scalet;
+        dirty = true;
     }
 
     void updateMatrix() {
@@ -124,15 +134,17 @@ public:
     virtual const Transform& getTransform() { return transform; }
     virtual void setTransform(const Transform& t) { transform = t; }
     virtual bool uploadData() = 0;
-    virtual void draw() = 0;
+    virtual void draw(RenderContext& rc, GLenum mode = GL_TRIANGLES, bool hasIndex = true) = 0;
 };
 
 class ModelObject : public SceneObject {
+    
     uint32_t meshId; // 模型
     std::shared_ptr<ResourceManager> resourceManager;
+    const MeshGL* meshGL;
 public:
     ModelObject() {}
-    ModelObject(uint32_t meshIdt): meshId(meshIdt), SceneObject() {}
+    ModelObject(uint32_t meshIdt): SceneObject(),meshId(meshIdt) {}
     ~ModelObject() {}
     const Transform& getTransform() const{ return transform; }
     void setTransform(const Transform& t) { transform = t; }
@@ -140,8 +152,10 @@ public:
     const glm::mat4& getModelMatrix() { return transform.getModelMatrix(); }
     const int& getVertexCount() { return resourceManager->getVertexCount(meshId); }
     const int& getIndexCount() { return resourceManager->getIndexCount(meshId); }
+    void bindMesh();
+    void unBindMesh();
     bool uploadData();
-    void draw();
+    void draw(RenderContext& rc,GLenum mode = GL_TRIANGLES,bool hasIndex=true);
 };
 
 class LightObject :public SceneObject {
@@ -153,7 +167,7 @@ public:
     void setTransform(const Transform& t) { transform = t; }
     const uint32_t& getId() const { return lightId; }
     bool uploadData();
-    void draw();
+    void draw(RenderContext& rc, GLenum mode = GL_TRIANGLES, bool hasIndex = true);
 };
 
 class Scene {
@@ -180,7 +194,7 @@ public:
     }
 	const std::vector<std::shared_ptr<LightObject>>& getLights() const { return lights; }
 	const std::vector<std::shared_ptr<ModelObject>>& getModels() const { return models; }
-
+    void draw(RenderContext& rc,Camera& camera);
     int id;        // 场景唯一标识符
     std::string name;   // 场景名称
     std::string path;   // 场景名称
@@ -214,4 +228,6 @@ public:
     uint32_t registerScene(std::shared_ptr<Scene> scene);
     
     int numScenes() const;
+    void draw(uint32_t id);
+    void draw();
 };

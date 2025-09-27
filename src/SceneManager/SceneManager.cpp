@@ -4,13 +4,51 @@
 //    currentSceneIndex = 0; 
 //}
 bool ModelObject::uploadData() {
-    return resourceManager->getGpuResourceManager()->uploadMesh(meshId);
+     meshGL = &resourceManager->getGpuResourceManager()->uploadMesh(meshId);
+     return true;
 }
-void ModelObject::draw() {
-    MeshGL meshGL = resourceManager->getMeshGL(meshId);
-    glBindVertexArray(meshGL.vao);
+void ModelObject::bindMesh() {
+    glBindVertexArray(meshGL->vao);
+}
+void ModelObject::unBindMesh() {
+    glBindVertexArray(0);
+}
+void ModelObject::draw(RenderContext& rc,GLenum mode,bool hasIndex) {
+    bindMesh();
+    rc.useShaderProgram();
+    rc.setMat4("model", getModelMatrix());
+    if (!hasIndex) {
+        glDrawArrays(mode, 0, getVertexCount());
+    }
+    else {
+        glDrawElements(mode, getIndexCount(),GL_UNSIGNED_INT,0);
+    }
+}
+bool LightObject::uploadData() {
+    return true;
+}
+void LightObject::draw(RenderContext& rc, GLenum mode, bool hasIndex) {
 
 }
+
+void Scene::draw(RenderContext& rc, Camera& camera) {
+    rc.useShaderProgram();
+    rc.setMat4("view", camera.getViewMatrix()); // 视图矩阵
+    rc.setMat4("projection", camera.getPerspectiveMatrix()); // 视图矩阵
+    // 遍历场景中的模型和光源，执行渲染逻辑
+    for (const auto& modelObj : models) {
+        // 获取模型数据并进行渲染
+        // 这里假设有一个函数 renderModel 来处理具体的渲染
+        // renderModel(modelObj);
+        modelObj->draw(rc);
+    }
+    for (const auto& lightObj : lights) {
+        // 获取光源数据并进行处理
+        // 这里假设有一个函数 processLight 来处理光源
+        // processLight(lightObj);
+    }
+}
+
 std::shared_ptr<Scene> SceneManager::getCurrentScene() {
     auto it = scenes.find(currentSceneId);
     if (it == scenes.end()) {
@@ -58,11 +96,16 @@ bool SceneManager::removeScene(int id) {
     }
     return false;
 }
+void SceneManager::draw(uint32_t id) {
 
+}
+void SceneManager::draw() {
+    
+}
 uint32_t SceneManager::createScene() {
 
     //加载网格
-    uint32_t id = resourceManager->getCpuResourceManager()->loadMesh(std::string(RESOURCE_DIR) + "\\resources\\DamagedHelmet\\DamagedHelmet.gltf");
+    uint32_t id = resourceManager->getCpuResourceManager()->loadMesh(std::string(PROJECT_ROOT_DIR) + "\\resources\\DamagedHelmet\\DamagedHelmet.gltf");
 
     //创建模型
     std::shared_ptr<Model> model = std::make_shared<Model>();

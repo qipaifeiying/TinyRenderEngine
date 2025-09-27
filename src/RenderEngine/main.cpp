@@ -22,7 +22,6 @@ int main()
     //glviewer.addShader();
     re.render();
 
-
     re.shutDown();
     return 0;
 }
