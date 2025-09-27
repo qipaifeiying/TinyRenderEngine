@@ -32,7 +32,6 @@ void LightObject::draw(RenderContext& rc, GLenum mode, bool hasIndex) {
 }
 
 void Scene::draw(RenderContext& rc, Camera& camera) {
-    rc.useShaderProgram();
     rc.setMat4("view", camera.getViewMatrix()); // 视图矩阵
     rc.setMat4("projection", camera.getPerspectiveMatrix()); // 视图矩阵
     // 遍历场景中的模型和光源，执行渲染逻辑
