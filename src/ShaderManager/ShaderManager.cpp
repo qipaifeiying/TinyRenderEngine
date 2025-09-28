@@ -77,19 +77,19 @@ std::shared_ptr<ShaderProgram> ShaderManager::createShaderProgram(std::string na
 	return sp;
 }
 
-ShaderProgram& ShaderManager::getShaderProgram(std::string name) {
+ShaderProgram* ShaderManager::getShaderProgram(std::string name) {
 	auto it = shaderProgramNameMap.find(name);
 	if (it != shaderProgramNameMap.end()) {
-		return *shaderProgramIdMap[it->second];
+		return shaderProgramIdMap[it->second].get();
 	}
-	return ShaderProgram();
+	return nullptr;
 }
-ShaderProgram& ShaderManager::getShaderProgram(uint32_t id) {
+ShaderProgram* ShaderManager::getShaderProgram(uint32_t id) {
 	auto it = shaderProgramIdMap.find(id);
 	if (it != shaderProgramIdMap.end()) {
-		return *it->second;
+		return it->second.get();
 	}
-	return ShaderProgram();
+	return nullptr;
 }
 void ShaderManager::removeShaderProgram(std::string name) {
 	auto it = shaderProgramNameMap.find(name);

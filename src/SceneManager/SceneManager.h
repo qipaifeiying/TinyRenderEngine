@@ -133,8 +133,6 @@ public:
     virtual ~SceneObject() = default;
     virtual const Transform& getTransform() { return transform; }
     virtual void setTransform(const Transform& t) { transform = t; }
-    virtual bool uploadData() = 0;
-    virtual void draw(RenderContext& rc, GLenum mode = GL_TRIANGLES, bool hasIndex = true) = 0;
 };
 
 class ModelObject : public SceneObject {
@@ -191,7 +189,7 @@ public:
     }
 	const std::vector<std::shared_ptr<LightObject>>& getLights() const { return lights; }
 	const std::vector<std::shared_ptr<ModelObject>>& getModels() const { return models; }
-    void draw(RenderContext& rc,Camera& camera);
+
     int id;        // 场景唯一标识符
     std::string name;   // 场景名称
     std::string path;   // 场景名称
@@ -203,8 +201,9 @@ private:
 class SceneManager {
     uint32_t nextId;
     int currentSceneId;
-	std::set<std::string> scenePathSet;     // 使用path确保唯一性
-	std::unordered_map<uint32_t, std::shared_ptr<Scene>> scenes; // 场景ID到场景的映射
+    std::unordered_map<std::string, uint32_t> scenePathMap;     // 使用path确保唯一性
+    std::unordered_map<std::string, uint32_t> sceneNameMap;     // name
+	std::unordered_map<uint32_t, std::shared_ptr<Scene>> sceneIdMap; // 场景ID到场景的映射
 	std::shared_ptr<ResourceManager> resourceManager;
 public:
 
@@ -217,14 +216,16 @@ public:
 	bool switchCurrentScene(int id);
     bool removeScene(int id);
 
-    uint32_t createScene();
+    uint32_t createDefaultScene();
     //从文件中加载场景
-    uint32_t loadScene(const std::string& path);
+    uint32_t loadScene(const std::string& path);    
     bool uploadScene();
 
     uint32_t registerScene(std::shared_ptr<Scene> scene);
     
     int numScenes() const;
+    bool SceneManager::setScene(uint32_t);
+
     void draw(uint32_t id);
     void draw();
 };

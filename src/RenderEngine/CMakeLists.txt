@@ -32,6 +32,8 @@ add_executable(${PROJECT_NAME}
     ${ALL_FILES}
 )
 
+# find_package(SDL3 CONFIG REQUIRED)
+
 # 为特定目标添加宏定义（推荐）
 # target_compile_definitions(${PROJECT_NAME}
 #     PRIVATE PROJECT_ROOT_DIR="${CMAKE_SOURCE_DIR}"
@@ -49,10 +51,11 @@ target_link_directories(${PROJECT_NAME}
     ${CMAKE_SOURCE_DIR}/bin/$<CONFIG>
 )
 target_link_libraries(${PROJECT_NAME}
-    PUBLIC
+    PRIVATE
     glfw3
     glad
     glm::glm
+    SDL3::SDL3
     SceneManager
     RenderManager
     DisplayManager

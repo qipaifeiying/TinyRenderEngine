@@ -5,17 +5,14 @@ RenderManager::RenderManager(ResourceManager* resourceManager,Camera*camera):res
 	renderContext = std::make_shared<RenderContext>();
 
 }
-
+RenderManager::RenderManager(ResourceManager* resourceManager,RenderContext* renderContext, Camera* camera) :resourceManager(resourceManager), camera(camera) {
+	this->renderContext = std::shared_ptr<RenderContext>(renderContext);
+}
 void RenderManager::startUp() {
-	uint32_t s1 = resourceManager->loadShaderFromFile(ShaderType::VertexShader, std::string(PROJECT_ROOT_DIR) + "/shaders/basic.vs");
-	uint32_t s2 = resourceManager->loadShaderFromFile(ShaderType::VertexShader, std::string(PROJECT_ROOT_DIR) + "/shaders/basic.fs");
-	ShaderProgram* sp = resourceManager->createShaderProgram();
 
-	sp->attachShader(resourceManager->getShader(s1));
-	sp->attachShader(resourceManager->getShader(s2));
-	sp->link();
-	renderContext->setShaderProgram(sp);
-	renderContext->setCamera(camera);
+}
+void RenderManager::setRenderContext(RenderContext* rc) {
+	renderContext = std::shared_ptr<RenderContext>(rc);
 }
 
 void RenderManager::renderScene(Scene& scene) {
@@ -34,10 +31,10 @@ void RenderManager::renderModel(ModelObject& modelObj) {
 void RenderManager::renderMesh(const MeshGL& meshGL) {
 	glBindVertexArray(meshGL.vao);
 	
-	glDrawArrays(GL_POINTS, 0, resourceManager->getVertexCount(meshGL.id));
+	glDrawArrays(GL_POINTS, 0, meshGL.vertexCount);
 
-	//glDrawElements(GL_LINES,0,GL_UNSIGNED_INT, nullptr);
+	//glDrawElements(GL_LINES, meshGL.indexCount, GL_UNSIGNED_INT, nullptr);
 
-	//glDrawElements(GL_TRIANGLES,0, GL_UNSIGNED_INT,nullptr)
+	//glDrawElements(GL_TRIANGLES, meshGL.indexCount, GL_UNSIGNED_INT, nullptr)
 
 }

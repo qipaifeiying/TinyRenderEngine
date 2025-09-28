@@ -10,18 +10,25 @@
 //使用std_image.h
 #define STB_IMAGE_IMPLEMENTATION
 
-#include "RenderEngine.h"
+#include <SDL3/SDL.h>
+#include <iostream>
+//#include "RenderEngine.h"
 
 //OpenGLViewer glviewer;
 int main()
 {
-    RenderEngine re;
-    re.startUp();
-    //glviewer.initializeOpenGL();
-    // 
-    //glviewer.addShader();
-    re.render();
+    if (SDL_Init(SDL_INIT_VIDEO) != 0) {
+        std::cout << "Failed to initialize SDL. Error: " << SDL_GetError();
+        
+        return  1;
+    }
+    //RenderEngine re;
+    //re.startUp();
+    ////glviewer.initializeOpenGL();
+    //// 
+    ////glviewer.addShader();
+    //re.render();
 
-    re.shutDown();
+    //re.shutDown();
     return 0;
 }

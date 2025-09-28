@@ -11,6 +11,8 @@
 class RenderManager {
 public:
 	RenderManager(ResourceManager* resourceManager,Camera* camera);
+	RenderManager(ResourceManager* resourceManager, RenderContext* renderContext, Camera* camera);
+
 	void startUp();
 	//场景，相机，渲染器，上下文
 	void renderScene(Scene& scene, Renderer& renderer);
@@ -18,6 +20,7 @@ public:
 	void renderModel(ModelObject& modelObj);
 	void renderMesh(const MeshGL& meshGL);
 	void bindMesh(GLuint id);
+	void setRenderContext(RenderContext* renderContext);
 
 private:
 	std::shared_ptr<RenderContext> renderContext;

@@ -98,19 +98,19 @@ GLuint GPUResourceManager::createEBO(const Mesh& mesh, GLenum usage) {
     return ebo;
 }
 
-const MeshGL& GPUResourceManager::uploadMesh(Mesh* mesh, GLenum usage, bool isfull) {
+GLuint GPUResourceManager::uploadMesh(Mesh* mesh, GLenum usage, bool isfull) {
 
     if (!mesh) {
-        std::cerr << "Mesh not found in CPUResourceManager: ID " << meshId << std::endl;
-        return MeshGL();
+        std::cerr << "Mesh not found in CPUResourceManager: ID " << mesh->id << std::endl;
+        return UINT32_MAX;
     }
     std::shared_ptr<MeshGL> meshGL = std::make_shared<MeshGL>();
     meshGLIdMap[mesh->id] = meshGL;
 
     GLuint vao, vbo, ebo;
 
-    vbo = createVBO(*mesh);
-    ebo = createEBO(*mesh);
+    vbo = createVBO(*mesh,usage);
+    ebo = createEBO(*mesh,usage);
 
     glGenVertexArrays(1, &vao);
     glBindVertexArray(vao);
@@ -135,7 +135,7 @@ const MeshGL& GPUResourceManager::uploadMesh(Mesh* mesh, GLenum usage, bool isfu
     meshGL->indexCount = mesh->getIndexCount();
     meshGL->vertexCount = mesh->getVertexCount();
     meshGL->id = mesh->id;
-    return *meshGL;
+    return mesh->id;
 }
 
 const MeshGL& GPUResourceManager::getMeshGL(uint32_t id) {

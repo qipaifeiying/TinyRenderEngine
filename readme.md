@@ -43,6 +43,8 @@
 重新设计渲染调度
 实现一个简单绘制流程
 暂时不设计renderer或者renderpass
+getresource函数返回裸指针
+uint32_t类型id，合法性由UINT32_MAX判断
 
 # 项目结构
 

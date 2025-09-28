@@ -26,8 +26,8 @@ public:
 	bool registerShader(std::shared_ptr<Shader> shader);
 
 	std::shared_ptr<ShaderProgram> createShaderProgram(std::string name = "");
-	ShaderProgram& ShaderManager::getShaderProgram(std::string name);
-	ShaderProgram& ShaderManager::getShaderProgram(uint32_t id);
+	ShaderProgram* ShaderManager::getShaderProgram(std::string name);
+	ShaderProgram* ShaderManager::getShaderProgram(uint32_t id);
 	void removeShaderProgram(std::string name = "");
 	bool registerShaderProgram(std::shared_ptr<ShaderProgram> shaderProgram);
 
