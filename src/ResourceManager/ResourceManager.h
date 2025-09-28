@@ -18,6 +18,7 @@ public:
 	const int& getIndexCount(uint32_t id) { return cpuResourceManager->getMesh(id)->getIndexCount(); }
 
 	const std::shared_ptr<GPUResourceManager>& getGpuResourceManager();
+	uint32_t uploadMesh(uint32_t meshId, GLenum usage, bool isfull);
 	const MeshGL& getMeshGL(uint32_t id) { return gpuResourceManager->getMeshGL(id); }
 
 	const ShaderManager& getShaderManager();

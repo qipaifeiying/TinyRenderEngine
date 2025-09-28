@@ -13,8 +13,9 @@ public:
 	GLuint vao;
 	GLuint vbo;
 	GLuint ebo;
+	GLuint indexCount,vertexCount;
 	void destroy();
-	MeshGL() : vao(0), vbo(0), ebo(0), id(0) {}
+	MeshGL() : vao(0), vbo(0), ebo(0), id(0), indexCount(0), vertexCount(0) {}
 	~MeshGL() {
 		destroy();
 	}
@@ -26,7 +27,7 @@ public:
 //主要是GPU数据的管理，不包括shader
 class GPUResourceManager {
 	std::shared_ptr<CPUResourceManager> cpuResourceManager; // CPU资源管理器的引用
-	std::unordered_map<uint32_t, std::shared_ptr<MeshGL>> meshGLMap; // 使用meshID映射meshGL
+	std::unordered_map<uint32_t, std::shared_ptr<MeshGL>> meshGLIdMap; // 使用meshID映射meshGL
 	//std::unordered_map<uint32_t, std::shared_ptr<LightGL>> lightGLMap; // 使用lightID映射lightGL
 
 	GLuint createVAO(const Mesh& mesh);
@@ -39,7 +40,8 @@ class GPUResourceManager {
 public:
 	GPUResourceManager() {}
 	~GPUResourceManager() {}
-	const MeshGL& uploadMesh(uint32_t meshId, GLenum usage = GL_STATIC_DRAW, bool isfull = true);
+
+	const MeshGL& uploadMesh(Mesh* mesh, GLenum usage, bool isfull) {
 
 	//bool uploadLight(std::shared_ptr<Light> light);
 	const MeshGL& getMeshGL(uint32_t id);

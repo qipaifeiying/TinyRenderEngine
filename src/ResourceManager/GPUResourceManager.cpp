@@ -98,59 +98,56 @@ GLuint GPUResourceManager::createEBO(const Mesh& mesh, GLenum usage) {
     return ebo;
 }
 
+const MeshGL& GPUResourceManager::uploadMesh(Mesh* mesh, GLenum usage, bool isfull) {
 
-const MeshGL& GPUResourceManager::uploadMesh(uint32_t meshId, GLenum usage, bool isfull) {
-    if (meshGLMap.find(meshId) != meshGLMap.end()) {
-        std::cout << "Mesh already uploaded to GPU Id: " << meshId << std::endl;
-        return MeshGL();
-    }
-	std::shared_ptr<Mesh> mesh = cpuResourceManager->getMesh(meshId);
     if (!mesh) {
         std::cerr << "Mesh not found in CPUResourceManager: ID " << meshId << std::endl;
         return MeshGL();
-	}
-	std::shared_ptr<MeshGL> meshGL = std::make_shared<MeshGL>();
-    meshGLMap[mesh->id] = meshGL;
+    }
+    std::shared_ptr<MeshGL> meshGL = std::make_shared<MeshGL>();
+    meshGLIdMap[mesh->id] = meshGL;
 
-    GLuint vao,vbo,ebo;
+    GLuint vao, vbo, ebo;
 
-	vbo = createVBO(*mesh);
-	ebo = createEBO(*mesh);
+    vbo = createVBO(*mesh);
+    ebo = createEBO(*mesh);
 
     glGenVertexArrays(1, &vao);
     glBindVertexArray(vao);
 
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
-	// 根据网格属性设置顶点属性指针
+    // 根据网格属性设置顶点属性指针
     if (isfull) {
         setVertexAttribFull();
     }
     else {
-		setVertexAttrib(*mesh);
+        setVertexAttrib(*mesh);
     }
 
     glBindVertexArray(0); // 解绑VAO
-	glBindBuffer(GL_ARRAY_BUFFER, 0);   // 解绑vbo
-	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0); // 解绑ebo
+    glBindBuffer(GL_ARRAY_BUFFER, 0);   // 解绑vbo
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0); // 解绑ebo
 
     meshGL->vao = vao;
     meshGL->vbo = vbo;
     meshGL->ebo = ebo;
-	meshGL->indexCount = static_cast<int>(mesh->indices.size());
-
-	return *meshGL;
+    meshGL->indexCount = mesh->getIndexCount();
+    meshGL->vertexCount = mesh->getVertexCount();
+    meshGL->id = mesh->id;
+    return *meshGL;
 }
 
 const MeshGL& GPUResourceManager::getMeshGL(uint32_t id) {
-	auto it = meshGLMap.find(id);
+	auto it = meshGLIdMap.find(id);
+    if(it!=meshGLIdMap.end())
 	return *it->second;
 }
 bool GPUResourceManager::removeMeshGL(uint32_t id) {
-	auto it = meshGLMap.find(id);
-	if (it != meshGLMap.end()) {
+	auto it = meshGLIdMap.find(id);
+	if (it != meshGLIdMap.end()) {
 		it->second->destroy();
-		meshGLMap.erase(it);
+        meshGLIdMap.erase(it);
 		return true;
 	}
 	return false;

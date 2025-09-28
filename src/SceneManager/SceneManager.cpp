@@ -1,28 +1,7 @@
 #include "SceneManager.h"
 
-//SceneManager::SceneManager() {
-//    currentSceneIndex = 0; 
-//}
-bool ModelObject::uploadData() {
-     meshGL = &resourceManager->getGpuResourceManager()->uploadMesh(meshId);
-     return true;
-}
-void ModelObject::bindMesh() {
-    glBindVertexArray(meshGL->vao);
-}
-void ModelObject::unBindMesh() {
-    glBindVertexArray(0);
-}
-void ModelObject::draw(RenderContext& rc,GLenum mode,bool hasIndex) {
-    bindMesh();
-    rc.setMat4("model", getModelMatrix());
-    if (!hasIndex) {
-        glDrawArrays(mode, 0, getVertexCount());
-    }
-    else {
-        glDrawElements(mode, getIndexCount(),GL_UNSIGNED_INT,0);
-    }
-}
+
+
 bool LightObject::uploadData() {
     return true;
 }
@@ -133,7 +112,7 @@ bool SceneManager::uploadScene() {
     }
     std::shared_ptr<Scene> scene = it->second;
     for (const auto& modelObj : scene->getModels()) {
-        resourceManager->getGpuResourceManager()->uploadMesh(modelObj->getId());
+        resourceManager->uploadMesh(modelObj->getId());
     }
     for (const auto& lightObj : scene->getLights()) {
 

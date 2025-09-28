@@ -152,10 +152,7 @@ public:
     const glm::mat4& getModelMatrix() { return transform.getModelMatrix(); }
     const int& getVertexCount() { return resourceManager->getVertexCount(meshId); }
     const int& getIndexCount() { return resourceManager->getIndexCount(meshId); }
-    void bindMesh();
-    void unBindMesh();
-    bool uploadData();
-    void draw(RenderContext& rc,GLenum mode = GL_TRIANGLES,bool hasIndex=true);
+
 };
 
 class LightObject :public SceneObject {

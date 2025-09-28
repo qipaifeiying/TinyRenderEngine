@@ -1,5 +1,9 @@
 #include "RenderContext.h"
 
+RenderContext::RenderContext(){
+
+}
+
 RenderContext::RenderContext(ShaderProgram* sp,Camera*camera) : sp(sp),camera(camera){
 
 }
