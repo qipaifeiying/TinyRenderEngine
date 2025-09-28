@@ -23,14 +23,12 @@ enum struct ShaderType :int {
 class Shader {
 public:
     Shader() = default;
-    //相对路径
-    bool compileFromFile(ShaderType type, const std::string& path);      //从文件读取
-    bool compileFromSource(ShaderType type, const std::string& path);    //从源码编译
+    bool compile(ShaderType type, const std::string& path);    //从源码编译
 
     ShaderType type;
     uint32_t id;
     std::string name;
-    std::string relativepath;   
+    std::string relativePath;
 };
 
 class ShaderProgram
@@ -61,5 +59,5 @@ public:
     // 程序ID
     GLuint Program;
     std::string name;
-    std::string path;
+    std::string relativePath;
 };

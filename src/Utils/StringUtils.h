@@ -1,5 +1,6 @@
 #pragma once
 #include <filesystem>
+#include <iostream>
 namespace fs =  std::filesystem;
 // 提取包含扩展名的文件名
 std::string getFilenameWithExtension(const std::string& path);
@@ -10,3 +11,6 @@ std::string getFilenameWithoutExtension(const std::string& path);
 std::string getAbsolutePath(const std::string& relativePath);
 //统一分隔符
 std::string normalizePath(const std::string& path);
+
+// 计算从base_path到target_path的相对路径
+std::string getRelativePath(const std::string& base_path, const std::string& target_path=std::string(PROJECT_ROOT_DIR));

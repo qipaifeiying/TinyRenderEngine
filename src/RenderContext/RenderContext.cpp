@@ -1,22 +1,18 @@
 #include "RenderContext.h"
 
-RenderContext::RenderContext(ShaderManager* shaderManager,Camera*camera) : shaderManager(shaderManager),camera(camera){
+RenderContext::RenderContext(ShaderProgram* sp,Camera*camera) : sp(sp),camera(camera){
 
 }
 
-bool RenderContext::switchShaderProgram(const std::string& name) {
-    shaderProgramId = shaderManager->getShaderProgram(name).Program;
-    return true;
+void RenderContext::setShaderProgram(ShaderProgram* sp) {
+    this->sp = sp;
 }
-
-void RenderContext::useShaderProgram(const std::string& name) {
-    ShaderProgram sp= shaderManager->getShaderProgram(name);
-    shaderProgramId = sp.Program;
-    sp.use();
+void RenderContext::setCamera(Camera* camera) {
+    this->camera = camera;
 }
 
 void RenderContext::useShaderProgram() {
-    shaderManager->getShaderProgram(shaderProgramId).use();
+    sp->use();
 }
 
 void RenderContext::setMat4(std::string name, glm::mat4 mat) {

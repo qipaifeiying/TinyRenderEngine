@@ -5,18 +5,24 @@
 #include "RenderContext/RenderContext.h"
 #include "SceneManager/SceneManager.h"
 #include "ShaderManager/ShaderManager.h"
+#include "ResourceManager/ResourceManager.h"
 
 //决定在引擎中负责渲染，渲染方式，相机，场景
 class RenderManager {
 public:
-	RenderManager(std::shared_ptr<ShaderManager> shaderManager,Camera* camera);
+	RenderManager(ResourceManager* resourceManager,Camera* camera);
 	void startUp();
 	//场景，相机，渲染器，上下文
-	void render(Scene& scene);
-	void render(Scene& scene, Renderer& renderer);
+	void renderScene(Scene& scene, Renderer& renderer);
+	void renderScene(Scene& scene);
+	void renderModel(ModelObject& modelObj);
+	void renderMesh(const MeshGL& meshGL);
+	void bindMesh(GLuint id);
+
 private:
 	std::shared_ptr<RenderContext> renderContext;
 	std::shared_ptr<ShaderManager> shaderManager;
+	ResourceManager* resourceManager;
 	Camera* camera;
 	int currentSceneIndex = -1;
 };

@@ -16,3 +16,29 @@ std::string getAbsolutePath(const std::string& relativePath) {
 std::string normalizePath(const std::string& path) {
     return fs::path(path).string();
 }
+// 计算从base_path到target_path的相对路径
+std::string getRelativePath(const std::string& base_path, const std::string& target_path) {
+    try {
+        // 将字符串路径转换为filesystem::path对象
+        fs::path base{ base_path };
+        fs::path target{ target_path };
+
+        // 确保路径是绝对路径
+        if (!base.is_absolute()) {
+            throw std::invalid_argument("base_path must be an absolute path");
+        }
+        if (!target.is_absolute()) {
+            throw std::invalid_argument("target_path must be an absolute path");
+        }
+
+        // 计算相对路径
+        fs::path relative = fs::relative(target, base);
+
+        // 转换为字符串并返回
+        return relative.string();
+    }
+    catch (const std::exception& e) {
+        std::cerr << "Error calculating relative path: " << e.what() << std::endl;
+        return "";
+    }
+}

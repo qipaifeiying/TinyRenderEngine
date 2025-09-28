@@ -1,45 +1,45 @@
 @echo off
 setlocal enabledelayedexpansion
 
-:: ����Ƿ��ṩ���ύ��Ϣ����
+:: 检查是否提供了提交信息参数
 if "%1"=="" (
-    echo ���ṩ�ύ��Ϣ��Ϊ������
-    echo ʹ�÷���: %0 "����ύ��Ϣ"
+    echo 请提供提交信息作为参数！
+    echo 使用方法: %0 "你的提交信息"
     exit /b 1
 )
 
-:: �洢�ύ��Ϣ��֧�ְ����ո�Ĳ�����
+:: 存储提交信息（支持包含空格的参数）
 set "commit_msg=%*"
 
-:: ִ��Git����
-echo �����������и���...
+:: 执行Git操作
+echo 正在添加所有更改...
 git add .
 if not %errorlevel% equ 0 (
-    echo ����git add ����ʧ�ܣ�
+    echo 错误：git add 操作失败！
     exit /b 1
 )
 
-echo �ֿ�״̬...
+echo 仓库状态...
 git status
 if not %errorlevel% equ 0 (
-    echo ����git status ����ʧ�ܣ�
+    echo 错误：git status 操作失败！
     exit /b 1
 )
 
-echo �����ύ����...
+echo 正在提交更改...
 git commit -m "update: !commit_msg!"
 if not %errorlevel% equ 0 (
-    echo ����git commit ����ʧ�ܣ�
+    echo 错误：git commit 操作失败！
     exit /b 1
 )
 
-echo �������͵�Զ�ֿ̲�...
+echo 正在推送到远程仓库...
 git push
 if not %errorlevel% equ 0 (
-    echo ����git push ����ʧ�ܣ�
+    echo 错误：git push 操作失败！
     exit /b 1
 )
 
-echo ������ɣ��ύ�ɹ���
+echo 操作完成：提交成功！
 endlocal
 exit /b 0

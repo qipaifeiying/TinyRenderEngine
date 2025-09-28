@@ -12,12 +12,13 @@ class ShaderManager {
 	std::unordered_map<std::string, uint32_t> shaderPathMap;				//path映射，防止重复加载
 
 	std::unordered_map<uint32_t, std::shared_ptr<ShaderProgram>> shaderProgramIdMap;
-	std::unordered_map<std::string, uint32_t> shaderProgramNameMap;	//名字索引shader
+	std::unordered_map<std::string, uint32_t> shaderProgramNameMap;		//名字索引shader
+	std::unordered_map<std::string, uint32_t> shaderProgramPathMap;		//名字索引shader
 
 public:
 	//相对路径
-	Shader& loadShaderFromFile(ShaderType type, const std::string& path);      //从文件读取
-	Shader& loadShaderFromSource(ShaderType type, const std::string& path);    //从源码编译
+	uint32_t loadShaderFromFile(ShaderType type, const std::string& path);      //从文件读取
+	uint32_t loadShaderFromSource(ShaderType type, const std::string& path);    //从源码编译
 	Shader& getShader(std::string& name);
 	Shader& getShader(uint32_t id);
 	bool removeShader(std::string& name);
@@ -28,6 +29,7 @@ public:
 	ShaderProgram& ShaderManager::getShaderProgram(std::string name);
 	ShaderProgram& ShaderManager::getShaderProgram(uint32_t id);
 	void removeShaderProgram(std::string name = "");
+	bool registerShaderProgram(std::shared_ptr<ShaderProgram> shaderProgram);
 
 	~ShaderManager();
 

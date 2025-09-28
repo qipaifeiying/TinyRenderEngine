@@ -9,12 +9,12 @@
 
 class MeshGL {
 public:
+	uint32_t id;
 	GLuint vao;
 	GLuint vbo;
 	GLuint ebo;
-	int indexCount;
 	void destroy();
-	MeshGL() : vao(0), vbo(0), ebo(0), indexCount(0) {}
+	MeshGL() : vao(0), vbo(0), ebo(0), id(0) {}
 	~MeshGL() {
 		destroy();
 	}
@@ -23,6 +23,7 @@ public:
 //class LightGL {
 //
 //};
+//主要是GPU数据的管理，不包括shader
 class GPUResourceManager {
 	std::shared_ptr<CPUResourceManager> cpuResourceManager; // CPU资源管理器的引用
 	std::unordered_map<uint32_t, std::shared_ptr<MeshGL>> meshGLMap; // 使用meshID映射meshGL

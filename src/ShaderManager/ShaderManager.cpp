@@ -1,23 +1,24 @@
 #include "ShaderManager.h"
 
 
-Shader& ShaderManager::loadShaderFromFile(ShaderType type, const std::string& path) {
+uint32_t ShaderManager::loadShaderFromFile(ShaderType type, const std::string& path) {
 	std::string patht = normalizePath(path);
 
 	auto it = shaderPathMap.find(patht);
 	if (it != shaderPathMap.end()) {
-		return *shaderIdMap[it->second];
+		return shaderIdMap[it->second]->id;
 	}
 	std::shared_ptr<Shader> shader=std::make_shared<Shader>();
-	shader->compileFromFile(type, path);
+	shader->compile(type, path);
 	registerShader(shader);
-	return *shader;
+	return shader->id;
 }
 
-Shader& ShaderManager::loadShaderFromSource(ShaderType type, const std::string& source) {
+uint32_t ShaderManager::loadShaderFromSource(ShaderType type, const std::string& source) {
 	std::shared_ptr<Shader> shader = std::make_shared<Shader>();
-	shader->compileFromSource(type, source);
-	return *shader;
+	shader->compile(type, source);
+	registerShader(shader);
+	return shader->id;
 }
 
 Shader& ShaderManager::getShader(std::string& name) {
@@ -60,7 +61,8 @@ bool ShaderManager::registerShader(std::shared_ptr<Shader> shader) {
 		std::cout << "WARING," << shader->name << " already exist! 可能无法通过name准确索引shader" << std::endl;
 	}
 	shaderNameMap[shader->name] = shader->id;
-	shaderPathMap[shader->relativepath] = shader->id;
+	shaderPathMap[shader->relativePath] = shader->id;
+	return true;
 }
 
 std::shared_ptr<ShaderProgram> ShaderManager::createShaderProgram(std::string name) {
@@ -94,6 +96,15 @@ void ShaderManager::removeShaderProgram(std::string name) {
 	if (it == shaderProgramNameMap.end()) {
 		shaderProgramNameMap.erase(it);
 	}
+}
+bool ShaderManager::registerShaderProgram(std::shared_ptr<ShaderProgram> shaderProgram) {
+	shaderProgramIdMap[shaderProgram->Program] = shaderProgram;
+	if (shaderNameMap.count(shaderProgram->name)) {
+		std::cout << "WARING," << shaderProgram->name << " already exist! 可能无法通过name准确索引shader" << std::endl;
+	}
+	shaderNameMap[shaderProgram->name] = shaderProgram->Program;
+	shaderPathMap[shaderProgram->relativePath] = shaderProgram->Program;
+	return true;
 }
 
 ShaderManager::~ShaderManager() {

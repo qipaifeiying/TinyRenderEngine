@@ -1,36 +1,6 @@
 #include "Shader.h"
 
-bool Shader::compileFromFile(ShaderType type, const std::string& patht) {
-	relativepath = normalizePath(patht);
-	std::string abpath = getAbsolutePath(patht);
-	//源码
-	std::string source;
-	//文件流
-	std::ifstream ShaderFile;
-	//保证ifstream对象可以抛出异常
-	ShaderFile.exceptions(std::ifstream::badbit);
-	try {
-		//打开文件
-		ShaderFile.open(abpath);
-
-		std::stringstream ShaderStream;
-		// 读取文件的缓冲内容到流中
-		ShaderStream << ShaderFile.rdbuf();
-		// 关闭文件
-		ShaderFile.close();
-		// 转换流至string类型
-		source = ShaderStream.str();
-	}
-	catch (std::ifstream::failure e)
-	{
-		std::cout << "ERROR::SHADER::FILE_NOT_SUCCESFULLY_READ" << std::endl;
-	}
-	compileFromSource(type, source);
-	name = getFilenameWithoutExtension(abpath);
-	return true;
-}
-
-bool Shader::compileFromSource(ShaderType type, const std::string& source) {
+bool Shader::compile(ShaderType type, const std::string& source) {
 
 	GLenum shaderType;
 	switch (type) {

@@ -38,6 +38,11 @@
 
 ​                                              └——— 输入层（Input）—┘
 
+# 进度
+重新设计各个模块职责（资源管理部分）
+重新设计渲染调度
+实现一个简单绘制流程
+暂时不设计renderer或者renderpass
 
 # 项目结构
 
@@ -185,9 +190,7 @@ MyRenderingEngine
    - GPU API (OpenGL, Vulkan, DX12, Metal)
 ```
 
-## 调用链
-一个典型调用链可以这样：
-
+## 渲染调用链
 ```
 
 // 渲染调度
@@ -195,44 +198,34 @@ void RenderManager::render(SceneManager& sceneManager) {
     Scene& scene = sceneManager.getActiveScene();
     Camera& camera = scene.getCamera();
 
-    for (auto& renderer : renderers) {
-        renderer.render(scene, camera, renderContext);
+    renderScene(scene,camera);
+}
+
+
+void RenderManager::renderScene(scene,camera){
+    useShaderProgram();
+    for (auto& model : passes) {
+        renderModel(model, camera);
     }
 }
-
-
-然后进入 Renderer → Pipeline → Pass：
-
-void ForwardRenderer::render(Scene& scene, Camera& camera, RenderContext& ctx) {
-    pipeline.execute(scene, camera, ctx);
-}
-
-
-Pipeline 内部再传递 Camera 给每个 Pass：
-
-void ForwardPipeline::execute(Scene& scene, Camera& camera, RenderContext& ctx) {
-    for (auto& pass : passes) {
-        pass.execute(scene, camera, ctx);
+void RenderManager::renderModel(model,camera){
+    vector<int> meshids= model.getmeshes();
+    vector<int> textureids= model.getmeshes();
+    setMat4("model",model.getModelMatrix());
+    for(int id:meshids){
+        renderMesh(id);
     }
+
+}
+void RenderManager::renderMesh(meshid,){
+    meshgl = resourcemanager.getmeshgl(meshid)
+    
+    bindMesh()
+
+    draw()
 }
 
-
-Pass 使用 Camera：
-
-void GeometryPass::execute(Scene& scene, Camera& camera, RenderContext& ctx) {
-    ctx.bindFramebuffer(gBufferFBO);
-    ctx.setShader(geometryShader);
-
-    // 设置 Camera 的矩阵
-    ctx.setUniform("u_ViewMatrix", camera.getViewMatrix());
-    ctx.setUniform("u_ProjectionMatrix", camera.getProjectionMatrix());
-    ctx.setUniform("u_CameraPos", camera.getPosition());
-
-    // 绘制场景对象
-    for (auto& obj : scene.getObjects()) {
-        obj.draw(ctx);
-    }
-}
+RenderPass(RHI);
 ```
 ## RenderEngine vs RenderManager 的职责划分
 RenderEngine（引擎核心）
@@ -274,16 +267,33 @@ RenderManager（渲染子系统管理器）
 ## 模块职责划分
 
 - RenderEngine（引擎层）
+- InputManager
+    - 交互管理，接收输入信号
+- RenderManager
+    - 渲染管理，负责渲染场景，管理所有渲染所需资源和方法
+- Manager类
+    - 总的来说Manager是一个资源缓存
+    - 持有同类资源的唯一副本，管理资源的生命周期（持有资源，使用共享指针）
+    - 临时持有资源（使用裸指针）
+    - 负责创建/加载资源，并保证同类资源的唯一性
+    - 提供访问资源的接口（返回资源引用）
+    - 资源索引方式（id，relativePath,name)
+        - relativePath防止资源重复加载
+        - name并非唯一标识符，但是目前没有管理name对应多个资源的情况，如果出现同名资源将会替换原来的资源
 - GPU Resource Manager
+    - GPU 资源缓存
     - 保存所有 GPU 资源的句柄（Buffer、Texture、Shader）
-    - 按需创建/销毁 GPU 资源
-    - GPU资源和CPU资源采用相同ID管理（确保不会重复加载资源）
-- Resource Manager(CPU 资源)
+    - GPU资源和对应的CPU资源采用相同ID管理（确保不会重复加载资源）
+- CPU Resource Manager(CPU 资源)
+    - 提供多种查找方式（name，path（保证资源唯一性），id（唯一标识符））
 - Scene Manager
-- Render Manager
-- Input Manager
-- Window Manager
-
+    - 场景
+- SceneObject 可渲染对象
+    - ModelObject
+        - 持有绘制所需相关资源Id（meshid，textureid）
+        - 有自己的transform属性
+    - Model，Scene等组成部分均不实现draw函数，只是资源和资源状态的集合
+    - 所有对象都只存相关资源id，资源访问通过resourcemanager实现，绘制通过rendermanager实现
 - GPU API 抽象（RHI）
 
 ## shader切换流程

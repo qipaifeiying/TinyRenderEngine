@@ -15,7 +15,6 @@ void ModelObject::unBindMesh() {
 }
 void ModelObject::draw(RenderContext& rc,GLenum mode,bool hasIndex) {
     bindMesh();
-    rc.useShaderProgram();
     rc.setMat4("model", getModelMatrix());
     if (!hasIndex) {
         glDrawArrays(mode, 0, getVertexCount());
