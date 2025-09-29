@@ -1,10 +1,11 @@
 #include "RenderEngine/RenderEngine.h"
 RenderEngine::RenderEngine() {
+	Logger::Init();
 	camera = std::make_shared<Camera>();
 	inputManager = std::make_shared<InputManager>();
 	displayManager = std::make_shared<DisplayManager>();
-	sceneManager = std::make_shared<SceneManager>();
-	resourceManager = std::make_shared<ResourceManager>(std::make_shared<CPUResourceManager>(), std::make_shared<GPUResourceManager>());
+	resourceManager = std::make_shared<ResourceManager>();
+	sceneManager = std::make_shared<SceneManager>(resourceManager);
 	renderManager = std::make_shared<RenderManager>(resourceManager.get(), camera.get());
 	cameraController = std::make_shared<CameraController>(camera, inputManager);
 }
@@ -12,22 +13,38 @@ RenderEngine::RenderEngine() {
 //启动渲染引擎
 bool RenderEngine::startUp() {
 	//启动显示器
+	LOG_INFO("启动显示器");
 	displayManager->startUp();
 	//创建默认场景
-	sceneManager->createDefaultScene();
+	LOG_INFO("加载默认场景");
+	sceneManager->loadDefaultScene();
 	//场景上传
+	LOG_INFO("数据上传GPU");
 	sceneManager->uploadScene();
 
-	//创建ShaderProgram
+	LOG_INFO("加载Shader");
 	uint32_t s1 = resourceManager->loadShaderFromFile(ShaderType::VertexShader, std::string(PROJECT_ROOT_DIR) + "/shaders/basic.vs");
-	uint32_t s2 = resourceManager->loadShaderFromFile(ShaderType::VertexShader, std::string(PROJECT_ROOT_DIR) + "/shaders/basic.fs");
+	if (s1 == UINT32_MAX) {
+		exit(1);
+	}
+	uint32_t s2 = resourceManager->loadShaderFromFile(ShaderType::FragmentShader, std::string(PROJECT_ROOT_DIR) + "/shaders/basic.fs");
+	if (s2 == UINT32_MAX) {
+		exit(1);
+	}
+
+	LOG_INFO("链接ShaderProgram");
 	uint32_t spid = resourceManager->createShaderProgram();
 	ShaderProgram* sp = resourceManager->getShaderProgram(spid);
+
 	sp->attachShader(resourceManager->getShader(s1));
 	sp->attachShader(resourceManager->getShader(s2));
 
-	sp->link();
+	if (!sp->link()) {
+		exit(2);
+	}
 	//创建上下文
+	LOG_INFO("创建上下文");
+
 	RenderContext* renderContext = new RenderContext();
 	renderContext->setShaderProgram(sp);
 	renderContext->setCamera(camera.get());
@@ -36,16 +53,33 @@ bool RenderEngine::startUp() {
 
 	return true;
 }
+//渲染
+void RenderEngine::render() {
+	LOG_INFO("RenderEngine:: 开始渲染");
+	auto scene = sceneManager->getCurrentScene();
+	SDL_Event event;
+	bool running = true;
+	Uint32 windowId = displayManager->getWindowId();
+	while (running) {
+		while (SDL_PollEvent(&event)) {
+			if (event.type == SDL_EVENT_QUIT) {
+				running = false;
+				break;
+			}
+			inputManager->processEvent(event,windowId);
+		}
+		if (inputManager->isKeyPressed(SDL_SCANCODE_Q)) {
+			running = false;
+		}
+		displayManager->clear();
+		renderManager->renderScene(*scene);
+		displayManager->swapDisplayBuffer();
+	}
+}
+
 
 //关闭渲染引擎
 void RenderEngine::shutDown() {
-
 }
-//渲染
-void RenderEngine::render() {
-	auto scene = sceneManager->getCurrentScene();
-	while (true) {
-		renderManager->renderScene(*scene);
-	}
 
-}
+

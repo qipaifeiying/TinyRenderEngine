@@ -75,6 +75,7 @@ find_package(glm CONFIG)
 find_package(assimp CONFIG)
 find_package(sdl3 CONFIG)
 find_package(spdlog CONFIG)
+
 # 存储缺失的库名
 set(MISSING_LIBS "")
 
@@ -91,6 +92,7 @@ endif()
 if(NOT spdlog_FOUND)
     list(APPEND MISSING_LIBS "spdlog")
 endif()
+
 # 处理缺失的库
 if(MISSING_LIBS)
     message(WARNING "以下库未找到: ${MISSING_LIBS}")
@@ -128,7 +130,6 @@ if(MISSING_LIBS)
 
 endif()
 
-
 # 添加cmake模块路径 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake") 
 
@@ -158,6 +159,7 @@ set_target_properties(glad PROPERTIES LINKER_LANGUAGE C)
 add_subdirectory(src/Utils)
 add_subdirectory(src/Logger)
 add_subdirectory(src/Camera)
+add_subdirectory(src/RenderPipeline)
 add_subdirectory(src/ShaderManager)
 add_subdirectory(src/RenderContext)
 add_subdirectory(src/Renderer)
@@ -169,3 +171,4 @@ add_subdirectory(src/InputManager)
 add_subdirectory(src/RenderEngine)
 add_subdirectory(examples/PointCloudViewer)
 add_subdirectory(examples/SDLtest)
+add_subdirectory(examples/spdlogTest)

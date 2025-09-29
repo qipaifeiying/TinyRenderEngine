@@ -8,6 +8,8 @@ vcpkg_installed/
 bin/
 out/
 
+# 忽略日志文件
+engine.log
 # 不忽略以下后缀文件
 # !*.h
 # !*.cpp

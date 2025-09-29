@@ -1,13 +1,15 @@
 #pragma once
 #include <string>
-#include <SDL3/SDL.h>
 #include <cstdio>
 
-#include "glad/glad.h"
 #include <imgui.h>
 #include <imgui_impl_opengl3.h>
 #include <imgui_impl_sdl3.h>
+#include <SDL3/SDL.h>
+#include "glad/glad.h"
+#include "Logger/Logger.h"
 
+//#include "Logger/Logger.h"
 
 class DisplayManager {
 private:
@@ -16,6 +18,7 @@ private:
 	const float ASPECT_RATIO = DEFAULT_WIDTH / DEFAULT_HEIGHT;
 	const std::string DEFAULT_TITLE = "My Render Engine";
 	const std::string glsl_version = "#version 450";
+
 	//SDL窗口
 	SDL_Window* mWindow;
 	SDL_GLContext mContext;
@@ -41,8 +44,11 @@ public:
 	bool startUp();
 	void shutDown();
 
+	Uint32 getWindowId();
+
 	//送显最终缓冲
 	void bind();
+	void clear();
 	void swapDisplayBuffer();
 
 };

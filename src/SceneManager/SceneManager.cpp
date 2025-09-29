@@ -64,7 +64,7 @@ void SceneManager::draw(uint32_t id) {
 void SceneManager::draw() {
     
 }
-uint32_t SceneManager::createDefaultScene() {
+uint32_t SceneManager::loadDefaultScene() {
 
     //加载网格
     uint32_t id = resourceManager->loadMesh(std::string(PROJECT_ROOT_DIR) + "\\resources\\DamagedHelmet\\DamagedHelmet.gltf");
@@ -72,34 +72,39 @@ uint32_t SceneManager::createDefaultScene() {
     //创建模型
     std::shared_ptr<Model> model = std::make_shared<Model>();
     model->addMesh(id);
+    //注册model
+    resourceManager->addModel(model);
 
-    //添加灯光
+    //创建灯光
     std::shared_ptr<DirectionalLight> light = std::make_shared<DirectionalLight>(glm::vec3(-1, -1, 0));
     
     //创建场景
     std::shared_ptr<Scene> scene = std::make_shared<Scene>();
-
+    std::shared_ptr<ModelObject> modelObj = std::make_shared<ModelObject>(model->id);
     scene->addLight(light);
-    scene->addModel(model);
+
+    scene->addModelObject(modelObj);
 
     //添加场景
     uint32_t sceneId = registerScene(scene);
-
+    currentSceneId = sceneId;
     return sceneId;
 }
 
 bool SceneManager::uploadScene() {
-    auto it = sceneIdMap.find(currentSceneId);
-    if (it == sceneIdMap.end()) {
+    std::shared_ptr<Scene> scene = getCurrentScene();
+    if (!scene) {
+        LOG_ERROR("当前场景为空");
         return false;
     }
-    std::shared_ptr<Scene> scene = it->second;
+    auto models = scene->getModels();
     for (const auto& modelObj : scene->getModels()) {
-        resourceManager->uploadMesh(modelObj->getId());
+        resourceManager->uploadModel(modelObj->getId());
     }
     for (const auto& lightObj : scene->getLights()) {
 
     }
+    return true;
 }
 
 uint32_t SceneManager::loadScene(const std::string& path) {

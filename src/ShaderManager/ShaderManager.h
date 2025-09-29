@@ -1,9 +1,11 @@
 #pragma once
 
-#include <unordered_map>
 #include <set>
-#include <Utils/StringUtils.h>
+#include <unordered_map>\
+
 #include "Shader.h"
+#include <Utils/StringUtils.h>
+#include "Logger/Logger.h"
 
 // 管理缓存中的对象
 class ShaderManager {
@@ -16,6 +18,8 @@ class ShaderManager {
 	std::unordered_map<std::string, uint32_t> shaderProgramPathMap;		//名字索引shader
 
 public:
+	ShaderManager();
+
 	//相对路径
 	uint32_t loadShaderFromFile(ShaderType type, const std::string& path);      //从文件读取
 	uint32_t loadShaderFromSource(ShaderType type, const std::string& path);    //从源码编译
@@ -25,7 +29,7 @@ public:
 	bool removeShader(uint32_t handle);
 	bool registerShader(std::shared_ptr<Shader> shader);
 
-	std::shared_ptr<ShaderProgram> createShaderProgram(std::string name = "");
+	uint32_t createShaderProgram(std::string name = "");
 	ShaderProgram* ShaderManager::getShaderProgram(std::string name);
 	ShaderProgram* ShaderManager::getShaderProgram(uint32_t id);
 	void removeShaderProgram(std::string name = "");

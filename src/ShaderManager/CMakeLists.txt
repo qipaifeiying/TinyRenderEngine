@@ -43,6 +43,6 @@ target_link_directories(${PROJECT_NAME}
 
 target_link_libraries(${PROJECT_NAME}
     PUBLIC 
-    glm::glm
-    assimp::assimp
+    glad
+    Logger
 )

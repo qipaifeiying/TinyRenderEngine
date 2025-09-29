@@ -3,15 +3,18 @@
 #include "GPUResourceManager.h"
 #include "CPUResourceManager.h"
 #include "ShaderManager/ShaderManager.h"
+#include "ModelManager.h"
+
+#include "Logger/Logger.h"
 
 class ResourceManager {
 	std::shared_ptr<CPUResourceManager> cpuResourceManager;
 	std::shared_ptr<GPUResourceManager> gpuResourceManager;
 	std::shared_ptr<ShaderManager> shaderManager;
+	std::shared_ptr<ModelManager> modelManager;
 public:
 	ResourceManager();
-	ResourceManager(std::shared_ptr<CPUResourceManager> crm, std::shared_ptr<GPUResourceManager> grm) :
-		cpuResourceManager(crm), gpuResourceManager(grm) {}
+
 
 	//GPU Resource Manager
 	const std::shared_ptr<CPUResourceManager>& getCpuResourceManager();
@@ -34,5 +37,10 @@ public:
 	//ShaderProgram Manager
 	ShaderProgram* getShaderProgram(uint32_t id);
 	uint32_t createShaderProgram(std::string name = "");
+
+	//Model Manager
+	Model* getModel(uint32_t id);
+	void uploadModel(uint32_t id);
+	uint32_t addModel(std::shared_ptr<Model> model);
 
 };

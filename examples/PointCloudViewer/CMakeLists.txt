@@ -2,11 +2,6 @@ cmake_minimum_required(VERSION 3.18.0)
 
 project(PointCloudViewer LANGUAGES C CXX)
 
-# 统一输出目录（所有子项目的库/可执行文件输出到bin目录），$<CONFIG> 生成模式debug/release
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin/$<CONFIG>/examples)# 可执行文件
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin/$<CONFIG>/examples)# 动态库
-set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/bin/$<CONFIG>/examples)# 静态库
-
 set(HEADERFILE
     "PointCloud.h"
     "OpenGLViewer.h"
@@ -40,6 +35,9 @@ set(ALL_FILES
 add_executable(${PROJECT_NAME}
     ${ALL_FILES}
 )
+
+# 设置分组：将库归类到 "examples" 文件夹下
+set_property(TARGET ${PROJECT_NAME} PROPERTY FOLDER "examples")
 
 # 为特定目标添加宏定义（推荐）
 target_compile_definitions(${PROJECT_NAME}

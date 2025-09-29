@@ -22,11 +22,12 @@ bool Shader::compile(ShaderType type, const std::string& source) {
 	}
 
 	GLuint shader = glCreateShader(shaderType);
+	this->id = shader;
+
 	const char* src = source.c_str();
 	glShaderSource(shader, 1, &src, nullptr);
 
 	glCompileShader(shader);
-
 	// 检查错误
 	GLint success;
 	glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
@@ -63,12 +64,15 @@ bool ShaderProgram::link() {
 	glLinkProgram(Program);
 	//处理错误信息
 	glGetProgramiv(Program, GL_LINK_STATUS, &success);
+
 	if (!success) {
 		GLint logLength;
-		std::string log(logLength, ' ');
+		glGetProgramiv(Program, GL_INFO_LOG_LENGTH, &logLength);
+		std::string log(logLength,' ');
 
 		glGetProgramInfoLog(Program, GL_INFO_LOG_LENGTH, NULL, &log[0]);
-		std::cout << "ERROR::SHADER::PROGRAM::LINK_FAILED\n" << log << std::endl;
+		LOG_ERROR("ERROR::SHADER::PROGRAM::LINK_FAILED {}", log);
+		//std::cout << "ERROR::SHADER::PROGRAM::LINK_FAILED\n" << log << std::endl;
 		return false;
 	}
 	//删除shader不在这里实现，shader的生命周期由shaderManager实现

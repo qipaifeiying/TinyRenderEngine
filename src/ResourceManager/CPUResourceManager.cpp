@@ -89,7 +89,7 @@ std::shared_ptr<Material> CPUResourceLoader::loadMaterialFromFile(const std::str
 uint32_t CPUResourceManager::loadMesh(const std::string& path) {
 	return meshManager->loadMesh(path);
 }
-std::shared_ptr<Mesh> CPUResourceManager::getMesh(int id) {
+std::shared_ptr<Mesh> CPUResourceManager::getMesh(uint32_t id) {
 	return meshManager->getMesh(id);
 }
 uint32_t CPUResourceManager::loadMaterial(const std::string& path) {

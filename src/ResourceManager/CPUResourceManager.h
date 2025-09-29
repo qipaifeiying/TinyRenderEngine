@@ -80,20 +80,21 @@ public:
 class MeshManager {
 	uint32_t nextId = 0;
     std::unordered_map<uint32_t, std::shared_ptr<Mesh>> meshIdMap;  // 使用ID映射网格
-    std::set<std::string> meshPathSet;          // 使用path映射网格
+    std::unordered_map<std::string, uint32_t> meshPathMap;          // 使用Path映射网格
 
 public:
     uint32_t loadMesh(const std::string& path) {
-		std::string absolutePath = getAbsolutePath(path);
-        if(meshPathSet.find(absolutePath) != meshPathSet.end()) {
+        std::string absolutePath = getAbsolutePath(path);
+        std::string relativePath = getRelativePath(path);
+        if(meshPathMap.find(absolutePath) != meshPathMap.end()) {
             std::cerr << "Mesh already loaded: " << absolutePath << std::endl;
             return -1;
 		}
-        std::shared_ptr<Mesh> mesh = CPUResourceLoader::loadMeshFromFile(path);
+        std::shared_ptr<Mesh> mesh = CPUResourceLoader::loadMeshFromFile(absolutePath);
         if(mesh) {
-			mesh->path = absolutePath;
+			mesh->path = relativePath;
 			mesh->name = getFilenameWithoutExtension(absolutePath);
-			meshPathSet.insert(absolutePath);
+
             return registerMesh(mesh);
         }
 	}
@@ -104,6 +105,7 @@ public:
 		}
 		meshIdMap[nextId] = mesh;
 		mesh->id = nextId;
+        meshPathMap[mesh->path] = nextId;
         
         return nextId++;
 	}
@@ -118,8 +120,8 @@ public:
 		auto it = meshIdMap.find(id);
         if (it != meshIdMap.end()) {
             std::string path = it->second->path;
-            meshIdMap.erase(id);
-            meshPathSet.erase(path);
+            meshPathMap.erase(meshPathMap.find(path));
+            meshIdMap.erase(it);
             return true;
         }
         return false;
@@ -143,7 +145,7 @@ public:
     uint32_t loadMesh(const std::string& path);
     uint32_t loadMaterial(const std::string& path);
     uint32_t loadTexture(const std::string& path);
-	std::shared_ptr<Mesh> getMesh(int id);
+	std::shared_ptr<Mesh> getMesh(uint32_t id);
 private:
 	std::shared_ptr<MeshManager> meshManager = std::make_shared<MeshManager>();
 	std::shared_ptr<TextureManager> textureManager = std::make_shared<TextureManager>();

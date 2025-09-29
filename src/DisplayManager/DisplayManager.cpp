@@ -56,15 +56,18 @@ void DisplayManager::swapDisplayBuffer() {
 //绑定用于绘制的帧缓冲，并清除颜色和深度缓冲
 void DisplayManager::bind() {
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
+}
+void DisplayManager::clear() {
     glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
-
 //SDL启动
 bool DisplayManager::startSDL() {
 	// 初始化 SDL
     if (!SDL_Init(SDL_INIT_VIDEO)) {
-        printf("Failed to initialize SDL3. Error: %s\n", SDL_GetError());
+        LOG_ERROR("Failed to initialize SDL3. Error: {}\n", SDL_GetError());
+        //Logger::Get()->error("Failed to initialize SDL3. Error: {}\n", SDL_GetError());
+        //printf("Failed to initialize SDL3. Error: %s\n", SDL_GetError());
         return  false;
     }
     return true;
@@ -72,7 +75,10 @@ bool DisplayManager::startSDL() {
 // OpenGL启动
 bool DisplayManager::startOpenGL() {
     if (!SDL_GL_LoadLibrary(NULL)) {
-        printf("Failed to initialize OpenGL. Error: %s\n", SDL_GetError());
+        LOG_ERROR("Failed to initialize OpenGL. Error: {}\n", SDL_GetError());
+        //Logger::Get()->error("Failed to initialize OpenGL. Error: {}\n", SDL_GetError());
+
+        //printf("Failed to initialize OpenGL. Error: %s\n", SDL_GetError());
         return false;
     }
     // 设置 OpenGL 属性
@@ -107,6 +113,9 @@ bool DisplayManager::createWindow() {
         return false;
     }
     return true;
+}
+Uint32 DisplayManager::getWindowId() {
+    return SDL_GetWindowID(mWindow);
 }
 
 bool DisplayManager::createGLContext() {

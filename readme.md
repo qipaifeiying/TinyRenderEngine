@@ -164,7 +164,42 @@ MyRenderingEngine
 `-- CMakeLists.txt          # CMake build script
 ```
 
+## 渲染流程分层
 
+```
+RenderPipeline
+一套固定的渲染状态 + 着色器组合（比如 ForwardPipeline、LightingPipeline）。
+可以理解为“一个小模块，定义了怎么画”。
+
+RenderPass
+定义“画在哪里”，绑定哪些 framebuffer/attachments（颜色、深度、G-buffer 等）。
+一个 pass 通常会调用若干个 pipeline。
+例如：Deferred 的 GeometryPass + LightingPass。
+
+RenderGraph / Renderer（渲染流程）
+定义多个 pass 的执行顺序和依赖关系（比如：几何 → 光照 → 后处理 → UI）。
+知道哪些 Pass 要先执行、哪些 Buffer 要作为输入输出。
+本质上是一个 调度器。
+
+RenderManager / Engine 层
+站在引擎最上层，负责管理场景、相机、资源加载。
+它不直接关心每个 pass 怎么画，只负责驱动 Renderer 去渲染一帧。
+
+RenderManager（顶层）
+   |
+   └── Renderer（渲染器，FrameGraph 调度）
+          |
+          ├── RenderPass（一个个阶段）
+          │        └── 调用对应的 RenderPipeline
+          │
+          └── FrameBuffer / Resource 管理
+
+
+Pipeline：具体绘制方法
+Pass：一个渲染阶段
+Renderer（或 RenderGraph）：管理所有 Pass 的执行顺序
+RenderManager：顶层接口，调度 Renderer，但不关心细节
+```
 
 ## 渲染引擎分层
 

@@ -9,9 +9,9 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
-
 #include <glad/glad.h>; // 包含glad来获取所有的必须OpenGL头文件
 
+#include "Logger/Logger.h"
 #include "Utils/StringUtils.h"
 
 enum struct ShaderType :int {

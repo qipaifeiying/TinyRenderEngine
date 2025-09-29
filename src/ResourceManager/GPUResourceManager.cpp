@@ -21,24 +21,24 @@ void GPUResourceManager::setVertexAttribFull() {
     glEnableVertexAttribArray(attribIndex);
     glVertexAttribPointer(attribIndex, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, position));
     attribIndex++;
-
+    //法线
     glEnableVertexAttribArray(attribIndex);
     glVertexAttribPointer(attribIndex, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, normal));
     attribIndex++;
 
-
+    //纹理
     glEnableVertexAttribArray(attribIndex);
     glVertexAttribPointer(attribIndex, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, texCoord));
     attribIndex++;
-
+    //切线
     glEnableVertexAttribArray(attribIndex);
     glVertexAttribPointer(attribIndex, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, tangent));
     attribIndex++;
-
+    //副切线
     glEnableVertexAttribArray(attribIndex);
     glVertexAttribPointer(attribIndex, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, biTangent));
     attribIndex++;
-
+    //颜色
     glEnableVertexAttribArray(attribIndex);
     glVertexAttribPointer(attribIndex, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, color));
     attribIndex++;
@@ -143,6 +143,7 @@ const MeshGL& GPUResourceManager::getMeshGL(uint32_t id) {
     if(it!=meshGLIdMap.end())
 	return *it->second;
 }
+
 bool GPUResourceManager::removeMeshGL(uint32_t id) {
 	auto it = meshGLIdMap.find(id);
 	if (it != meshGLIdMap.end()) {

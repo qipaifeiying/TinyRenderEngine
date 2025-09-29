@@ -7,6 +7,7 @@ set(HEADERFILE
     "ResourceManager.h"
     "GPUResourceManager.h"
     "CPUResourceManager.h"
+    "ModelManager.h"
 )
 
 # 将这些头文件归类到"头文件"文件夹中（仅在IDE中可见） 
@@ -16,6 +17,7 @@ set( SOURCEFILE
     "ResourceManager.cpp"
     "GPUResourceManager.cpp"
     "CPUResourceManager.cpp"
+    "ModelManager.cpp"
 )
 
 source_group("源文件" FILES ${SOURCEFILE}) 
@@ -47,5 +49,6 @@ target_link_libraries(${PROJECT_NAME}
     glad
     glm::glm
     assimp::assimp
+    Logger
     Utils
 )

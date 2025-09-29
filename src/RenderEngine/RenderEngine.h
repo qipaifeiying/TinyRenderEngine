@@ -8,6 +8,7 @@
 #include "SceneManager/SceneManager.h"
 #include "RenderManager/RenderManager.h"
 #include "CameraController.h"
+#include "Logger/Logger.h"
 
 class RenderEngine {
 public:

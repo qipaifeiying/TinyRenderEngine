@@ -5,17 +5,21 @@ RenderManager::RenderManager(ResourceManager* resourceManager,Camera*camera):res
 	renderContext = std::make_shared<RenderContext>();
 
 }
+
 RenderManager::RenderManager(ResourceManager* resourceManager,RenderContext* renderContext, Camera* camera) :resourceManager(resourceManager), camera(camera) {
 	this->renderContext = std::shared_ptr<RenderContext>(renderContext);
 }
+
 void RenderManager::startUp() {
 
 }
+
 void RenderManager::setRenderContext(RenderContext* rc) {
 	renderContext = std::shared_ptr<RenderContext>(rc);
 }
 
 void RenderManager::renderScene(Scene& scene) {
+
 	for (const std::shared_ptr<ModelObject>& modelObj : scene.getModels()) {
 		renderModel(*modelObj);
 	}
@@ -31,10 +35,10 @@ void RenderManager::renderModel(ModelObject& modelObj) {
 void RenderManager::renderMesh(const MeshGL& meshGL) {
 	glBindVertexArray(meshGL.vao);
 	
-	glDrawArrays(GL_POINTS, 0, meshGL.vertexCount);
+	//glDrawArrays(GL_POINTS, 0, meshGL.vertexCount);
 
 	//glDrawElements(GL_LINES, meshGL.indexCount, GL_UNSIGNED_INT, nullptr);
 
-	//glDrawElements(GL_TRIANGLES, meshGL.indexCount, GL_UNSIGNED_INT, nullptr)
-
+	glDrawElements(GL_TRIANGLES, meshGL.indexCount, GL_UNSIGNED_INT, nullptr);
+	
 }

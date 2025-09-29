@@ -2,6 +2,7 @@
 #include "InputType.h"
 #include <SDL3/SDL.h>
 #include <unordered_map>
+#include "Logger/Logger.h"
 
 class InputManager {
 private:
@@ -16,8 +17,12 @@ public:
     void processEvent(const SDL_Event& e,Uint32 windowID);
     //清空状态
     void clearStates();
+
 	//获取key状态
 	MouseState getMouseState() const { return mouseState; }
 	//获取鼠标状态
     std::unordered_map<SDL_Scancode, bool> getKeyState() const { return keyState; }
+
+	//查询状态
+	bool isKeyPressed(SDL_Scancode key);
 };

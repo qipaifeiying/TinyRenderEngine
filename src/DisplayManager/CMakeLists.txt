@@ -26,14 +26,19 @@ set(ALL_FILES
 find_package(SDL3 CONFIG REQUIRED)
 find_package(imgui CONFIG REQUIRED)
 
-add_library(${PROJECT_NAME} STATIC ${ALL_FILES})
+add_library(${PROJECT_NAME} 
+    STATIC 
+    ${ALL_FILES}
+)
+
 target_include_directories(${PROJECT_NAME}
     PRIVATE
     ${GLAD_INCLUDE_PATH}
+    ${CMAKE_SOURCE_DIR}/src
 )
 target_link_libraries(${PROJECT_NAME}
     PUBLIC 
     SDL3::SDL3
     imgui::imgui
-    
+    spdlog::spdlog
 )
