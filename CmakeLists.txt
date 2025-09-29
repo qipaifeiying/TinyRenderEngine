@@ -70,11 +70,31 @@ if(CMAKE_GENERATOR MATCHES "Visual Studio")
     set(CMAKE_GENERATOR_PLATFORM "x64" CACHE INTERNAL "" FORCE) 
 endif()
 
+
 find_package(glm CONFIG)
 find_package(assimp CONFIG)
 find_package(sdl3 CONFIG)
+find_package(spdlog CONFIG)
+# 存储缺失的库名
+set(MISSING_LIBS "")
 
-if(NOT glm_FOUND OR NOT assimp_FOUND OR NOT sdl3_FOUND)
+# 逐个检查并记录
+if(NOT glm_FOUND)
+    list(APPEND MISSING_LIBS "glm")
+endif()
+if(NOT assimp_FOUND)
+    list(APPEND MISSING_LIBS "assimp")
+endif()
+if(NOT sdl3_FOUND)
+    list(APPEND MISSING_LIBS "sdl3")
+endif()
+if(NOT spdlog_FOUND)
+    list(APPEND MISSING_LIBS "spdlog")
+endif()
+# 处理缺失的库
+if(MISSING_LIBS)
+    message(WARNING "以下库未找到: ${MISSING_LIBS}")
+    message(WARNING "请安装这些库后重试（例如：vcpkg install ${MISSING_LIBS}）")
     # 执行vcpkg install 命令准备环境
     message(STATUS "执行命令：vcpkg install --clean-buildtrees-after-build 安装依赖环境")
     execute_process(
@@ -93,11 +113,19 @@ if(NOT glm_FOUND OR NOT assimp_FOUND OR NOT sdl3_FOUND)
             "输出:${CMD_OUTPUT}"
         )
     endif()
-    find_package(glm CONFIG REQUIRED)
-    find_package(assimp CONFIG REQUIRED)
-    find_package(sdl3 CONFIG REQUIRED)
-else()
-    message( "FOUND glm assimp sdl3")
+    # 检查安装是否成功
+    if(INSTALL_RESULT EQUAL 0)
+        message(STATUS "库安装成功，重新加载配置...")
+        
+        # 重新查找库（安装后路径可能更新）
+        foreach(LIB ${MISSING_LIBS})
+            unset(${LIB}_FOUND CACHE)  # 清除之前的查找结果
+            find_package(${LIB} REQUIRED)  # 强制重新查找，失败则报错
+        endforeach()
+    else()
+        message(FATAL_ERROR "库安装失败，请手动安装：${MISSING_LIBS}")
+    endif()
+
 endif()
 
 
@@ -128,6 +156,7 @@ target_include_directories(glad
 set_target_properties(glad PROPERTIES LINKER_LANGUAGE C)
 
 add_subdirectory(src/Utils)
+add_subdirectory(src/Logger)
 add_subdirectory(src/Camera)
 add_subdirectory(src/ShaderManager)
 add_subdirectory(src/RenderContext)
@@ -139,3 +168,4 @@ add_subdirectory(src/DisplayManager)
 add_subdirectory(src/InputManager)
 add_subdirectory(src/RenderEngine)
 add_subdirectory(examples/PointCloudViewer)
+add_subdirectory(examples/SDLtest)

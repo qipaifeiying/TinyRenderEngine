@@ -63,15 +63,15 @@ void DisplayManager::bind() {
 //SDL启动
 bool DisplayManager::startSDL() {
 	// 初始化 SDL
-    if (SDL_Init(SDL_INIT_VIDEO) != 0) {
-        printf("Failed to initialize SDL. Error: %s\n", SDL_GetError());
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
+        printf("Failed to initialize SDL3. Error: %s\n", SDL_GetError());
         return  false;
     }
     return true;
 }
 // OpenGL启动
 bool DisplayManager::startOpenGL() {
-    if (SDL_GL_LoadLibrary(NULL) != 0) {
+    if (!SDL_GL_LoadLibrary(NULL)) {
         printf("Failed to initialize OpenGL. Error: %s\n", SDL_GetError());
         return false;
     }

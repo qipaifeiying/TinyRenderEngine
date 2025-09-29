@@ -5,11 +5,17 @@
     {
       "name": "imgui",
       "features": [
-        "sdl3-binding",
-        "opengl3-binding"
+        "opengl3-binding",
+        "sdl3-binding"
       ]
     },
     "nlohmann-json",
-    "sdl3"
+    "sdl3",
+    {
+      "name": "spdlog",
+      "features": [
+        "wchar"
+      ]
+    }
   ]
 }

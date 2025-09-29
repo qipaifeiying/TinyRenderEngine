@@ -25,17 +25,10 @@ set(ALL_FILES
     ${SOURCEFILE}
 )
 
-# 传入资源路径
-# add_definitions(-D RESOURCE_DIR="${CMAKE_SOURCE_DIR}")
 
 add_library(${PROJECT_NAME}
     STATIC
     ${ALL_FILES}
-)
-
-target_compile_definitions(${PROJECT_NAME}
-    PUBLIC
-    RESOURCE_DIR="${CMAKE_SOURCE_DIR}"
 )
 
 target_include_directories(${PROJECT_NAME}
