@@ -78,6 +78,35 @@ std::shared_ptr<Mesh> CPUResourceLoader::loadMeshFromFile(const std::string& pat
 
     return loadmesh;
 }
+
+uint32_t MeshManager::loadMesh(const std::string& path) {
+    std::string absolutePath = getAbsolutePath(path);
+    std::string relativePath = getRelativePath(path);
+    if (meshPathMap.find(absolutePath) != meshPathMap.end()) {
+        std::cerr << "Mesh already loaded: " << absolutePath << std::endl;
+        return -1;
+    }
+    std::shared_ptr<Mesh> mesh = CPUResourceLoader::loadMeshFromFile(absolutePath);
+    if (mesh) {
+        mesh->path = relativePath;
+        mesh->name = getFilenameWithoutExtension(absolutePath);
+
+        return registerMesh(mesh);
+    }
+}
+
+uint32_t MeshManager::registerMesh(std::shared_ptr<Mesh> mesh) {
+    if (nextId == UINT32_MAX) {
+        std::cerr << "Maximum mesh ID reached." << std::endl;
+        return -1;
+    }
+    meshIdMap[nextId] = mesh;
+    mesh->id = nextId;
+    meshPathMap[mesh->path] = nextId;
+
+    return nextId++;
+}
+
 std::shared_ptr<Texture> CPUResourceLoader::loadTextureFromFile(const std::string& path) {
     return nullptr;
 }

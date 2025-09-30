@@ -20,6 +20,7 @@ void RenderManager::setRenderContext(RenderContext* rc) {
 
 void RenderManager::renderScene(Scene& scene) {
 	//glm::mat4 view = camera->getViewMatrix();
+	glEnable(GL_DEPTH_TEST);
 	renderContext->useShaderProgram();
 	renderContext->setMat4("view", camera->getViewMatrix());
 	renderContext->setMat4("projection", camera->getPerspectiveMatrix());
@@ -37,11 +38,13 @@ void RenderManager::renderModel(ModelObject& modelObj) {
 
 void RenderManager::renderMesh(const MeshGL& meshGL) {
 	glBindVertexArray(meshGL.vao);
-	
-	//glDrawArrays(GL_POINTS, 0, meshGL.vertexCount);
-
-	glDrawElements(GL_LINES, meshGL.indexCount, GL_UNSIGNED_INT, nullptr);
-
-	//glDrawElements(GL_TRIANGLES, meshGL.indexCount, GL_UNSIGNED_INT, nullptr);
-	
+	if (renderContext->primitive == Primitive::POINT) {
+		glDrawArrays(GL_POINTS, 0, meshGL.vertexCount);
+	}
+	else if (renderContext->primitive == Primitive::LINE) {
+		glDrawElements(GL_LINES, meshGL.indexCount, GL_UNSIGNED_INT, nullptr);
+	}
+	else {
+		glDrawElements(GL_TRIANGLES, meshGL.indexCount, GL_UNSIGNED_INT, nullptr);
+	}
 }

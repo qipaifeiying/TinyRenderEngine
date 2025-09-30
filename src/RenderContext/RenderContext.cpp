@@ -1,11 +1,11 @@
 #include "RenderContext.h"
 
 RenderContext::RenderContext(){
-
+    primitive = Primitive::TRIANGLE;
 }
 
-RenderContext::RenderContext(ShaderProgram* sp,Camera*camera) : sp(sp),camera(camera){
-
+RenderContext::RenderContext(ShaderProgram* sp,Camera*camera,Primitive mode) : sp(sp),camera(camera){
+    primitive = mode;
 }
 
 void RenderContext::setShaderProgram(ShaderProgram* sp) {
@@ -14,7 +14,9 @@ void RenderContext::setShaderProgram(ShaderProgram* sp) {
 void RenderContext::setCamera(Camera* camera) {
     this->camera = camera;
 }
-
+void RenderContext::setPrimitive(Primitive mode) {
+    primitive = mode;
+}
 void RenderContext::useShaderProgram() {
     sp->use();
 }

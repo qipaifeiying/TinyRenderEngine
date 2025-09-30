@@ -48,6 +48,7 @@ bool RenderEngine::startUp() {
 	RenderContext* renderContext = new RenderContext();
 	renderContext->setShaderProgram(sp);
 	renderContext->setCamera(camera.get());
+	renderContext->setPrimitive(Primitive::LINE);
 	
 	renderManager->setRenderContext(renderContext);
 
@@ -65,6 +66,7 @@ void RenderEngine::render() {
 	//Uint64 SDL_GetPerformanceCounter(void);  // 高精度计数器当前值
 	InputManager* imgr = inputManager.get();
 	Uint64 last = SDL_GetPerformanceCounter();
+
 	while (running) {
 		Uint64 now = SDL_GetPerformanceCounter();
 		double deltaTime = (double)(now - last) / SDL_GetPerformanceFrequency();

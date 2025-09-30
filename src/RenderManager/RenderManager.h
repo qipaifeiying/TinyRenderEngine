@@ -7,6 +7,8 @@
 #include "ShaderManager/ShaderManager.h"
 #include "ResourceManager/ResourceManager.h"
 
+
+
 //决定在引擎中负责渲染，渲染方式，相机，场景
 class RenderManager {
 public:

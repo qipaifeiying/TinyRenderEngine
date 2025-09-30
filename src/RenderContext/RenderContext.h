@@ -4,15 +4,20 @@
 #include "ShaderManager/ShaderManager.h"
 #include "Camera/Camera.h"
 
+// 绘制图元
+enum struct Primitive: int {
+	POINT,LINE,TRIANGLE
+};
 //渲染上下文，保存当前渲染使用的shader和framebuffer等
 class RenderContext {
 public:
 	RenderContext();
-	RenderContext(ShaderProgram* sp, Camera* camera);
+	RenderContext(ShaderProgram* sp, Camera* camera, Primitive mode=Primitive::TRIANGLE);
 	void setShaderProgram(ShaderProgram* sp);
 	void useShaderProgram();
 	
 	void setCamera(Camera* camera);
+	void setPrimitive(Primitive primitive);
 
 	void bindMesh();
 	void drawMesh();
@@ -20,6 +25,8 @@ public:
 
 	void setMat4(std::string, glm::mat4 mat4);
 	void bindMaterial();
+	
+	Primitive primitive;
 
 private:
 	ShaderProgram* sp;

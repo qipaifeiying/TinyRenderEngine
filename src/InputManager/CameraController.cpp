@@ -7,6 +7,7 @@ bool CameraController::isKeyPressed(SDL_Scancode key, InputManager* inputManager
 	}
 	return false;
 }
+
 void CameraController::update(float deltaTime,InputManager* inputManager) {
 	MouseState mouseState = inputManager->getMouseState();
 	std::unordered_map<SDL_Scancode, bool> keyState = inputManager->getKeyState();
@@ -19,10 +20,10 @@ void CameraController::update(float deltaTime,InputManager* inputManager) {
 		//旋转相机
 		camera->setPitch(camera->getPitch() - yoffset * rotSensitivy);
 		if (camera->getPitch() >= 90.0f) {
-			camera->setPitch(90.0f);
+			camera->setPitch(89.9f);
 		}
 		if (camera->getPitch() <= -90.0f) {
-			camera->setPitch(-90.0f);
+			camera->setPitch(-89.9f);
 		}
 
 		camera->setYaw(glm::mod(camera->getYaw() + xoffset * rotSensitivy+180,360.0f)-180);

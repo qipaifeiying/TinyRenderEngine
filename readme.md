@@ -264,7 +264,42 @@ void RenderManager::renderMesh(meshid,){
 
 RenderPass(RHI);
 ```
+## Renderer,RenderPipeline,RenderPass的关系
+```
+Renderer (对外接口层)
+│
+├── ForwardRenderer
+│     └── 使用 ForwardRenderPipeline
+│             ├── ShadowPass
+│             ├── GeometryPass
+│             └── LightingPass
+│
+├── DeferredRenderer
+│     └── 使用 DeferredRenderPipeline
+│             ├── GBufferPass
+│             ├── LightingPass
+│             └── PostProcessPass
+│
+└── PathTracingRenderer
+      └── 使用 PathTracingPipeline
+              └── RayTracingPass
+```
+## 资源组织形式
+
+```
+与Assimp库类似
+scene
+|---Models
+ 	|---Meshs
+ 		|---vertices
+ 		|---indices
+ 		|---textures(texture的id)
+```
+
+
+
 ## RenderEngine vs RenderManager 的职责划分
+
 RenderEngine（引擎核心）
 
 作为全局的调度者，负责：

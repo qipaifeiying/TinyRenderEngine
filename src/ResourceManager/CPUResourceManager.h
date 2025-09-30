@@ -14,6 +14,7 @@
 #include <glm/glm.hpp>
 #include <set>
 #include "Utils/StringUtils.h"
+#include "ModelManager.h"
 
 //AOS(Array of Structs)方式
 struct Vertex {
@@ -64,17 +65,11 @@ struct Texture {
     std::vector<unsigned char> data;
 };
 
-class Material {
-    uint32_t id; // 唯一标识符
-    std::string name;
-    std::unordered_map<std::string, std::shared_ptr<Texture>> textures;
-};
-
 class CPUResourceLoader {
 public:
     static std::shared_ptr<Mesh> loadMeshFromFile(const std::string& path);
-    static std::shared_ptr<Material> loadMaterialFromFile(const std::string& path);
 	static std::shared_ptr<Texture> loadTextureFromFile(const std::string& path);
+
 };
 
 class MeshManager {
@@ -83,21 +78,7 @@ class MeshManager {
     std::unordered_map<std::string, uint32_t> meshPathMap;          // 使用Path映射网格
 
 public:
-    uint32_t loadMesh(const std::string& path) {
-        std::string absolutePath = getAbsolutePath(path);
-        std::string relativePath = getRelativePath(path);
-        if(meshPathMap.find(absolutePath) != meshPathMap.end()) {
-            std::cerr << "Mesh already loaded: " << absolutePath << std::endl;
-            return -1;
-		}
-        std::shared_ptr<Mesh> mesh = CPUResourceLoader::loadMeshFromFile(absolutePath);
-        if(mesh) {
-			mesh->path = relativePath;
-			mesh->name = getFilenameWithoutExtension(absolutePath);
-
-            return registerMesh(mesh);
-        }
-	}
+    uint32_t loadMesh(const std::string& path);
     uint32_t registerMesh(std::shared_ptr<Mesh> mesh) {
         if(nextId == UINT32_MAX) {
             std::cerr << "Maximum mesh ID reached." << std::endl;
@@ -134,20 +115,16 @@ class TextureManager {
 public:
 
 };
-class MaterialManager {
-    uint32_t nextID = 0;
-	std::unordered_map<uint32_t, std::shared_ptr<Material>> materialMap; // 使用ID映射网格
-public:
-};
 
 class CPUResourceManager {
 public:
     uint32_t loadMesh(const std::string& path);
     uint32_t loadMaterial(const std::string& path);
     uint32_t loadTexture(const std::string& path);
+    uint32_t loadModel(const std::string& path);
 	std::shared_ptr<Mesh> getMesh(uint32_t id);
 private:
 	std::shared_ptr<MeshManager> meshManager = std::make_shared<MeshManager>();
 	std::shared_ptr<TextureManager> textureManager = std::make_shared<TextureManager>();
-	std::shared_ptr<MaterialManager> materialManager = std::make_shared<MaterialManager>();
+    std::shared_ptr<ModelManager> modelManager = std::make_shared<ModelManager>();
 };
