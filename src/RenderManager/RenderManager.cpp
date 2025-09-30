@@ -19,7 +19,10 @@ void RenderManager::setRenderContext(RenderContext* rc) {
 }
 
 void RenderManager::renderScene(Scene& scene) {
-
+	//glm::mat4 view = camera->getViewMatrix();
+	renderContext->useShaderProgram();
+	renderContext->setMat4("view", camera->getViewMatrix());
+	renderContext->setMat4("projection", camera->getPerspectiveMatrix());
 	for (const std::shared_ptr<ModelObject>& modelObj : scene.getModels()) {
 		renderModel(*modelObj);
 	}
@@ -37,8 +40,8 @@ void RenderManager::renderMesh(const MeshGL& meshGL) {
 	
 	//glDrawArrays(GL_POINTS, 0, meshGL.vertexCount);
 
-	//glDrawElements(GL_LINES, meshGL.indexCount, GL_UNSIGNED_INT, nullptr);
+	glDrawElements(GL_LINES, meshGL.indexCount, GL_UNSIGNED_INT, nullptr);
 
-	glDrawElements(GL_TRIANGLES, meshGL.indexCount, GL_UNSIGNED_INT, nullptr);
+	//glDrawElements(GL_TRIANGLES, meshGL.indexCount, GL_UNSIGNED_INT, nullptr);
 	
 }

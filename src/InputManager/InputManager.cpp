@@ -40,6 +40,10 @@ void InputManager::processEvent(const SDL_Event& e,Uint32 windowID) {
             break;
         }
 }
+void InputManager::resetMouseOffset() {
+    mouseState.xoffset = 0;
+    mouseState.yoffset = 0;
+}
 bool InputManager::isKeyPressed(SDL_Scancode key) {
     return keyState[key];
 }
@@ -47,4 +51,6 @@ bool InputManager::isKeyPressed(SDL_Scancode key) {
 void InputManager::clearStates() {
     keyState.clear();
     mouseState.mouseButtonStates.clear();
+    mouseState.xoffset = 0;
+    mouseState.yoffset = 0;
 }

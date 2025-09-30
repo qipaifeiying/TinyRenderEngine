@@ -3,26 +3,24 @@
 Camera::Camera() {
 	originCameraPos = glm::vec3(0, 0, 3);
 	originCameraTarget = glm::vec3(0, 0, 0);
+    worldUp = glm::vec3(0, 1, 0);
     init();
 }
 Camera::Camera(glm::vec3 pos,glm::vec3 target) {
     originCameraPos = pos;
     originCameraTarget = target;
+    worldUp = glm::vec3(0, 1, 0);
     init();
 }
 glm::mat4 Camera::getPerspectiveMatrix() {
     if(dirty) {
         updateCamera();
-		projectionMatrix = glm::perspective((float)glm::radians(fov), aspect, nearClip, farClip);
-        dirty = false;
 	}
     return projectionMatrix;
 }
 glm::mat4 Camera::getViewMatrix() {
     if (dirty) {
         updateCamera();
-		viewMatrix = glm::lookAt(cameraPos, cameraTarget, worldUp);
-        dirty = false;
     }
     return viewMatrix;
 }
@@ -39,10 +37,14 @@ void Camera::updateCamera() {
     cameraRight = glm::normalize(glm::cross(cameraFront, worldUp));
     //cameraUp = glm::normalize(glm::cross(cameraRight, cameraFront));
 	cameraTarget = cameraPos + cameraFront;
+    cameraUp = glm::normalize(glm::cross(cameraRight, cameraFront));
+    viewMatrix = glm::lookAt(cameraPos, cameraTarget, worldUp);
+    projectionMatrix = glm::perspective((float)glm::radians(fov), aspect, nearClip, farClip);
+    dirty = false;
+    LOG_DEBUG("Camera Position: ({},{},{})", cameraPos.x, cameraPos.y, cameraPos.z);
 }
 void Camera::init() {
     cameraPos = originCameraPos;
-    worldUp = glm::vec3(0, 1, 0);
     cameraTarget = originCameraTarget;
     fov = 45;
     aspect = 4.0f / 3.0f;
@@ -50,8 +52,10 @@ void Camera::init() {
     farClip = 100.0;
 
     cameraFront = glm::normalize(cameraTarget - cameraPos);
-    yaw = glm::degrees(glm::acos(cameraFront.x / cos(glm::radians(pitch))));
     pitch = glm::degrees(glm::asin(cameraFront.y));
-    dirty = false;
+    yaw = glm::degrees(glm::atan(cameraFront.z, cameraFront.x));
+
+    viewMatrix = glm::lookAt(cameraPos, cameraTarget, worldUp);
+    projectionMatrix = glm::perspective((float)glm::radians(fov), aspect, nearClip, farClip);
     updateCamera();
 }

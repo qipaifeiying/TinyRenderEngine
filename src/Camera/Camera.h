@@ -5,6 +5,7 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <set>
 #include <string>
+#include "Logger/Logger.h"
 //相机接口
 class ICamera {
 public:
@@ -15,11 +16,13 @@ public:
 	//设置相机位置
 	virtual void setPosition(const glm::vec3& position) = 0;
 	//获取相机位置
-	virtual glm::vec3 getPosition() = 0;
+	virtual const glm::vec3& getPosition() = 0;
 	//获取相机前方向
-	virtual glm::vec3 getFront() = 0;
+	virtual const glm::vec3& getFront() = 0;
 	//获取相机右方向
-	virtual glm::vec3 getRight() = 0;
+	virtual const glm::vec3& getRight() = 0;
+	//获取相机上方向
+	virtual const glm::vec3& getUp() = 0;
 	//获取俯仰角
 	virtual float getPitch()=0;
 	//获取偏航角
@@ -41,6 +44,7 @@ private:
 	glm::vec3 cameraFront;		//相机面向的方向	单位向量
 	//glm::vec3 cameraUp;			//相机上向量		单位向量
 	glm::vec3 cameraRight;		//相机右向量		单位向量
+	glm::vec3 cameraUp;			//相机上向量		单位向量
 	glm::vec3 worldUp;			//世界坐标上向量	单位向量
 	glm::mat4 viewMatrix;		//观察矩阵
 	glm::mat4 projectionMatrix; //投影矩阵
@@ -82,12 +86,14 @@ public:
 	//设置相机位置
 	void setPosition(const glm::vec3& position);
 	//获取相机位置
-	glm::vec3 getPosition() { return cameraPos; };
+	const glm::vec3& getPosition() { return cameraPos; };
 	
 	//获取相机前方向
-	glm::vec3 getFront() { return cameraFront; };
+	const glm::vec3& getFront() { return cameraFront; };
 	//获取相机右方向
-	glm::vec3 getRight() { return cameraRight; };
+	const glm::vec3& getRight() { return cameraRight; };
+	const glm::vec3& getUp() { return cameraUp; };
+
 	/*更新相机参数*/
 	void updateCamera();
 	// 复位相机参数

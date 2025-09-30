@@ -20,5 +20,5 @@ void RenderContext::useShaderProgram() {
 }
 
 void RenderContext::setMat4(std::string name, glm::mat4 mat) {
-
+    sp->setMat4(name, mat);
 }

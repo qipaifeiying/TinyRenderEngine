@@ -6,6 +6,7 @@
 #include <unordered_map>
 #include <glad/glad.h>; // 包含glad来获取OpenGL头文件
 #include "CPUResourceManager.h"
+#include "Logger/Logger.h"
 
 class MeshGL {
 public:
@@ -41,7 +42,7 @@ public:
 	GPUResourceManager() {}
 	~GPUResourceManager() {}
 
-	GLuint uploadMesh(Mesh* mesh, GLenum usage = GL_STATIC_DRAW, bool isfull = true);
+	GLuint uploadMesh(Mesh* mesh, GLenum usage = GL_STATIC_DRAW, bool isfull = false);
 
 	//bool uploadLight(std::shared_ptr<Light> light);
 	const MeshGL& getMeshGL(uint32_t id);

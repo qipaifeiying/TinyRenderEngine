@@ -4,7 +4,6 @@ project(RenderEngine
 LANGUAGES C CXX)
 
 set(HEADERFILE
-    "CameraController.h"
     "RenderEngine.h"
 )
 
@@ -13,7 +12,6 @@ source_group("头文件" FILES ${HEADERFILE})
 
 set( SOURCEFILE
     "main.cpp"
-    "CameraController.cpp"
     "RenderEngine.cpp"
 )
 

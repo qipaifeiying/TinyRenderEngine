@@ -20,6 +20,8 @@ public:
 
 	//获取key状态
 	MouseState getMouseState() const { return mouseState; }
+	void InputManager::resetMouseOffset();
+
 	//获取鼠标状态
     std::unordered_map<SDL_Scancode, bool> getKeyState() const { return keyState; }
 

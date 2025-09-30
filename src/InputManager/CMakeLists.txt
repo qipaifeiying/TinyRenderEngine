@@ -8,6 +8,7 @@ project(InputManager
 set(HEADERFILE
     "InputType.h"
     "InputManager.h"
+    "CameraController.h"
 )
 
 # 将这些头文件归类到"头文件"文件夹中（仅在IDE中可见） 
@@ -15,6 +16,7 @@ source_group("头文件" FILES ${HEADERFILE})
 
 set( SOURCEFILE
     "InputManager.cpp"
+    "CameraController.cpp"
 )
 
 source_group("源文件" FILES ${SOURCEFILE}) 

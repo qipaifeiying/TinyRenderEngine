@@ -21,9 +21,15 @@ void GPUResourceManager::setVertexAttribFull() {
     glEnableVertexAttribArray(attribIndex);
     glVertexAttribPointer(attribIndex, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, position));
     attribIndex++;
+
     //法线
     glEnableVertexAttribArray(attribIndex);
     glVertexAttribPointer(attribIndex, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, normal));
+    attribIndex++;
+
+    //颜色
+    glEnableVertexAttribArray(attribIndex);
+    glVertexAttribPointer(attribIndex, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, color));
     attribIndex++;
 
     //纹理
@@ -38,10 +44,7 @@ void GPUResourceManager::setVertexAttribFull() {
     glEnableVertexAttribArray(attribIndex);
     glVertexAttribPointer(attribIndex, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, biTangent));
     attribIndex++;
-    //颜色
-    glEnableVertexAttribArray(attribIndex);
-    glVertexAttribPointer(attribIndex, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, color));
-    attribIndex++;
+
 }
 void GPUResourceManager::setVertexAttrib(const Mesh& mesh) {
     // 绑定顶点属性
@@ -54,30 +57,49 @@ void GPUResourceManager::setVertexAttrib(const Mesh& mesh) {
     if (mesh.hasNormal) {
         glEnableVertexAttribArray(attribIndex);
         glVertexAttribPointer(attribIndex, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, normal));
-        attribIndex++;
     }
+    else {
+        glDisableVertexAttribArray(attribIndex);
+    }
+    attribIndex++;
+
+    if (mesh.hasColor) {
+        glEnableVertexAttribArray(attribIndex);
+        glVertexAttribPointer(attribIndex, 4, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, color));
+    }
+    else {
+        glDisableVertexAttribArray(attribIndex);
+
+    }
+    attribIndex++;
 
     if (mesh.hasTexCoord) {
         glEnableVertexAttribArray(attribIndex);
         glVertexAttribPointer(attribIndex, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, texCoord));
-        attribIndex++;
     }
+    else {
+        glDisableVertexAttribArray(attribIndex);
+    }
+    attribIndex++;
 
     if (mesh.hasTangent) {
         glEnableVertexAttribArray(attribIndex);
         glVertexAttribPointer(attribIndex, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, tangent));
-        attribIndex++;
     }
+    else {
+        glDisableVertexAttribArray(attribIndex);
+    }
+    attribIndex++;
+
     if (mesh.hasBiTangent) {
         glEnableVertexAttribArray(attribIndex);
         glVertexAttribPointer(attribIndex, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, biTangent));
-        attribIndex++;
     }
-    if (mesh.hasColor) {
-        glEnableVertexAttribArray(attribIndex);
-        glVertexAttribPointer(attribIndex, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, color));
-        attribIndex++;
+    else {
+        glDisableVertexAttribArray(attribIndex);
     }
+    attribIndex++;
+
 }
 
 GLuint GPUResourceManager::createVBO(const Mesh& mesh, GLenum usage) {
@@ -89,6 +111,7 @@ GLuint GPUResourceManager::createVBO(const Mesh& mesh, GLenum usage) {
     glBindBuffer(GL_ARRAY_BUFFER, 0); // 解绑
     return vbo;
 }
+
 GLuint GPUResourceManager::createEBO(const Mesh& mesh, GLenum usage) {
     GLuint ebo;
     glGenBuffers(1, &ebo);
@@ -101,7 +124,8 @@ GLuint GPUResourceManager::createEBO(const Mesh& mesh, GLenum usage) {
 GLuint GPUResourceManager::uploadMesh(Mesh* mesh, GLenum usage, bool isfull) {
 
     if (!mesh) {
-        std::cerr << "Mesh not found in CPUResourceManager: ID " << mesh->id << std::endl;
+        LOG_ERROR("Mesh not found in CPUResourceManager");
+        //std::cerr << "Mesh not found in CPUResourceManager: ID " << mesh->id << std::endl;
         return UINT32_MAX;
     }
     std::shared_ptr<MeshGL> meshGL = std::make_shared<MeshGL>();
@@ -109,14 +133,15 @@ GLuint GPUResourceManager::uploadMesh(Mesh* mesh, GLenum usage, bool isfull) {
 
     GLuint vao, vbo, ebo;
 
-    vbo = createVBO(*mesh,usage);
-    ebo = createEBO(*mesh,usage);
-
     glGenVertexArrays(1, &vao);
     glBindVertexArray(vao);
 
+    vbo = createVBO(*mesh,usage);
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
+
+    ebo = createEBO(*mesh,usage);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+
     // 根据网格属性设置顶点属性指针
     if (isfull) {
         setVertexAttribFull();
@@ -127,7 +152,7 @@ GLuint GPUResourceManager::uploadMesh(Mesh* mesh, GLenum usage, bool isfull) {
 
     glBindVertexArray(0); // 解绑VAO
     glBindBuffer(GL_ARRAY_BUFFER, 0);   // 解绑vbo
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0); // 解绑ebo
+    //glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0); // 解绑ebo
 
     meshGL->vao = vao;
     meshGL->vbo = vbo;

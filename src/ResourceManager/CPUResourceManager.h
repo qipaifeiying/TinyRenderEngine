@@ -19,8 +19,8 @@
 struct Vertex {
     glm::vec3 position;     // 位置
     glm::vec3 normal;       // 法线
+    glm::vec4 color;	    // 颜色
     glm::vec2 texCoord;     // 纹理
-    glm::vec3 color;	    // 颜色
     glm::vec3 tangent;      // 切线
 	glm::vec3 biTangent;    // 副切线
 };

@@ -7,7 +7,7 @@ RenderEngine::RenderEngine() {
 	resourceManager = std::make_shared<ResourceManager>();
 	sceneManager = std::make_shared<SceneManager>(resourceManager);
 	renderManager = std::make_shared<RenderManager>(resourceManager.get(), camera.get());
-	cameraController = std::make_shared<CameraController>(camera, inputManager);
+	cameraController = std::make_shared<CameraController>(camera);
 }
 
 //启动渲染引擎
@@ -60,7 +60,16 @@ void RenderEngine::render() {
 	SDL_Event event;
 	bool running = true;
 	Uint32 windowId = displayManager->getWindowId();
+
+	//Uint64 SDL_GetTicks(void);         // 返回自 SDL_Init() 以来的毫秒数
+	//Uint64 SDL_GetPerformanceCounter(void);  // 高精度计数器当前值
+	InputManager* imgr = inputManager.get();
+	Uint64 last = SDL_GetPerformanceCounter();
 	while (running) {
+		Uint64 now = SDL_GetPerformanceCounter();
+		double deltaTime = (double)(now - last) / SDL_GetPerformanceFrequency();
+		last = now;
+
 		while (SDL_PollEvent(&event)) {
 			if (event.type == SDL_EVENT_QUIT) {
 				running = false;
@@ -68,12 +77,17 @@ void RenderEngine::render() {
 			}
 			inputManager->processEvent(event,windowId);
 		}
-		if (inputManager->isKeyPressed(SDL_SCANCODE_Q)) {
+		if (inputManager->isKeyPressed(SDL_SCANCODE_ESCAPE)) {
 			running = false;
 		}
+
+		cameraController->update(deltaTime, imgr);
+
 		displayManager->clear();
 		renderManager->renderScene(*scene);
 		displayManager->swapDisplayBuffer();
+
+		inputManager->resetMouseOffset();
 	}
 }
 
