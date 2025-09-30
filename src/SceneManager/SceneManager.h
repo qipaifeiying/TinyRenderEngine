@@ -55,7 +55,6 @@ public:
     }
 };
 
-
 class SceneObject {
 protected:
     Transform transform;
@@ -78,11 +77,6 @@ public:
     void setTransform(const Transform& t) { transform = t; }
     const uint32_t& getId() const { return modelId; }
     const glm::mat4& getModelMatrix() { return transform.getModelMatrix(); }
-    const int& getVertexCount(ResourceManager* resourceManager) { return resourceManager->getVertexCount(modelId); }
-    const int& getVertexCount() { return meshGL->vertexCount; }
-    const int& getIndexCount(ResourceManager* resourceManager) { return resourceManager->getIndexCount(modelId); }
-    const int& getIndexCount() { return meshGL->indexCount; }
-
 };
 
 class LightObject :public SceneObject {

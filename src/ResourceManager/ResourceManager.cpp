@@ -1,33 +1,28 @@
 #include "ResourceManager.h"
 
 ResourceManager::ResourceManager() {
-	cpuResourceManager = std::make_shared<CPUResourceManager>();
 	gpuResourceManager = std::make_shared<GPUResourceManager>();
 	shaderManager = std::make_shared<ShaderManager>();
 	modelManager = std::make_shared<ModelManager>();
+	textureManager = std::make_shared<TextureManager>();
 }
 //ResourceManager::ResourceManager(std::shared_ptr<CPUResourceManager> crm,std::shared_ptr<GPUResourceManager> grm):
 //	cpuResourceManager(crm),gpuResourceManager(grm) {}
 
-const std::shared_ptr<CPUResourceManager>& ResourceManager::getCpuResourceManager() {
-	return cpuResourceManager;
-}
 
 const std::shared_ptr<GPUResourceManager>& ResourceManager::getGpuResourceManager() {
 	return gpuResourceManager;
 }
 
-uint32_t ResourceManager::uploadMesh(uint32_t meshId, GLenum usage, bool isfull) {
-	auto mesh = cpuResourceManager->getMesh(meshId);
+uint32_t ResourceManager::uploadMesh(std::shared_ptr<Mesh> mesh, GLenum usage, bool isfull) {
 
 	gpuResourceManager->uploadMesh(mesh.get());
 
 	return mesh->id;
 }
-uint32_t ResourceManager::loadMesh(std::string& path) {
-	return cpuResourceManager->loadMesh(path);
+uint32_t ResourceManager::loadModel(std::string& path) {
+	return modelManager->loadModel(path);
 }
-
 const ShaderManager& ResourceManager::getShaderManager() {
 	return *shaderManager;
 }
@@ -60,8 +55,9 @@ Model* ResourceManager::getModel(uint32_t id) {
 
 void ResourceManager::uploadModel(uint32_t id) {
 	Model* model = modelManager->getModel(id).get();
-	for (int meshid : model->getMeshIds()) {
-		uploadMesh(meshid);
+
+	for (auto mesh : model->getMeshes()) {
+		uploadMesh(mesh,textureManager);
 	}
 }
 

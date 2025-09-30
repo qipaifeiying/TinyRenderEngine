@@ -5,7 +5,7 @@
 #include <memory>
 #include <unordered_map>
 #include <glad/glad.h>; // 包含glad来获取OpenGL头文件
-#include "CPUResourceManager.h"
+#include "ModelManager.h"
 #include "Logger/Logger.h"
 
 class MeshGL {
@@ -22,12 +22,15 @@ public:
 	}
 };
 
+class TextureGL {
+
+};
 //class LightGL {
 //
 //};
 //主要是GPU数据的管理，不包括shader
 class GPUResourceManager {
-	std::shared_ptr<CPUResourceManager> cpuResourceManager; // CPU资源管理器的引用
+	std::shared_ptr<ModelManager> ModelManager; // CPU资源管理器的引用
 	std::unordered_map<uint32_t, std::shared_ptr<MeshGL>> meshGLIdMap; // 使用meshID映射meshGL
 	//std::unordered_map<uint32_t, std::shared_ptr<LightGL>> lightGLMap; // 使用lightID映射lightGL
 

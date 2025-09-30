@@ -67,20 +67,14 @@ void SceneManager::draw() {
 uint32_t SceneManager::loadDefaultScene() {
 
     //加载网格
-    uint32_t id = resourceManager->loadMesh(std::string(PROJECT_ROOT_DIR) + "\\resources\\DamagedHelmet\\DamagedHelmet.gltf");
-
-    //创建模型
-    std::shared_ptr<Model> model = std::make_shared<Model>();
-    model->addMesh(id);
-    //注册model
-    resourceManager->addModel(model);
+    uint32_t id = resourceManager->loadModel(std::string(PROJECT_ROOT_DIR) + "\\resources\\DamagedHelmet\\DamagedHelmet.gltf");
 
     //创建灯光
     std::shared_ptr<DirectionalLight> light = std::make_shared<DirectionalLight>(glm::vec3(-1, -1, 0));
     
     //创建场景
     std::shared_ptr<Scene> scene = std::make_shared<Scene>();
-    std::shared_ptr<ModelObject> modelObj = std::make_shared<ModelObject>(model->id);
+    std::shared_ptr<ModelObject> modelObj = std::make_shared<ModelObject>(id);
     scene->addLight(light);
 
     scene->addModelObject(modelObj);

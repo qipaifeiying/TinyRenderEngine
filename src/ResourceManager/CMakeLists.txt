@@ -6,7 +6,6 @@ find_package(assimp CONFIG REQUIRED)
 set(HEADERFILE
     "ResourceManager.h"
     "GPUResourceManager.h"
-    "CPUResourceManager.h"
     "ModelManager.h"
 )
 
@@ -16,7 +15,6 @@ source_group("头文件" FILES ${HEADERFILE})
 set( SOURCEFILE
     "ResourceManager.cpp"
     "GPUResourceManager.cpp"
-    "CPUResourceManager.cpp"
     "ModelManager.cpp"
 )
 
@@ -38,6 +36,7 @@ target_include_directories(${PROJECT_NAME}
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${GLAD_INCLUDE_PATH}
     ${CMAKE_SOURCE_DIR}/src
+    ${CMAKE_SOURCE_DIR}/libs
 )
 
 target_link_directories(${PROJECT_NAME}
