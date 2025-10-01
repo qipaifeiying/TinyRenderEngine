@@ -1,16 +1,87 @@
 #include "ModelManager.h"
 
-uint32_t TextureManager::getTextureByPath(std::string path) {
+Texture* TextureManager::getTextureByPath(std::string path) {
     auto it = texturePathMap.find(path);
     if (it == texturePathMap.end()) {
+        return nullptr;
+    }
+    return textureIdMap[it->second].get();
+}
+
+Texture* TextureManager::getTextureById(uint32_t id) {
+    auto it = textureIdMap.find(id);
+    if (it == textureIdMap.end()) {
+        return nullptr;
+    }
+    return textureIdMap[id].get();
+}
+uint32_t TextureManager::registerTexture(std::shared_ptr<Texture> tmgr) {
+    if (nextId == UINT32_MAX) {
+        LOG_ERROR("Maximum texture ID reached.");
         return UINT32_MAX;
     }
-    return it->second;
+    textureIdMap[nextId] = tmgr;
+    tmgr->id = nextId;
+    texturePathMap[tmgr->path] = nextId;
+    textureNameMap[tmgr->name] = nextId;
+    return nextId++;
 }
-uint32_t TextureManager::addTexture(std::shared_ptr<Texture> tmgr) {
-    textureIdMap[tmgr->id] = tmgr;
-    texturePathMap[tmgr->path] = tmgr->id;
-    return tmgr->id;
+uint32_t TextureManager::loadTexture(const std::string& path, aiTextureType type) {
+    std::string filepath = getAbsolutePath(path);
+    int width, height, nrComponents;
+    unsigned char* data = stbi_load(filepath.c_str(), &width, &height, &nrComponents, 0);
+    if (!data) {
+        LOG_ERROR("load texture {} failed!", path);
+        return UINT32_MAX;
+    }
+    std::shared_ptr<Texture> texture = std::make_shared<Texture>();
+    switch (type) {
+    case aiTextureType_DIFFUSE:
+        texture->type = TextureType::DIFFUSE;
+        texture->name = "texture_diffuse";
+        break;
+    case aiTextureType_SPECULAR:
+        texture->type = TextureType::SPECULAR;
+        texture->name = "texture_specular";
+        break;
+    case aiTextureType_HEIGHT:
+        texture->type = TextureType::HEIGHT;
+        texture->name = "texture_normal";
+        break;
+    case aiTextureType_AMBIENT:
+        texture->type = TextureType::NORMAL;
+        texture->name = "texture_height";
+        break;
+    default:
+        LOG_ERROR("TextureType 出现意外值");
+    }
+
+    texture->path = filepath;
+
+    texture->width = width;
+    texture->height = height;
+    texture->nrComponents = nrComponents;
+    texture->data = data;
+
+    return registerTexture(texture);
+}
+
+std::vector<uint32_t> TextureManager::loadMaterialTextures(aiMaterial* material, std::string directory, aiTextureType type){
+    std::vector<uint32_t> textures;
+    for (unsigned int i = 0; i < material->GetTextureCount(type); i++)
+    {
+        aiString str;
+        material->GetTexture(type, i, &str);
+        std::string path = normalizePath(directory + "\\" + str.C_Str());
+        Texture* texture = getTextureByPath(path);
+        if (texture == nullptr) {
+            textures.push_back(loadTexture(path,type));
+        }
+        else {
+            textures.push_back(texture->id);
+        }
+    }
+    return textures;
 }
 
 std::vector<std::shared_ptr<Mesh>>& Model::getMeshes() {
@@ -19,7 +90,7 @@ std::vector<std::shared_ptr<Mesh>>& Model::getMeshes() {
 
 Model::Model() {}
 
-ModelManager::ModelManager() {}
+ModelManager::ModelManager(TextureManager* tmgr):textureManager(tmgr) {}
 // 创建模型，返回模型ID
 uint32_t ModelManager::createModel(std::vector<uint32_t> meshIds, std::vector<uint32_t> textureIds) {
     auto model = std::make_shared<Model>();
@@ -70,11 +141,13 @@ std::shared_ptr<Model> ModelManager::getModelByPath(std::string path) {
     return nullptr;
 }
 
-uint32_t ModelManager::loadModel(std::string const& path)
+uint32_t ModelManager::loadModel(const std::string& path)
 {
     // read file via ASSIMP
     Assimp::Importer importer;
-    const aiScene* scene = importer.ReadFile(path, aiProcess_Triangulate | aiProcess_GenSmoothNormals | aiProcess_FlipUVs | aiProcess_CalcTangentSpace);
+    std::string absolutePath = getAbsolutePath(path);
+    std::string directory = getParentPath(absolutePath);
+    const aiScene* scene = importer.ReadFile(absolutePath, aiProcess_Triangulate | aiProcess_GenSmoothNormals | aiProcess_FlipUVs | aiProcess_CalcTangentSpace);
 
     if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode) // if is Not Zero
     {
@@ -84,26 +157,26 @@ uint32_t ModelManager::loadModel(std::string const& path)
     }
 
     std::shared_ptr<Model> model = std::make_shared<Model>();
-    processNode(model, scene->mRootNode, scene);
+    processNode(model, directory,scene->mRootNode, scene);
     uint32_t id = registerModel(model);
     return id;
 }
 
-void ModelManager::processNode(std::shared_ptr<Model> model,aiNode* node, const aiScene* scene)
+void ModelManager::processNode(std::shared_ptr<Model> model,std::string directory,aiNode* node, const aiScene* scene)
 {
     for (unsigned int i = 0; i < node->mNumMeshes; i++)
     {
         // 子节点只包含scene存储的mesh的id
         aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
-        model->getMeshes().push_back(processMesh(mesh, scene));
+        model->getMeshes().push_back(processMesh(mesh, directory,scene));
     }
     for (unsigned int i = 0; i < node->mNumChildren; i++)
     {
-        processNode(model,node->mChildren[i], scene);
+        processNode(model, directory,node->mChildren[i], scene);
     }
 }
 
-std::shared_ptr<Mesh> ModelManager::processMesh(aiMesh* mesh, const aiScene* scene)
+std::shared_ptr<Mesh> ModelManager::processMesh(aiMesh* mesh, std::string directory, const aiScene* scene)
 {
     std::shared_ptr<Mesh> loadmesh = std::make_shared<Mesh>();
 
@@ -173,16 +246,16 @@ std::shared_ptr<Mesh> ModelManager::processMesh(aiMesh* mesh, const aiScene* sce
 
     std::vector<uint32_t> textures;
     // 1. diffuse maps 漫反射贴图
-    std::vector<uint32_t> diffuseMaps = loadMaterialTextures(material, aiTextureType_DIFFUSE);
+    std::vector<uint32_t> diffuseMaps = textureManager->loadMaterialTextures(material, directory, aiTextureType_DIFFUSE);
     textures.insert(textures.end(), diffuseMaps.begin(), diffuseMaps.end());
     // 2. specular maps 镜面反射贴图
-    std::vector<uint32_t> specularMaps = loadMaterialTextures(material, aiTextureType_SPECULAR);
+    std::vector<uint32_t> specularMaps = textureManager->loadMaterialTextures(material, directory, aiTextureType_SPECULAR);
     textures.insert(textures.end(), specularMaps.begin(), specularMaps.end());
     // 3. normal maps 法线贴图
-    std::vector<uint32_t> normalMaps = loadMaterialTextures(material, aiTextureType_HEIGHT);
+    std::vector<uint32_t> normalMaps = textureManager->loadMaterialTextures(material, directory, aiTextureType_HEIGHT);
     textures.insert(textures.end(), normalMaps.begin(), normalMaps.end());
     // 4. height maps 高度贴图
-    std::vector<uint32_t> heightMaps = loadMaterialTextures(material, aiTextureType_AMBIENT);
+    std::vector<uint32_t> heightMaps = textureManager->loadMaterialTextures(material, directory, aiTextureType_AMBIENT);
     textures.insert(textures.end(), heightMaps.begin(), heightMaps.end());
 
     loadmesh->vertices = vertices;
@@ -190,83 +263,4 @@ std::shared_ptr<Mesh> ModelManager::processMesh(aiMesh* mesh, const aiScene* sce
     loadmesh->textures = textures;
 
     return loadmesh;
-}
-
-std::vector<std::shared_ptr<Texture>> ModelManager::loadMaterialTextures(aiMaterial* mat, aiTextureType type)
-{
-    std::vector<std::shared_ptr<Texture>> textures;
-    for (unsigned int i = 0; i < mat->GetTextureCount(type); i++)
-    {
-        aiString str;
-        mat->GetTexture(type, i, &str);
-
-        uint32_t id = textureManager->getTextureByPath(str.C_Str());
-        if (id != UINT32_MAX) {
-            std::shared_ptr<Texture> texture;
-            texture->id = TextureFromFile(str.C_Str());
-            switch (type) {
-            case aiTextureType_DIFFUSE:
-                texture->type = TextureType::DIFFUSE;
-                texture->name = "texture_diffuse";
-                break;
-            case aiTextureType_SPECULAR:
-                texture->type = TextureType::SPECULAR;
-                texture->name = "texture_specular";
-                break;
-            case aiTextureType_HEIGHT:
-                texture->type = TextureType::HEIGHT;
-                texture->name = "texture_normal";
-                break;
-            case aiTextureType_AMBIENT:
-                texture->type = TextureType::NORMAL;
-                texture->name = "texture_height";
-                break;
-            default:
-                LOG_ERROR("TextureType 出现意外值");
-            }
-            texture->path = str.C_Str();
-            textures.push_back(texture);
-            textureManager->addTexture(texture);
-        }
-    }
-    return textures;
-}
-
-uint32_t ModelManager::TextureFromFile(const std::string& path)
-{
-    std::string filename = getAbsolutePath(path);
-
-    unsigned int textureID;
-    glGenTextures(1, &textureID);
-
-    int width, height, nrComponents;
-    unsigned char* data = stbi_load(filename.c_str(), &width, &height, &nrComponents, 0);
-    if (data)
-    {
-        GLenum format;
-        if (nrComponents == 1)
-            format = GL_RED;
-        else if (nrComponents == 3)
-            format = GL_RGB;
-        else if (nrComponents == 4)
-            format = GL_RGBA;
-
-        glBindTexture(GL_TEXTURE_2D, textureID);
-        glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);
-        glGenerateMipmap(GL_TEXTURE_2D);
-
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-
-        stbi_image_free(data);
-    }
-    else
-    {
-        std::cout << "Texture failed to load at path: " << path << std::endl;
-        stbi_image_free(data);
-    }
-
-    return textureID;
 }

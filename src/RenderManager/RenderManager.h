@@ -6,7 +6,7 @@
 #include "SceneManager/SceneManager.h"
 #include "ShaderManager/ShaderManager.h"
 #include "ResourceManager/ResourceManager.h"
-
+#include "Utils/Debug.h"
 
 
 //决定在引擎中负责渲染，渲染方式，相机，场景
@@ -23,6 +23,7 @@ public:
 	void renderMesh(const MeshGL& meshGL);
 	void bindMesh(GLuint id);
 	void setRenderContext(RenderContext* renderContext);
+	void BindMaterial(std::vector<uint32_t> textures);
 
 private:
 	std::shared_ptr<RenderContext> renderContext;

@@ -3,7 +3,6 @@
 #include "GPUResourceManager.h"
 #include "ModelManager.h"
 #include "ShaderManager/ShaderManager.h"
-#include "ModelManager.h"
 #include "Logger/Logger.h"
 
 class ResourceManager {
@@ -19,6 +18,7 @@ public:
 
 	const MeshGL& getMeshGL(uint32_t id) { return gpuResourceManager->getMeshGL(id); }
 	uint32_t uploadMesh(std::shared_ptr<Mesh> mesh, GLenum usage = GL_STATIC_DRAW, bool isfull = true);
+	const TextureGL& getTextureGL(uint32_t id) { return gpuResourceManager->getTextureGL(id); }
 
 	//CPU Resource Manager
 	const std::shared_ptr<GPUResourceManager>& getGpuResourceManager();
@@ -38,4 +38,5 @@ public:
 	uint32_t loadModel(std::string& path);
 	void uploadModel(uint32_t id);
 	uint32_t addModel(std::shared_ptr<Model> model);
+
 };

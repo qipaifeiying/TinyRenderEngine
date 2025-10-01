@@ -7,6 +7,7 @@
 #include <glad/glad.h>; // 包含glad来获取OpenGL头文件
 #include "ModelManager.h"
 #include "Logger/Logger.h"
+#include "Utils/Debug.h"
 
 class MeshGL {
 public:
@@ -23,7 +24,11 @@ public:
 };
 
 class TextureGL {
-
+public:
+	uint32_t textureId;
+	uint32_t textureGLId;
+	TextureType type;
+	std::string name;
 };
 //class LightGL {
 //
@@ -32,20 +37,29 @@ class TextureGL {
 class GPUResourceManager {
 	std::shared_ptr<ModelManager> ModelManager; // CPU资源管理器的引用
 	std::unordered_map<uint32_t, std::shared_ptr<MeshGL>> meshGLIdMap; // 使用meshID映射meshGL
+	std::unordered_map<uint32_t, std::shared_ptr<TextureGL>> textureGLIdMap; // 使用meshID映射meshGL
 	//std::unordered_map<uint32_t, std::shared_ptr<LightGL>> lightGLMap; // 使用lightID映射lightGL
 
-	GLuint createVAO(const Mesh& mesh);
-	GLuint createVAOFull(const Mesh& mesh);
+	//GLuint createVAO(const Mesh& mesh);
+	//GLuint createVAOFull(const Mesh& mesh);
 	//usage GL_DYNAMIC_DRAW, GL_STATIC_DRAW, GL_STREAM_DRAW
 	GLuint createVBO(const Mesh& mesh, GLenum usage = GL_STATIC_DRAW);
 	GLuint createEBO(const Mesh& mesh, GLenum usage = GL_STATIC_DRAW);
 	void setVertexAttrib(const Mesh& mesh);
 	void setVertexAttribFull();
+
+	GLuint createTexture();
+	void configTexture();
+
 public:
 	GPUResourceManager() {}
 	~GPUResourceManager() {}
 
 	GLuint uploadMesh(Mesh* mesh, GLenum usage = GL_STATIC_DRAW, bool isfull = false);
+
+	GLuint uploadTexture(Texture* texture);
+
+	const TextureGL& getTextureGL(uint32_t id);
 
 	//bool uploadLight(std::shared_ptr<Light> light);
 	const MeshGL& getMeshGL(uint32_t id);

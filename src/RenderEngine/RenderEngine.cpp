@@ -1,6 +1,7 @@
 #include "RenderEngine/RenderEngine.h"
 RenderEngine::RenderEngine() {
 	Logger::Init();
+	Logger::Get()->set_level(spdlog::level::info);
 	camera = std::make_shared<Camera>();
 	inputManager = std::make_shared<InputManager>();
 	displayManager = std::make_shared<DisplayManager>();
@@ -21,13 +22,13 @@ bool RenderEngine::startUp() {
 	//场景上传
 	LOG_INFO("数据上传GPU");
 	sceneManager->uploadScene();
-
+	//CheckGLError("uploadScene ");
 	LOG_INFO("加载Shader");
-	uint32_t s1 = resourceManager->loadShaderFromFile(ShaderType::VertexShader, std::string(PROJECT_ROOT_DIR) + "/shaders/basic.vs");
+	uint32_t s1 = resourceManager->loadShaderFromFile(ShaderType::VertexShader, std::string(PROJECT_ROOT_DIR) + "/shaders/texture.vs");
 	if (s1 == UINT32_MAX) {
 		exit(1);
 	}
-	uint32_t s2 = resourceManager->loadShaderFromFile(ShaderType::FragmentShader, std::string(PROJECT_ROOT_DIR) + "/shaders/basic.fs");
+	uint32_t s2 = resourceManager->loadShaderFromFile(ShaderType::FragmentShader, std::string(PROJECT_ROOT_DIR) + "/shaders/texture.fs");
 	if (s2 == UINT32_MAX) {
 		exit(1);
 	}
@@ -66,7 +67,11 @@ void RenderEngine::render() {
 	//Uint64 SDL_GetPerformanceCounter(void);  // 高精度计数器当前值
 	InputManager* imgr = inputManager.get();
 	Uint64 last = SDL_GetPerformanceCounter();
-
+	//glBindVertexArray(1);
+	//CheckGLError("after bind vao");
+	//GLint boundEBO = 0;
+	//glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING, &boundEBO);
+	//std::cout << "EBO bound in VAO " << 1 << " = " << boundEBO << std::endl;
 	while (running) {
 		Uint64 now = SDL_GetPerformanceCounter();
 		double deltaTime = (double)(now - last) / SDL_GetPerformanceFrequency();
@@ -88,6 +93,8 @@ void RenderEngine::render() {
 		displayManager->clear();
 		renderManager->renderScene(*scene);
 		displayManager->swapDisplayBuffer();
+		GLint boundEBO;
+		glGetVertexArrayiv(1, GL_ELEMENT_ARRAY_BUFFER_BINDING, &boundEBO);
 
 		inputManager->resetMouseOffset();
 	}

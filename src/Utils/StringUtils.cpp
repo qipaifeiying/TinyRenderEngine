@@ -42,3 +42,20 @@ std::string getRelativePath(const std::string& base_path, const std::string& tar
         return "";
     }
 }
+std::string getParentPath(const std::string& path) {
+    // 检查是否有父路径
+    fs::path patht = path;
+    fs::path parent_path;
+    if (patht.has_parent_path()) {
+        // 获取父路径
+        parent_path = patht.parent_path();
+        //std::cout << "父路径: " << parent_path << std::endl;
+    }
+    else {
+        std::cout << "当前路径没有父路径（可能是根目录）" << std::endl;
+    }
+    return parent_path.string();
+}
+std::string getCurrentPath() {
+    return fs::current_path().string();
+}

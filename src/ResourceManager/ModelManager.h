@@ -50,7 +50,10 @@ struct Texture {
     uint32_t id;
     TextureType type;
     std::string path;
-    std::string name;
+    std::string name;   //对应shader中的名字
+
+    int width, height, nrComponents;    // 像素通道数 number of components per pixel
+    unsigned char* data;
 };
 
 struct Mesh {
@@ -65,19 +68,24 @@ struct Mesh {
 
     std::vector<Vertex> vertices;
     std::vector<uint32_t> indices;
-    std::vector<std::shared_ptr<Texture>> textures;
+    std::vector<uint32_t> textures;
     const int& getVertexCount() { return vertices.size(); }
     const int& getIndexCount() { return indices.size(); }
 };
 
 class TextureManager {
 private:
-    // model data 
+    uint32_t nextId;
     std::unordered_map<uint32_t, std::shared_ptr<Texture>> textureIdMap;	// 纹理Id映射
     std::unordered_map<std::string, uint32_t> texturePathMap;	// 纹理Path映射
+    std::unordered_map<std::string, uint32_t> textureNameMap;	// 纹理Path映射
 public:
-    uint32_t getTextureByPath(std::string path);
-    uint32_t addTexture(std::shared_ptr<Texture> tmgr);
+    TextureManager() { nextId = 0; }
+    Texture* getTextureByPath(std::string path);
+    Texture* getTextureById(uint32_t id);
+    uint32_t registerTexture(std::shared_ptr<Texture> tmgr);
+    uint32_t loadTexture(const std::string& path, aiTextureType type);
+    std::vector<uint32_t> loadMaterialTextures(aiMaterial* mat, std::string directory, aiTextureType type);
 };
 
 class Model
@@ -99,12 +107,12 @@ class ModelManager {
     std::unordered_map<uint32_t, std::shared_ptr<Model>> modelIdMap; // 使用ID映射模型
     std::unordered_map<std::string, uint32_t> modelPathMap; // 使用Path映射模型
     std::unordered_map<std::string, uint32_t> modelNameMap; // 使用Name映射模型
-    std::shared_ptr<TextureManager> textureManager;
+    TextureManager* textureManager;
 
     uint32_t nextId = 0;
 
 public:
-    ModelManager();
+    ModelManager(TextureManager* tmgr);
     // 加载模型，返回模型ID
     // 创建模型，返回模型ID
     uint32_t createModel(std::vector<uint32_t> meshIds, std::vector<uint32_t> textureIds);
@@ -115,8 +123,6 @@ public:
     std::shared_ptr<Model> getModelByPath(std::string path);
 
     uint32_t loadModel(const std::string& path);
-    void processNode(std::shared_ptr<Model> model,aiNode* node, const aiScene* scene);
-    std::shared_ptr<Mesh> processMesh(aiMesh* mesh, const aiScene* scene);
-    std::vector<std::shared_ptr<Texture>> loadMaterialTextures(aiMaterial* mat, aiTextureType type);
-    uint32_t TextureFromFile(const std::string& path);
+    void processNode(std::shared_ptr<Model> model, std::string directory, aiNode* node, const aiScene* scene);
+    std::shared_ptr<Mesh> processMesh(aiMesh* mesh, std::string directory, const aiScene* scene);
 };

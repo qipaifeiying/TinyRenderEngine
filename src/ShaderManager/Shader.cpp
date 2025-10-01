@@ -109,7 +109,8 @@ void ShaderProgram::setFloat(const std::string& name, float value) const
 	int loc = glGetUniformLocation(Program, name.c_str());
 	if (loc == -1)
 	{
-		std::cout << name << " is not found" << std::endl;
+		LOG_ERROR("{} is not found", name);
+		//std::cout << name << " is not found" << std::endl;
 		exit(1);
 	}
 	glUniform1f(loc, value);

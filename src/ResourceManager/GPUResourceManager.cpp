@@ -14,6 +14,7 @@ void MeshGL::destroy() {
         vao = 0;
 	}
 }
+
 void GPUResourceManager::setVertexAttribFull() {
     // 绑定顶点属性
     GLuint attribIndex = 0;
@@ -109,7 +110,7 @@ GLuint GPUResourceManager::createVBO(const Mesh& mesh, GLenum usage) {
     glGenBuffers(1, &vbo);
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
     glBufferData(GL_ARRAY_BUFFER, mesh.vertices.size() * sizeof(Vertex), mesh.vertices.data(), usage);
-    glBindBuffer(GL_ARRAY_BUFFER, 0); // 解绑
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
     return vbo;
 }
 
@@ -118,7 +119,7 @@ GLuint GPUResourceManager::createEBO(const Mesh& mesh, GLenum usage) {
     glGenBuffers(1, &ebo);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, mesh.indices.size() * sizeof(uint32_t), mesh.indices.data(), usage);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0); // 解绑
+    //glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0); // 解绑
     return ebo;
 }
 
@@ -129,6 +130,7 @@ GLuint GPUResourceManager::uploadMesh(Mesh* mesh, GLenum usage, bool isfull) {
         //std::cerr << "Mesh not found in CPUResourceManager: ID " << mesh->id << std::endl;
         return UINT32_MAX;
     }
+
     std::shared_ptr<MeshGL> meshGL = std::make_shared<MeshGL>();
     meshGLIdMap[mesh->id] = meshGL;
 
@@ -141,7 +143,7 @@ GLuint GPUResourceManager::uploadMesh(Mesh* mesh, GLenum usage, bool isfull) {
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
 
     ebo = createEBO(*mesh,usage);
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+    //glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
 
     // 根据网格属性设置顶点属性指针
     if (isfull) {
@@ -151,36 +153,8 @@ GLuint GPUResourceManager::uploadMesh(Mesh* mesh, GLenum usage, bool isfull) {
         setVertexAttrib(*mesh);
     }
 
-    //// 绑定纹理
-    //unsigned int diffuseNr = 1;
-    //unsigned int specularNr = 1;
-    //unsigned int normalNr = 1;
-    //unsigned int heightNr = 1;
-    //std::vector<std::shared_ptr<Texture>> textures = mesh->textures;
-    //for (unsigned int i = 0; i < textures.size(); i++)
-    //{
-    //    glActiveTexture(GL_TEXTURE0 + i); // active proper texture unit before binding
-    //    // retrieve texture number (the N in diffuse_textureN)
-    //    std::string number;
-    //    TextureType type = textures[i]->type;
-    //    if (type == TextureType::DIFFUSE)
-    //        number = std::to_string(diffuseNr++);
-    //    else if (type == TextureType::DIFFUSE)
-    //        number = std::to_string(specularNr++); // transfer unsigned int to string
-    //    else if (type == TextureType::DIFFUSE)
-    //        number = std::to_string(normalNr++); // transfer unsigned int to string
-    //    else if (type == TextureType::DIFFUSE)
-    //        number = std::to_string(heightNr++); // transfer unsigned int to string
-
-    //    // now set the sampler to the correct texture unit
-    //    glUniform1i(glGetUniformLocation(shader.ID, (name + number).c_str()), i);
-    //    // and finally bind the texture
-    //    glBindTexture(GL_TEXTURE_2D, textures[i]->id);
-    //}
-
     glBindVertexArray(0); // 解绑VAO
     glBindBuffer(GL_ARRAY_BUFFER, 0);   // 解绑vbo
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0); // 解绑ebo
 
     meshGL->vao = vao;
     meshGL->vbo = vbo;
@@ -188,6 +162,8 @@ GLuint GPUResourceManager::uploadMesh(Mesh* mesh, GLenum usage, bool isfull) {
     meshGL->indexCount = mesh->getIndexCount();
     meshGL->vertexCount = mesh->getVertexCount();
     meshGL->id = mesh->id;
+
+
     return mesh->id;
 }
 
@@ -195,6 +171,8 @@ const MeshGL& GPUResourceManager::getMeshGL(uint32_t id) {
 	auto it = meshGLIdMap.find(id);
     if(it!=meshGLIdMap.end())
 	return *it->second;
+
+    return MeshGL();
 }
 
 bool GPUResourceManager::removeMeshGL(uint32_t id) {
@@ -205,4 +183,61 @@ bool GPUResourceManager::removeMeshGL(uint32_t id) {
 		return true;
 	}
 	return false;
+}
+
+const TextureGL& GPUResourceManager::getTextureGL(uint32_t id) {
+    auto it = textureGLIdMap.find(id);
+    if (it != textureGLIdMap.end())
+        return *it->second;
+
+    return TextureGL();
+}
+
+GLuint GPUResourceManager::createTexture() {
+    unsigned int textureID;
+    glGenTextures(1, &textureID);
+    return textureID;
+}
+
+void GPUResourceManager::configTexture() {
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+}
+uint32_t GPUResourceManager::uploadTexture(Texture* texture)
+{
+    if (textureGLIdMap.find(texture->id) != textureGLIdMap.end()) {
+        return texture->id;
+    }
+    std::shared_ptr<TextureGL> textureGL = std::make_shared<TextureGL>();
+
+    textureGLIdMap[texture->id] = textureGL;
+    
+    unsigned int textureID = createTexture();
+    
+    GLenum format;
+    if (texture->nrComponents == 1)
+        format = GL_RED;
+    else if (texture->nrComponents == 3)
+        format = GL_RGB;
+    else if (texture->nrComponents == 4)
+        format = GL_RGBA;
+
+    glBindTexture(GL_TEXTURE_2D, textureID);
+
+    configTexture();
+
+    //上传数据
+    glTexImage2D(GL_TEXTURE_2D, 0, format, texture->width, texture->height, 0, format, GL_UNSIGNED_BYTE, texture->data);
+    glGenerateMipmap(GL_TEXTURE_2D);
+
+    stbi_image_free(texture->data);
+
+    textureGL->textureId = texture->id;
+    textureGL->textureGLId = textureID;
+    textureGL->name = texture->name;
+    textureGL->type = texture->type;
+
+    return textureID;
 }

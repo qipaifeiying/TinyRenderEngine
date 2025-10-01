@@ -92,7 +92,7 @@ bool SceneManager::uploadScene() {
         return false;
     }
     auto models = scene->getModels();
-    for (const auto& modelObj : scene->getModels()) {
+    for (const auto& modelObj : models) {
         resourceManager->uploadModel(modelObj->getId());
     }
     for (const auto& lightObj : scene->getLights()) {

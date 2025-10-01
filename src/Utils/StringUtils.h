@@ -14,3 +14,7 @@ std::string normalizePath(const std::string& path);
 
 // 计算从base_path到target_path的相对路径
 std::string getRelativePath(const std::string& base_path, const std::string& target_path=std::string(PROJECT_ROOT_DIR));
+//获取父路径
+std::string getParentPath(const std::string& path);
+//获取当前路径
+std::string getCurrentPath();
