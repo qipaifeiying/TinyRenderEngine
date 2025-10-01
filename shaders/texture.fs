@@ -9,7 +9,7 @@ uniform sampler2D texture_diffuse1;
 
 void main()
 {
-    vec4 t = texture(texture_diffuse1, TexCoords);
-    // FragColor = texture(texture_diffuse1, TexCoords);
-    FragColor = vec4(1,0,0,1);
+    // vec4 t = texture(texture_diffuse1, TexCoords);
+    FragColor = texture(texture_diffuse1, TexCoords);
+    // FragColor = vec4(1,0,0,1);
 }

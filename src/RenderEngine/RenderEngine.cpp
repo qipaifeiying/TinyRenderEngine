@@ -49,7 +49,7 @@ bool RenderEngine::startUp() {
 	RenderContext* renderContext = new RenderContext();
 	renderContext->setShaderProgram(sp);
 	renderContext->setCamera(camera.get());
-	renderContext->setPrimitive(Primitive::LINE);
+	renderContext->setPrimitive(Primitive::TRIANGLE);
 	
 	renderManager->setRenderContext(renderContext);
 
