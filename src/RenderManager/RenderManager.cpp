@@ -1,7 +1,5 @@
 #include "RenderManager.h"
 
-GLint boundEBO = 0, boundEBO2 = 0;
-
 RenderManager::RenderManager(ResourceManager* resourceManager,Camera*camera):resourceManager(resourceManager),camera(camera) {
 	renderContext = std::make_shared<RenderContext>();
 
@@ -23,36 +21,23 @@ void RenderManager::renderScene(Scene& scene) {
 
 	//glm::mat4 view = camera->getViewMatrix();
 	glEnable(GL_DEPTH_TEST);
-	glGetVertexArrayiv(1, GL_ELEMENT_ARRAY_BUFFER_BINDING, &boundEBO);
 
 	renderContext->useShaderProgram();
 	renderContext->setMat4("view", camera->getViewMatrix());
 	renderContext->setMat4("projection", camera->getPerspectiveMatrix());
-	glGetVertexArrayiv(1, GL_ELEMENT_ARRAY_BUFFER_BINDING, &boundEBO);
 
-	//glBindVertexArray(1);
 	for (const std::shared_ptr<ModelObject>& modelObj : scene.getModels()) {
 		renderModel(*modelObj);
-		//glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING, &boundEBO);
-		glGetVertexArrayiv(1, GL_ELEMENT_ARRAY_BUFFER_BINDING, &boundEBO);
 	}
-	glGetVertexArrayiv(1, GL_ELEMENT_ARRAY_BUFFER_BINDING, &boundEBO);
-
 }
 
 void RenderManager::renderModel(ModelObject& modelObj) {
 	renderContext->setMat4("model", modelObj.getModelMatrix());
-
 	for (auto mesh : resourceManager->getModel(modelObj.getId())->getMeshes()){
-		auto meshGL = resourceManager->getMeshGL(mesh->id);
+		const MeshGL& meshGL = resourceManager->getMeshGL(mesh->id);
 		BindMaterial(mesh->textures);
-
 		renderMesh(meshGL);
-		//CheckGLError("after renderMesh");
-		glGetVertexArrayiv(1, GL_ELEMENT_ARRAY_BUFFER_BINDING, &boundEBO);
-
 	}
-	glGetVertexArrayiv(1, GL_ELEMENT_ARRAY_BUFFER_BINDING, &boundEBO);
 }
 void RenderManager::BindMaterial(std::vector<uint32_t> textures) {
 	// bind appropriate textures
@@ -64,8 +49,7 @@ void RenderManager::BindMaterial(std::vector<uint32_t> textures) {
 	{
 		TextureGL textureGL = resourceManager->getTextureGL(textures[i]);
 
-		glActiveTexture(GL_TEXTURE0 + i); // active proper texture unit before binding
-		// retrieve texture number (the N in diffuse_textureN)
+		glActiveTexture(GL_TEXTURE0 + i); // 激活指定的纹理单元
 		std::string number;
 		TextureType type = textureGL.type;
 		switch (type) {
@@ -88,22 +72,15 @@ void RenderManager::BindMaterial(std::vector<uint32_t> textures) {
 	}
 	glActiveTexture(GL_TEXTURE0);
 }
+
 void RenderManager::renderMesh(const MeshGL& meshGL) {
 	glBindVertexArray(meshGL.vao);
-
-	glGetVertexArrayiv(1, GL_ELEMENT_ARRAY_BUFFER_BINDING, &boundEBO);
-
-	std::cout << "EBO bound in VAO " << meshGL.vao << " = " << boundEBO << std::endl;
-
-	CheckGLError("after vao");
 
 	if (renderContext->primitive == Primitive::POINT) {
 		glDrawArrays(GL_POINTS, 0, meshGL.vertexCount);
 	}
 	else if (renderContext->primitive == Primitive::LINE) {
 		glDrawElements(GL_LINES, meshGL.indexCount, GL_UNSIGNED_INT, nullptr);
-		glGetVertexArrayiv(1, GL_ELEMENT_ARRAY_BUFFER_BINDING, &boundEBO);
-
 	}
 	else {
 		glDrawElements(GL_TRIANGLES, meshGL.indexCount, GL_UNSIGNED_INT, nullptr);

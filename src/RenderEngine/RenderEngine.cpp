@@ -1,7 +1,7 @@
 #include "RenderEngine/RenderEngine.h"
 RenderEngine::RenderEngine() {
 	Logger::Init();
-	Logger::Get()->set_level(spdlog::level::info);
+	Logger::Get()->set_level(spdlog::level::debug);
 	camera = std::make_shared<Camera>();
 	inputManager = std::make_shared<InputManager>();
 	displayManager = std::make_shared<DisplayManager>();
@@ -67,11 +67,7 @@ void RenderEngine::render() {
 	//Uint64 SDL_GetPerformanceCounter(void);  // 高精度计数器当前值
 	InputManager* imgr = inputManager.get();
 	Uint64 last = SDL_GetPerformanceCounter();
-	//glBindVertexArray(1);
-	//CheckGLError("after bind vao");
-	//GLint boundEBO = 0;
-	//glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING, &boundEBO);
-	//std::cout << "EBO bound in VAO " << 1 << " = " << boundEBO << std::endl;
+
 	while (running) {
 		Uint64 now = SDL_GetPerformanceCounter();
 		double deltaTime = (double)(now - last) / SDL_GetPerformanceFrequency();
@@ -89,13 +85,11 @@ void RenderEngine::render() {
 		}
 
 		cameraController->update(deltaTime, imgr);
-
 		displayManager->clear();
-		renderManager->renderScene(*scene);
-		displayManager->swapDisplayBuffer();
-		GLint boundEBO;
-		glGetVertexArrayiv(1, GL_ELEMENT_ARRAY_BUFFER_BINDING, &boundEBO);
 
+		renderManager->renderScene(*scene);
+		
+		displayManager->swapDisplayBuffer();
 		inputManager->resetMouseOffset();
 	}
 }

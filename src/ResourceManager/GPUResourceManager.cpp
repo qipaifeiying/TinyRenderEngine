@@ -13,6 +13,7 @@ void MeshGL::destroy() {
         glDeleteVertexArrays(1, &vao);
         vao = 0;
 	}
+    LOG_DEBUG("MeshGL destroy!");
 }
 
 void GPUResourceManager::setVertexAttribFull() {
@@ -119,7 +120,7 @@ GLuint GPUResourceManager::createEBO(const Mesh& mesh, GLenum usage) {
     glGenBuffers(1, &ebo);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, mesh.indices.size() * sizeof(uint32_t), mesh.indices.data(), usage);
-    //glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0); // 解绑
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0); // 解绑
     return ebo;
 }
 
@@ -143,7 +144,7 @@ GLuint GPUResourceManager::uploadMesh(Mesh* mesh, GLenum usage, bool isfull) {
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
 
     ebo = createEBO(*mesh,usage);
-    //glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
 
     // 根据网格属性设置顶点属性指针
     if (isfull) {
@@ -155,6 +156,7 @@ GLuint GPUResourceManager::uploadMesh(Mesh* mesh, GLenum usage, bool isfull) {
 
     glBindVertexArray(0); // 解绑VAO
     glBindBuffer(GL_ARRAY_BUFFER, 0);   // 解绑vbo
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
 
     meshGL->vao = vao;
     meshGL->vbo = vbo;
