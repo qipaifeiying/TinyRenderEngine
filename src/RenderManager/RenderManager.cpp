@@ -34,7 +34,7 @@ void RenderManager::renderScene(Scene& scene) {
 
 void RenderManager::renderModel(ModelObject& modelObj) {
 	renderContext->setMat4("model", modelObj.getModelMatrix());
-	renderContext->setFloat("shininess", 32);		//反光度统一设置为32
+	//renderContext->setFloat("shininess", 32);		//反光度统一设置为32
 	for (auto meshid : resourceManager->getModel(modelObj.getId())->getMeshes()){
 		Mesh* mesh = resourceManager->getMesh(meshid);
 		const MeshGL& meshGL = resourceManager->getMeshGL(meshid);

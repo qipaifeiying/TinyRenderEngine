@@ -513,7 +513,9 @@ void main() {
 
 ![image-20251002225446530](./readmepic/image-20251002225446530.png)
 
+PBR材质算法，简单直接光照
 
+![image-20251002233244703](./readmepic/image-20251002233244703.png)
 
 # 参考
 

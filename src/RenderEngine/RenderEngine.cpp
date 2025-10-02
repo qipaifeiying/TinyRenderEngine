@@ -26,11 +26,11 @@ bool RenderEngine::startUp() {
 	sceneManager->uploadScene();
 	//CheckGLError("uploadScene ");
 	LOG_INFO("加载Shader");
-	uint32_t s1 = resourceManager->loadShaderFromFile(ShaderType::VertexShader, std::string(PROJECT_ROOT_DIR) + "/shaders/normalMap.vs");
+	uint32_t s1 = resourceManager->loadShaderFromFile(ShaderType::VertexShader, std::string(PROJECT_ROOT_DIR) + "/shaders/PBR.vs");
 	if (s1 == UINT32_MAX) {
 		exit(1);
 	}
-	uint32_t s2 = resourceManager->loadShaderFromFile(ShaderType::FragmentShader, std::string(PROJECT_ROOT_DIR) + "/shaders/normalMap.fs");
+	uint32_t s2 = resourceManager->loadShaderFromFile(ShaderType::FragmentShader, std::string(PROJECT_ROOT_DIR) + "/shaders/PBR.fs");
 	if (s2 == UINT32_MAX) {
 		exit(1);
 	}
