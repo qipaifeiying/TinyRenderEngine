@@ -493,11 +493,11 @@ void main() {
 1. 当前渲染管线为Forward（不支持透明物体）
 1. 当前未实现灯光管理
 1. 当前DrawCall模式为逐个对象绘制，可以考虑用Indirect Drawing的基本思路
-  OpenGL 提供了一种方式：把绘制命令本身（例如 indexCount、instanceCount、baseIndex、baseVertex、baseInstance 等）放进 GPU Buffer（GL_DRAW_INDIRECT_BUFFER），
-  然后用一次 API 调用，让 GPU 批量执行这些命令。
-  也就是说：
-  以前：CPU 多次调用 glDrawElements，把参数从 CPU 传给 GPU。
-  现在：CPU 一次调用 glMultiDrawElementsIndirect，GPU 从 buffer 中自己读出所有 draw 参数。
+    OpenGL 提供了一种方式：把绘制命令本身（例如 indexCount、instanceCount、baseIndex、baseVertex、baseInstance 等）放进 GPU Buffer（GL_DRAW_INDIRECT_BUFFER），
+    然后用一次 API 调用，让 GPU 批量执行这些命令。
+    也就是说：
+    以前：CPU 多次调用 glDrawElements，把参数从 CPU 传给 GPU。
+    现在：CPU 一次调用 glMultiDrawElementsIndirect，GPU 从 buffer 中自己读出所有 draw 参数。
 1. 当前未实现后处理
 1. 当前未实现实例化渲染
 
@@ -507,7 +507,7 @@ void main() {
 
 ![image-20251002121440249](./readmepic/image-20251002121440249.png)
 
- 
+![image-20251002215152545](./readmepic/image-20251002215152545.png)
 
 # 参考
 

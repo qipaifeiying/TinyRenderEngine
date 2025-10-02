@@ -7,6 +7,8 @@ set(HEADERFILE
     "ResourceManager.h"
     "GPUResourceManager.h"
     "ModelManager.h"
+    "MeshManager.h"
+    "TextureManager.h"
 )
 
 # 将这些头文件归类到"头文件"文件夹中（仅在IDE中可见） 
@@ -16,6 +18,8 @@ set( SOURCEFILE
     "ResourceManager.cpp"
     "GPUResourceManager.cpp"
     "ModelManager.cpp"
+    "MeshManager.cpp"
+    "TextureManager.cpp"
 )
 
 source_group("源文件" FILES ${SOURCEFILE}) 

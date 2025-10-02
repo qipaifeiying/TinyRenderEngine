@@ -24,6 +24,10 @@ void RenderContext::useShaderProgram() {
 void RenderContext::setMat4(std::string name, glm::mat4 mat) {
     sp->setMat4(name, mat);
 }
+void RenderContext::setVec3(const std::string& name, const glm::vec3& value) const {
+    sp->setVec3(name, value);
+}
+
 void RenderContext::setFloat(const std::string& name, float value) const {
     sp->setFloat(name, value);
 }

@@ -25,20 +25,55 @@ void RenderManager::renderScene(Scene& scene) {
 	renderContext->useShaderProgram();
 	renderContext->setMat4("view", camera->getViewMatrix());
 	renderContext->setMat4("projection", camera->getPerspectiveMatrix());
-
+	renderContext->setVec3("viewPos", camera->getPosition());
 	for (const std::shared_ptr<ModelObject>& modelObj : scene.getModels()) {
 		renderModel(*modelObj);
 	}
+	bindLight(scene.getLights());
 }
 
 void RenderManager::renderModel(ModelObject& modelObj) {
 	renderContext->setMat4("model", modelObj.getModelMatrix());
-	for (auto mesh : resourceManager->getModel(modelObj.getId())->getMeshes()){
-		const MeshGL& meshGL = resourceManager->getMeshGL(mesh->id);
+	renderContext->setFloat("shininess", 32);		//反光度统一设置为32
+	for (auto meshid : resourceManager->getModel(modelObj.getId())->getMeshes()){
+		Mesh* mesh = resourceManager->getMesh(meshid);
+		const MeshGL& meshGL = resourceManager->getMeshGL(meshid);
 		BindMaterial(mesh->textures);
+
 		renderMesh(meshGL);
 	}
 }
+void RenderManager::bindLight(std::vector<std::shared_ptr<LightObject>>& lightObjs) {
+
+	std::vector<int> num(3, 1);
+	for (int i = 0; i < lightObjs.size();i++) {
+		Light* light = lightObjs[i]->getLight();
+		
+		std::string number = std::to_string(num[static_cast<int>(light->type)]++);
+
+		switch (light->type) {
+			{
+			case LightType::DIRECTIONAL:
+				DirectionalLight* dirLight = dynamic_cast<DirectionalLight*>(light);
+
+				break;
+			}
+			{
+			case LightType::POINT:
+				PointLight* pointLight = dynamic_cast<PointLight*>(light);
+				renderContext->setVec3(pointLight->name + number + ".position", pointLight->position);
+				renderContext->setVec3(pointLight->name + number + ".color", pointLight->color);
+				break;
+			}
+			{
+			case LightType::SPOT:
+				SpotLight* spotLight = dynamic_cast<SpotLight*>(light);
+				break;
+			}
+		}
+	}
+}
+
 void RenderManager::BindMaterial(std::vector<uint32_t> textures) {
 	// bind appropriate textures
 

@@ -1,83 +1,13 @@
 #include "ModelManager.h"
 
-Texture* TextureManager::getTextureByPath(std::string path) {
-    auto it = texturePathMap.find(path);
-    if (it == texturePathMap.end()) {
-        return nullptr;
-    }
-    return textureIdMap[it->second].get();
-}
 
-Texture* TextureManager::getTextureById(uint32_t id) {
-    auto it = textureIdMap.find(id);
-    if (it == textureIdMap.end()) {
-        return nullptr;
-    }
-    return textureIdMap[id].get();
-}
-uint32_t TextureManager::registerTexture(std::shared_ptr<Texture> tmgr) {
-    if (nextId == UINT32_MAX) {
-        LOG_ERROR("Maximum texture ID reached.");
-        return UINT32_MAX;
-    }
-    textureIdMap[nextId] = tmgr;
-    tmgr->id = nextId;
-    texturePathMap[tmgr->path] = nextId;
-    textureNameMap[tmgr->name] = nextId;
-    return nextId++;
-}
-uint32_t TextureManager::loadTexture(const std::string& path, aiTextureType type, std::string name) {
-    std::string filepath = getAbsolutePath(path);
-    int width, height, nrComponents;
-    unsigned char* data = stbi_load(filepath.c_str(), &width, &height, &nrComponents, 0);
-    if (!data) {
-        LOG_ERROR("load texture {} failed!", path);
-        return UINT32_MAX;
-    }
-    if (static_cast<int>(type) >= static_cast<int>(TextureType::COUNT)) {
-        LOG_ERROR("TEXTURE TYPE is invalid!");
-        return UINT32_MAX;
-    }
-    std::shared_ptr<Texture> texture = std::make_shared<Texture>();
-    texture->type = static_cast<TextureType>(type);
-    texture->name = name;
-
-
-    texture->path = filepath;
-
-    texture->width = width;
-    texture->height = height;
-    texture->nrComponents = nrComponents;
-    texture->data = data;
-
-    return registerTexture(texture);
-}
-
-std::vector<uint32_t> TextureManager::loadMaterialTextures(aiMaterial* material, std::string directory, aiTextureType type,std::string name){
-    std::vector<uint32_t> textures;
-    for (unsigned int i = 0; i < material->GetTextureCount(type); i++)
-    {
-        aiString str;
-        material->GetTexture(type, i, &str);
-        std::string path = normalizePath(directory + "\\" + str.C_Str());
-        Texture* texture = getTextureByPath(path);
-        if (texture == nullptr) {
-            textures.push_back(loadTexture(path,type,name));
-        }
-        else {
-            textures.push_back(texture->id);
-        }
-    }
-    return textures;
-}
-
-std::vector<std::shared_ptr<Mesh>>& Model::getMeshes() {
+std::vector<uint32_t>& Model::getMeshes() {
     return meshes;
 }
 
 Model::Model() {}
 
-ModelManager::ModelManager(TextureManager* tmgr):textureManager(tmgr) {}
+ModelManager::ModelManager(TextureManager* tmgr,MeshManager* mmger):textureManager(tmgr),meshManager(mmger) {}
 // 创建模型，返回模型ID
 uint32_t ModelManager::createModel(std::vector<uint32_t> meshIds, std::vector<uint32_t> textureIds) {
     auto model = std::make_shared<Model>();
@@ -153,9 +83,12 @@ void ModelManager::processNode(std::shared_ptr<Model> model,std::string director
 {
     for (unsigned int i = 0; i < node->mNumMeshes; i++)
     {
-        // 子节点只包含scene存储的mesh的id
-        aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
-        model->getMeshes().push_back(processMesh(mesh, directory,scene));
+        // assimp子节点只包含scene存储的mesh的id
+        aiMesh* aimesh = scene->mMeshes[node->mMeshes[i]];
+        std::shared_ptr<Mesh> mesh = processMesh(aimesh, directory, scene);
+        uint32_t meshid = meshManager->registerMesh(mesh);
+
+        model->getMeshes().push_back(meshid);
     }
     for (unsigned int i = 0; i < node->mNumChildren; i++)
     {

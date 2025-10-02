@@ -21,6 +21,7 @@ public:
 	void renderScene(Scene& scene);
 	void renderModel(ModelObject& modelObj);
 	void renderMesh(const MeshGL& meshGL);
+	void bindLight(std::vector<std::shared_ptr<LightObject>>& lights);
 	void bindMesh(GLuint id);
 	void setRenderContext(RenderContext* renderContext);
 	void BindMaterial(std::vector<uint32_t> textures);

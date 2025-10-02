@@ -5,6 +5,7 @@
 #include <memory>
 #include <unordered_map>
 #include <glad/glad.h>; // 包含glad来获取OpenGL头文件
+#include "TextureManager.h"
 #include "ModelManager.h"
 #include "Logger/Logger.h"
 #include "Utils/Debug.h"

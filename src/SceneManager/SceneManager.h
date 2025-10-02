@@ -4,6 +4,7 @@
 #include <string>
 #include <memory>
 #include <vector>
+#include <Utils/StringUtils.h>
 
 #include "Light.h"
 #include "Camera/Camera.h"
@@ -70,8 +71,7 @@ class ModelObject : public SceneObject {
     uint32_t modelId; // 模型
     const MeshGL* meshGL;
 public:
-    ModelObject() {}
-    ModelObject(uint32_t meshIdt) : SceneObject(), modelId(meshIdt) { }
+    ModelObject(uint32_t meshIdt) : SceneObject(), modelId(meshIdt),meshGL(nullptr) { }
     ~ModelObject() {}
     const Transform& getTransform() const{ return transform; }
     void setTransform(const Transform& t) { transform = t; }
@@ -80,15 +80,13 @@ public:
 };
 
 class LightObject :public SceneObject {
-    uint32_t lightId; // 光源
+    std::shared_ptr<Light> light;
 public:
     LightObject() {}
-	LightObject(uint32_t lightIdt) : lightId(lightIdt) {}
+	LightObject(std::shared_ptr<Light> lightt) : light(lightt) {}
     const Transform& getTransform() { return transform; }
     void setTransform(const Transform& t) { transform = t; }
-    const uint32_t& getId() const { return lightId; }
-    bool uploadData();
-    void draw(RenderContext& rc, GLenum mode = GL_TRIANGLES, bool hasIndex = true);
+    Light* getLight() { return light.get(); }
 };
 
 //Scene存储的应该是modelObj和LightObj的索引
@@ -104,15 +102,15 @@ public:
         return true;
     }
     bool addLight(std::shared_ptr<Light> light) {
-        lights.push_back(std::make_shared<LightObject>(light->getId()));
+        lights.push_back(std::make_shared<LightObject>(light));
         return true;
     }
     bool addLightObject(std::shared_ptr<LightObject> light) {
         lights.push_back(light);
         return true;
     }
-	const std::vector<std::shared_ptr<LightObject>>& getLights() const { return lights; }
-	const std::vector<std::shared_ptr<ModelObject>>& getModels() const { return models; }
+	std::vector<std::shared_ptr<LightObject>>& getLights() { return lights; }
+	std::vector<std::shared_ptr<ModelObject>>& getModels() { return models; }
 
     int id;        // 场景唯一标识符
     std::string name;   // 场景名称
@@ -139,9 +137,9 @@ public:
 	bool switchCurrentScene(int id);
     bool removeScene(int id);
 
-    uint32_t loadDefaultScene();
+    void setDefaultLight();
     //从文件中加载场景
-    uint32_t loadScene(const std::string& path);    
+    uint32_t loadModel(const std::string& path = std::string(PROJECT_ROOT_DIR) + "\\resources\\DamagedHelmet\\DamagedHelmet.gltf");
     bool uploadScene();
 
     uint32_t registerScene(std::shared_ptr<Scene> scene);
@@ -149,6 +147,4 @@ public:
     int numScenes() const;
     bool SceneManager::setScene(uint32_t);
 
-    void draw(uint32_t id);
-    void draw();
 };

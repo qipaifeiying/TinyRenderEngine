@@ -18,7 +18,9 @@ bool RenderEngine::startUp() {
 	displayManager->startUp();
 	//创建默认场景
 	LOG_INFO("加载默认场景");
-	sceneManager->loadDefaultScene();
+	sceneManager->loadModel(std::string(PROJECT_ROOT_DIR) + "\\resources\\MetalRoughSpheres\\MetalRoughSpheres.gltf");
+	sceneManager->setDefaultLight();
+
 	//场景上传
 	LOG_INFO("数据上传GPU");
 	sceneManager->uploadScene();
@@ -69,6 +71,8 @@ void RenderEngine::render() {
 	Uint64 last = SDL_GetPerformanceCounter();
 
 	while (running) {
+
+
 		Uint64 now = SDL_GetPerformanceCounter();
 		double deltaTime = (double)(now - last) / SDL_GetPerformanceFrequency();
 		last = now;
