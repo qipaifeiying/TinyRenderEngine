@@ -18,7 +18,7 @@ bool RenderEngine::startUp() {
 	displayManager->startUp();
 	//创建默认场景
 	LOG_INFO("加载默认场景");
-	sceneManager->loadModel(std::string(PROJECT_ROOT_DIR) + "\\resources\\MetalRoughSpheres\\MetalRoughSpheres.gltf");
+	sceneManager->loadModel(std::string(PROJECT_ROOT_DIR) + "\\resources\\DamagedHelmet\\DamagedHelmet.gltf");
 	sceneManager->setDefaultLight();
 
 	//场景上传
@@ -26,11 +26,11 @@ bool RenderEngine::startUp() {
 	sceneManager->uploadScene();
 	//CheckGLError("uploadScene ");
 	LOG_INFO("加载Shader");
-	uint32_t s1 = resourceManager->loadShaderFromFile(ShaderType::VertexShader, std::string(PROJECT_ROOT_DIR) + "/shaders/position_normal.vs");
+	uint32_t s1 = resourceManager->loadShaderFromFile(ShaderType::VertexShader, std::string(PROJECT_ROOT_DIR) + "/shaders/normalMap.vs");
 	if (s1 == UINT32_MAX) {
 		exit(1);
 	}
-	uint32_t s2 = resourceManager->loadShaderFromFile(ShaderType::FragmentShader, std::string(PROJECT_ROOT_DIR) + "/shaders/Blinn-Phong.fs");
+	uint32_t s2 = resourceManager->loadShaderFromFile(ShaderType::FragmentShader, std::string(PROJECT_ROOT_DIR) + "/shaders/normalMap.fs");
 	if (s2 == UINT32_MAX) {
 		exit(1);
 	}
