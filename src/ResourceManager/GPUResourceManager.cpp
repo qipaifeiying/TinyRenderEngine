@@ -234,7 +234,7 @@ uint32_t GPUResourceManager::uploadTexture(Texture* texture)
     glTexImage2D(GL_TEXTURE_2D, 0, format, texture->width, texture->height, 0, format, GL_UNSIGNED_BYTE, texture->data);
     glGenerateMipmap(GL_TEXTURE_2D);
 
-    stbi_image_free(texture->data);
+    //stbi_image_free(texture->data);
 
     textureGL->textureId = texture->id;
     textureGL->textureGLId = textureID;

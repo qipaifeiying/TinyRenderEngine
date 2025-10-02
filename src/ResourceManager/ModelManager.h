@@ -9,6 +9,7 @@
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
 #include <iostream>
+#include <set>
 
 #include <glad/glad.h>
 #include "Logger/Logger.h"
@@ -40,12 +41,29 @@ struct Vertex {
 //	//std::vector<uint32_t> textureIDs; // 关联的纹理ID列表
 //};
 
+//注意，枚举类型值从1开始
 enum struct TextureType : int {
-    DIFFUSE,    //漫反射
-    SPECULAR,   //镜面反射
-    NORMAL,     //法线贴图
-    HEIGHT      //高度贴图
+    DIFFUSE=1,        // 漫反射纹理
+    SPECULAR,       // 高光纹理
+    AMBIENT,        // 环境光纹理
+    EMISSIVE,       // 自发光纹理
+    HEIGHT,         // 高度图（常作为法线纹理）
+    NORMALS,        // 法线纹理
+    SHININESS,      // 光泽度纹理
+    OPACITY,        // 透明度纹理
+    DISPLACEMENT,   // 位移纹理
+    LIGHTMAP,       // 光照贴图
+    REFLECTION,     // 反射纹理
+    //PBR材质
+    BASE_COLOR,     //基础颜色纹理
+    NORMAL_CAMERA,  //法线纹理，基于相机空间
+    EMISSION_COLOR, //自发光颜色纹理
+    METALNESS,      //金属度纹理
+    DIFFUSE_ROUGHNESS,  //粗糙度纹理
+    AMBIENT_OCCLUSION,  //环境光遮蔽纹理
+    COUNT               //计数值
 };
+
 struct Texture {
     uint32_t id;
     TextureType type;
@@ -84,8 +102,9 @@ public:
     Texture* getTextureByPath(std::string path);
     Texture* getTextureById(uint32_t id);
     uint32_t registerTexture(std::shared_ptr<Texture> tmgr);
-    uint32_t loadTexture(const std::string& path, aiTextureType type);
-    std::vector<uint32_t> loadMaterialTextures(aiMaterial* mat, std::string directory, aiTextureType type);
+    uint32_t loadTexture(const std::string& path, aiTextureType type, std::string name);
+    std::vector<uint32_t> loadMaterialTextures(aiMaterial* mat, std::string directory, aiTextureType type,std::string name);
+    void removeTexture(uint32_t id) {};//stbi_image_free(texture->data);
 };
 
 class Model
@@ -125,4 +144,6 @@ public:
     uint32_t loadModel(const std::string& path);
     void processNode(std::shared_ptr<Model> model, std::string directory, aiNode* node, const aiScene* scene);
     std::shared_ptr<Mesh> processMesh(aiMesh* mesh, std::string directory, const aiScene* scene);
+    std::vector<uint32_t> loadMaterial(aiMaterial* material, const std::string& directory);
+
 };

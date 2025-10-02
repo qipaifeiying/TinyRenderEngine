@@ -41,31 +41,16 @@ void RenderManager::renderModel(ModelObject& modelObj) {
 }
 void RenderManager::BindMaterial(std::vector<uint32_t> textures) {
 	// bind appropriate textures
-	unsigned int diffuseNr = 1;
-	unsigned int specularNr = 1;
-	unsigned int normalNr = 1;
-	unsigned int heightNr = 1;
+
+	std::vector<int> num(static_cast<int>(TextureType::COUNT), 1);//å­˜å‚¨å„ç§ç±»å‹çš„ç¼–å·
 	for (unsigned int i = 0; i < textures.size(); i++)
 	{
 		TextureGL textureGL = resourceManager->getTextureGL(textures[i]);
 
-		glActiveTexture(GL_TEXTURE0 + i); // ¼¤»îÖ¸¶¨µÄÎÆÀíµ¥Ôª
+		glActiveTexture(GL_TEXTURE0 + i); // æ¿€æ´»æŒ‡å®šçš„çº¹ç†å•å…ƒ
 		std::string number;
 		TextureType type = textureGL.type;
-		switch (type) {
-		case TextureType::DIFFUSE:
-			number = std::to_string(diffuseNr++);
-			break;
-		case TextureType::SPECULAR:
-			number = std::to_string(specularNr++);
-			break;
-		case TextureType::NORMAL:
-			number = std::to_string(normalNr++);
-			break;
-		case TextureType::HEIGHT:
-			number = std::to_string(heightNr++);
-			break;
-		}
+		number = std::to_string(num[static_cast<int>(type)]++);
 
 		glBindTexture(GL_TEXTURE_2D, textureGL.textureGLId);
 		renderContext->setInt(textureGL.name + number, i);

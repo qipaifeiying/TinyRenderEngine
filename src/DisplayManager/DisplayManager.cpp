@@ -58,7 +58,7 @@ void DisplayManager::bind() {
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
 }
 void DisplayManager::clear() {
-    glClearColor(0.3f, 0.3f, 0.3f, 1.0f);
+    glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 //SDL启动

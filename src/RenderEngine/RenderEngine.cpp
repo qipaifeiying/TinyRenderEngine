@@ -1,7 +1,7 @@
 #include "RenderEngine/RenderEngine.h"
 RenderEngine::RenderEngine() {
 	Logger::Init();
-	Logger::Get()->set_level(spdlog::level::debug);
+	Logger::Get()->set_level(spdlog::level::trace);
 	camera = std::make_shared<Camera>();
 	inputManager = std::make_shared<InputManager>();
 	displayManager = std::make_shared<DisplayManager>();
@@ -24,11 +24,11 @@ bool RenderEngine::startUp() {
 	sceneManager->uploadScene();
 	//CheckGLError("uploadScene ");
 	LOG_INFO("加载Shader");
-	uint32_t s1 = resourceManager->loadShaderFromFile(ShaderType::VertexShader, std::string(PROJECT_ROOT_DIR) + "/shaders/texture.vs");
+	uint32_t s1 = resourceManager->loadShaderFromFile(ShaderType::VertexShader, std::string(PROJECT_ROOT_DIR) + "/shaders/position_normal.vs");
 	if (s1 == UINT32_MAX) {
 		exit(1);
 	}
-	uint32_t s2 = resourceManager->loadShaderFromFile(ShaderType::FragmentShader, std::string(PROJECT_ROOT_DIR) + "/shaders/texture.fs");
+	uint32_t s2 = resourceManager->loadShaderFromFile(ShaderType::FragmentShader, std::string(PROJECT_ROOT_DIR) + "/shaders/Blinn-Phong.fs");
 	if (s2 == UINT32_MAX) {
 		exit(1);
 	}
@@ -98,5 +98,3 @@ void RenderEngine::render() {
 //关闭渲染引擎
 void RenderEngine::shutDown() {
 }
-
-

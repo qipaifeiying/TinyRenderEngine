@@ -26,7 +26,7 @@ uint32_t TextureManager::registerTexture(std::shared_ptr<Texture> tmgr) {
     textureNameMap[tmgr->name] = nextId;
     return nextId++;
 }
-uint32_t TextureManager::loadTexture(const std::string& path, aiTextureType type) {
+uint32_t TextureManager::loadTexture(const std::string& path, aiTextureType type, std::string name) {
     std::string filepath = getAbsolutePath(path);
     int width, height, nrComponents;
     unsigned char* data = stbi_load(filepath.c_str(), &width, &height, &nrComponents, 0);
@@ -34,27 +34,14 @@ uint32_t TextureManager::loadTexture(const std::string& path, aiTextureType type
         LOG_ERROR("load texture {} failed!", path);
         return UINT32_MAX;
     }
-    std::shared_ptr<Texture> texture = std::make_shared<Texture>();
-    switch (type) {
-    case aiTextureType_DIFFUSE:
-        texture->type = TextureType::DIFFUSE;
-        texture->name = "texture_diffuse";
-        break;
-    case aiTextureType_SPECULAR:
-        texture->type = TextureType::SPECULAR;
-        texture->name = "texture_specular";
-        break;
-    case aiTextureType_HEIGHT:
-        texture->type = TextureType::HEIGHT;
-        texture->name = "texture_normal";
-        break;
-    case aiTextureType_AMBIENT:
-        texture->type = TextureType::NORMAL;
-        texture->name = "texture_height";
-        break;
-    default:
-        LOG_ERROR("TextureType 出现意外值");
+    if (static_cast<int>(type) >= static_cast<int>(TextureType::COUNT)) {
+        LOG_ERROR("TEXTURE TYPE is invalid!");
+        return UINT32_MAX;
     }
+    std::shared_ptr<Texture> texture = std::make_shared<Texture>();
+    texture->type = static_cast<TextureType>(type);
+    texture->name = name;
+
 
     texture->path = filepath;
 
@@ -66,7 +53,7 @@ uint32_t TextureManager::loadTexture(const std::string& path, aiTextureType type
     return registerTexture(texture);
 }
 
-std::vector<uint32_t> TextureManager::loadMaterialTextures(aiMaterial* material, std::string directory, aiTextureType type){
+std::vector<uint32_t> TextureManager::loadMaterialTextures(aiMaterial* material, std::string directory, aiTextureType type,std::string name){
     std::vector<uint32_t> textures;
     for (unsigned int i = 0; i < material->GetTextureCount(type); i++)
     {
@@ -75,7 +62,7 @@ std::vector<uint32_t> TextureManager::loadMaterialTextures(aiMaterial* material,
         std::string path = normalizePath(directory + "\\" + str.C_Str());
         Texture* texture = getTextureByPath(path);
         if (texture == nullptr) {
-            textures.push_back(loadTexture(path,type));
+            textures.push_back(loadTexture(path,type,name));
         }
         else {
             textures.push_back(texture->id);
@@ -235,32 +222,55 @@ std::shared_ptr<Mesh> ModelManager::processMesh(aiMesh* mesh, std::string direct
         }
     }
 
+
     // process materials
     aiMaterial* material = scene->mMaterials[mesh->mMaterialIndex];
-    // we assume a convention for sampler names in the shaders. Each diffuse texture should be named
-    // as 'texture_diffuseN' where N is a sequential number ranging from 1 to MAX_SAMPLER_NUMBER. 
-    // Same applies to other texture as the following list summarizes:
-    // diffuse: texture_diffuseN
-    // specular: texture_specularN
-    // normal: texture_normalN
+    std::vector<uint32_t> textures = loadMaterial(material,directory);
 
-    std::vector<uint32_t> textures;
-    // 1. diffuse maps 漫反射贴图
-    std::vector<uint32_t> diffuseMaps = textureManager->loadMaterialTextures(material, directory, aiTextureType_DIFFUSE);
-    textures.insert(textures.end(), diffuseMaps.begin(), diffuseMaps.end());
-    // 2. specular maps 镜面反射贴图
-    std::vector<uint32_t> specularMaps = textureManager->loadMaterialTextures(material, directory, aiTextureType_SPECULAR);
-    textures.insert(textures.end(), specularMaps.begin(), specularMaps.end());
-    // 3. normal maps 法线贴图
-    std::vector<uint32_t> normalMaps = textureManager->loadMaterialTextures(material, directory, aiTextureType_HEIGHT);
-    textures.insert(textures.end(), normalMaps.begin(), normalMaps.end());
-    // 4. height maps 高度贴图
-    std::vector<uint32_t> heightMaps = textureManager->loadMaterialTextures(material, directory, aiTextureType_AMBIENT);
-    textures.insert(textures.end(), heightMaps.begin(), heightMaps.end());
 
     loadmesh->vertices = vertices;
     loadmesh->indices = indices;
     loadmesh->textures = textures;
 
     return loadmesh;
+}
+//加载材质
+std::vector<uint32_t> ModelManager::loadMaterial(aiMaterial* material,const std::string& directory) {
+    // 为不同纹理指定采样名称
+    // diffuse: texture_diffuseN
+    // specular: texture_specularN
+    // normal: texture_normalN
+
+    // 遍历常用的纹理类型
+    // 注意：aiTextureType枚举有很多值，这里列出常用的几种
+    std::vector<std::pair<aiTextureType,std::string>> textureTypes = {
+        {aiTextureType_DIFFUSE,"texture_diffuse"},          // 漫反射纹理
+        {aiTextureType_SPECULAR,"texture_specular"},        // 高光纹理
+        {aiTextureType_AMBIENT,"texture_ambient"},          // 环境光纹理
+        {aiTextureType_EMISSIVE,"texture_emissive"},        // 自发光纹理
+        {aiTextureType_HEIGHT,"texture_height"},            // 高度图（常作为法线纹理）
+        {aiTextureType_NORMALS,"texture_normals"},          // 法线纹理
+        {aiTextureType_SHININESS,"texture_shininess"},      // 光泽度纹理
+        {aiTextureType_OPACITY,"texture_opacity"},          // 透明度纹理
+        {aiTextureType_DISPLACEMENT,"texture_displacement"},// 位移纹理
+        {aiTextureType_LIGHTMAP,"texture_lightmap"},        // 光照贴图
+        {aiTextureType_REFLECTION,"texture_reflection"},    // 反射纹理
+        //PBR材质
+        {aiTextureType_BASE_COLOR,"texture_base_color"},                    //基础颜色纹理
+        {aiTextureType_NORMAL_CAMERA,"texture_normal_camera"},              //法线纹理，基于相机空间
+        {aiTextureType_EMISSION_COLOR,"texture_emission_color"},            //自发光颜色纹理
+        {aiTextureType_METALNESS,"texture_metalness"},                      //金属度纹理
+        {aiTextureType_DIFFUSE_ROUGHNESS,"texture_diffuse_roughness"},      //粗糙度纹理
+        {aiTextureType_AMBIENT_OCCLUSION,"texture_ambient_occlusion"}       //环境光遮蔽纹理
+    };
+    
+    std::set<uint32_t> textureSet;
+    //std::vector<uint32_t> textures;
+    for (int i = 0; i < textureTypes.size(); i++) {
+        std::vector<uint32_t> tMaps = textureManager->loadMaterialTextures(material, directory, textureTypes[i].first,textureTypes[i].second);
+        //textures.insert(textures.end(), tMaps.begin(), tMaps.end());
+        textureSet.insert(tMaps.begin(), tMaps.end());
+    }
+    //textureSet.
+    return std::vector<uint32_t>(textureSet.begin(),textureSet.end());
 }

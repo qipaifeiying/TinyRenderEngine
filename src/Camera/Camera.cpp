@@ -31,9 +31,9 @@ void Camera::setPosition(const glm::vec3& position) {
 }
 
 void Camera::updateCamera() {
-    cameraFront.x = cos(glm::radians(pitch)) * cos(glm::radians(yaw));
+    cameraFront.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
     cameraFront.y = sin(glm::radians(pitch));
-    cameraFront.z = cos(glm::radians(pitch)) * sin(glm::radians(yaw));
+    cameraFront.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch)) ;
     cameraRight = glm::normalize(glm::cross(cameraFront, worldUp));
     //cameraUp = glm::normalize(glm::cross(cameraRight, cameraFront));
 	cameraTarget = cameraPos + cameraFront;

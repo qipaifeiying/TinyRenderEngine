@@ -5,23 +5,25 @@
 
 # 待办
 
-- [x] 结构调整
+- [x] 重新设计项目结构
 - [x] 修改相机控制方案
 - [x] 改用SDL3管理窗口
-- [ ] 重新设计项目架构
-- [x] 模型加载
-- [ ] 最小RHI实现，绘制第一个场景
+- [x] 数据加载和管理
 - [x] 场景管理，以model为单位
 - [x] 资源管理方式采用全局ID和name
-- [ ] 统一顶点属性格式，设置固定格式shader
+- [x] 统一顶点属性格式，设置固定格式shader
+- [x] 绘制网格
+- [ ] 添加所有纹理
+- [ ] 添加光照
+- [ ] 实现PBR材质
+- [ ] 阴影
+- [ ] 后处理（泛光，HDR）
+- [ ] 调整结构
 - [ ] Shader管理
 - [ ] 灯光管理
-- [ ] 材质
-- [ ] 纹理
-- [ ] PBR材质
 - [ ] 光追渲染管线
-- [x] imgui模块
-- [ ] 日志 spdlog模块
+- [ ] imgui模块
+- [x] 日志 spdlog模块
 - [ ] 资源加载异步化
 
 # 功能介绍
@@ -488,20 +490,25 @@ void main() {
 可以考虑对象池 + Handle (index + generation) 的方式管理资源
 
 1. 当前模式为单线程
-
 1. 当前渲染管线为Forward（不支持透明物体）
-
 1. 当前未实现灯光管理
-
 1. 当前DrawCall模式为逐个对象绘制，可以考虑用Indirect Drawing的基本思路
-OpenGL 提供了一种方式：把绘制命令本身（例如 indexCount、instanceCount、baseIndex、baseVertex、baseInstance 等）放进 GPU Buffer（GL_DRAW_INDIRECT_BUFFER），
-然后用一次 API 调用，让 GPU 批量执行这些命令。
-也就是说：
-以前：CPU 多次调用 glDrawElements，把参数从 CPU 传给 GPU。
-现在：CPU 一次调用 glMultiDrawElementsIndirect，GPU 从 buffer 中自己读出所有 draw 参数。
-
+  OpenGL 提供了一种方式：把绘制命令本身（例如 indexCount、instanceCount、baseIndex、baseVertex、baseInstance 等）放进 GPU Buffer（GL_DRAW_INDIRECT_BUFFER），
+  然后用一次 API 调用，让 GPU 批量执行这些命令。
+  也就是说：
+  以前：CPU 多次调用 glDrawElements，把参数从 CPU 传给 GPU。
+  现在：CPU 一次调用 glMultiDrawElementsIndirect，GPU 从 buffer 中自己读出所有 draw 参数。
 1. 当前未实现后处理
 1. 当前未实现实例化渲染
+
+
+
+# 阶段结果
+
+![image-20251002121440249](./readmepic/image-20251002121440249.png)
+
+ 
+
 # 参考
 
 [Angelo1211/HybridRenderingEngine: Clustered Forward/Deferred renderer with Physically Based Shading, Image Based Lighting and a whole lot of OpenGL.](https://github.com/Angelo1211/HybridRenderingEngine)
