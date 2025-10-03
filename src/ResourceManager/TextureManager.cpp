@@ -24,7 +24,6 @@ uint32_t TextureManager::registerTexture(std::shared_ptr<Texture> tmgr) {
     textureIdMap[nextId] = tmgr;
     tmgr->id = nextId;
     texturePathMap[tmgr->path] = nextId;
-    textureNameMap[tmgr->name] = nextId;
     return nextId++;
 }
 uint32_t TextureManager::loadTexture(const std::string& path, aiTextureType type, std::string name) {
@@ -83,4 +82,11 @@ std::vector<uint32_t> TextureManager::loadMaterialTextures(aiMaterial* material,
         }
     }
     return textures;
+}
+void TextureManager::removeTexture(uint32_t id) {
+    auto it = textureIdMap.find(id);
+    if (it != textureIdMap.end()) {
+        texturePathMap.erase(texturePathMap.find(it->second->path));
+        textureIdMap.erase(it);
+    }
 }

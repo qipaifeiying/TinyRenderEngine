@@ -39,6 +39,10 @@ struct Texture {
 
     int width, height, nrComponents;    // 像素通道数 number of components per pixel
     unsigned char* data;
+    ~Texture() {
+        stbi_image_free(data);
+        LOG_DEBUG("CPU端纹理数据被释放：{} ", path);
+    }
 };
 
 class TextureManager {
@@ -46,7 +50,6 @@ private:
     uint32_t nextId;
     std::unordered_map<uint32_t, std::shared_ptr<Texture>> textureIdMap;	// 纹理Id映射
     std::unordered_map<std::string, uint32_t> texturePathMap;	// 纹理Path映射
-    std::unordered_map<std::string, uint32_t> textureNameMap;	// 纹理Path映射
 public:
     TextureManager() { nextId = 0; }
     Texture* getTextureByPath(std::string path);
@@ -54,5 +57,5 @@ public:
     uint32_t registerTexture(std::shared_ptr<Texture> tmgr);
     uint32_t loadTexture(const std::string& path, aiTextureType type, std::string name);
     std::vector<uint32_t> loadMaterialTextures(aiMaterial* mat, std::string directory, aiTextureType type,std::string name);
-    void removeTexture(uint32_t id) {};//stbi_image_free(texture->data);
+    void removeTexture(uint32_t id);
 };

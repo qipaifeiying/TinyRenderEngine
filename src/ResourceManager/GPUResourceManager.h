@@ -40,6 +40,7 @@ class GPUResourceManager {
 	std::shared_ptr<ModelManager> ModelManager; // CPU资源管理器的引用
 	std::unordered_map<uint32_t, std::shared_ptr<MeshGL>> meshGLIdMap; // 使用meshID映射meshGL
 
+	//注意
 	std::unordered_map<uint32_t, std::shared_ptr<TextureGL>> textureGLIdMap; // 使用textureId映射textureGL
 	std::unordered_map<std::string, uint32_t> textureGLPathMap; // 使用texturePath映射meshGL,防止同一张纹理被以不同类型上传到GPU
 	//std::unordered_map<uint32_t, std::shared_ptr<LightGL>> lightGLMap; // 使用lightID映射lightGL

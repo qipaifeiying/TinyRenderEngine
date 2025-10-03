@@ -21,7 +21,6 @@ public:
 	Renderer(PipelineState* pipelineStatet, ResourceManager* resourceManager) :pipelineState(pipelineStatet), resourceManager(resourceManager){}
 
 	virtual void render(Scene&)=0;
-
 };
 
 class ForwardRenderer :public Renderer{
@@ -31,9 +30,9 @@ public:
 	//前向渲染
 	void render(Scene& scene);
 	void renderModel(ModelObject& modelObj);
-	void ForwardRenderer::bindLight(std::vector<std::shared_ptr<LightObject>>& lightObjs);
-	void ForwardRenderer::BindMaterial(std::vector<uint32_t> textures);
-	void ForwardRenderer::renderMesh(const MeshGL& meshGL);
+	void bindLight(std::vector<std::shared_ptr<LightObject>>& lightObjs);
+	void BindMaterial(std::vector<uint32_t> textures);
+	void renderMesh(const MeshGL& meshGL);
 };
 
 class RenderPipeline {
