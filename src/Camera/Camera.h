@@ -10,9 +10,9 @@
 class ICamera {
 public:
 	//获取观察矩阵
-	virtual glm::mat4 getViewMatrix() = 0;
+	virtual const glm::mat4& getViewMatrix() = 0;
 	//获取投影矩阵
-	virtual glm::mat4 getPerspectiveMatrix() = 0;
+	virtual const glm::mat4& getPerspectiveMatrix() = 0;
 	//设置相机位置
 	virtual void setPosition(const glm::vec3& position) = 0;
 	//获取相机位置
@@ -79,9 +79,9 @@ public:
 	}
 
 	//计算观察矩阵
-	glm::mat4 getViewMatrix();
+	const glm::mat4& getViewMatrix();
 	//计算投影矩阵
-	glm::mat4 getPerspectiveMatrix();
+	const glm::mat4& getPerspectiveMatrix();
 
 	//设置相机位置
 	void setPosition(const glm::vec3& position);

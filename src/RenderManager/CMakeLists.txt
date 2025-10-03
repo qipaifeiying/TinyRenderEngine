@@ -46,4 +46,5 @@ target_link_libraries(${PROJECT_NAME}
     glad
     glm::glm
     Logger
+    Renderer
 )

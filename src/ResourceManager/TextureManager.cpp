@@ -66,7 +66,20 @@ std::vector<uint32_t> TextureManager::loadMaterialTextures(aiMaterial* material,
             textures.push_back(loadTexture(path, type, name));
         }
         else {
-            textures.push_back(texture->id);
+            if (static_cast<int>(texture->type) != static_cast<int>(type)) {
+                std::shared_ptr<Texture> newTexture = std::make_shared<Texture>();
+                newTexture->name = name;
+                newTexture->type = static_cast<TextureType>(type);
+                newTexture->path = texture->path;
+                newTexture->data = texture->data;
+                newTexture->width = texture->width;
+                newTexture->height = texture->height;
+                newTexture->nrComponents = texture->nrComponents;
+                textures.push_back(registerTexture(newTexture));
+            }
+            else {
+                textures.push_back(texture->id);
+            }
         }
     }
     return textures;

@@ -43,4 +43,7 @@ public:
 
 	//Mesh Manager
 	Mesh* getMesh(uint32_t id);
+
+	//texture Manager
+	Texture* getTexture(uint32_t id);
 };

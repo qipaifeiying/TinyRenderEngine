@@ -4,7 +4,7 @@ PipelineState::PipelineState(){
     primitive = Primitive::TRIANGLE;
 }
 
-PipelineState::PipelineState(ShaderProgram* sp,Camera*camera,Primitive mode) : sp(sp),camera(camera){
+PipelineState::PipelineState(Camera*camera,Primitive mode) : camera(camera){
     primitive = mode;
 }
 
@@ -24,6 +24,7 @@ void PipelineState::useShaderProgram() {
 void PipelineState::setMat4(std::string name, glm::mat4 mat) {
     sp->setMat4(name, mat);
 }
+
 void PipelineState::setVec3(const std::string& name, const glm::vec3& value) const {
     sp->setVec3(name, value);
 }

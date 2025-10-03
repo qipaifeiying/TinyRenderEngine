@@ -72,3 +72,6 @@ uint32_t ResourceManager::addModel(std::shared_ptr<Model> model) {
 Mesh* ResourceManager::getMesh(uint32_t id) {
 	return meshManager ->getMeshById(id);
 }
+Texture* ResourceManager::getTexture(uint32_t id) {
+	return textureManager->getTextureById(id);
+}

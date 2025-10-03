@@ -53,14 +53,7 @@ void DisplayManager::swapDisplayBuffer() {
 
     ImGui::NewFrame();
 }
-//绑定用于绘制的帧缓冲，并清除颜色和深度缓冲
-void DisplayManager::bind() {
-    glBindFramebuffer(GL_FRAMEBUFFER, 0);
-}
-void DisplayManager::clear() {
-    glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-}
+
 //SDL启动
 bool DisplayManager::startSDL() {
 	// 初始化 SDL

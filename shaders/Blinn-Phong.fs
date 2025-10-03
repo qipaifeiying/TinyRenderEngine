@@ -1,4 +1,4 @@
-#version 330 core
+#version 460 core
 struct pointLight{
     vec3 color;
     vec3 position;

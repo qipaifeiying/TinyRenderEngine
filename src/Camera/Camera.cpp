@@ -12,13 +12,13 @@ Camera::Camera(glm::vec3 pos,glm::vec3 target) {
     worldUp = glm::vec3(0, 1, 0);
     init();
 }
-glm::mat4 Camera::getPerspectiveMatrix() {
+const glm::mat4& Camera::getPerspectiveMatrix() {
     if(dirty) {
         updateCamera();
 	}
     return projectionMatrix;
 }
-glm::mat4 Camera::getViewMatrix() {
+const glm::mat4& Camera::getViewMatrix() {
     if (dirty) {
         updateCamera();
     }

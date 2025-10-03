@@ -28,8 +28,9 @@ class TextureGL {
 public:
 	uint32_t textureId;
 	uint32_t textureGLId;
-	TextureType type;
-	std::string name;
+	//TextureType type;
+	//std::string name;
+	//std::string path;
 };
 //class LightGL {
 //
@@ -38,7 +39,9 @@ public:
 class GPUResourceManager {
 	std::shared_ptr<ModelManager> ModelManager; // CPU资源管理器的引用
 	std::unordered_map<uint32_t, std::shared_ptr<MeshGL>> meshGLIdMap; // 使用meshID映射meshGL
-	std::unordered_map<uint32_t, std::shared_ptr<TextureGL>> textureGLIdMap; // 使用meshID映射meshGL
+
+	std::unordered_map<uint32_t, std::shared_ptr<TextureGL>> textureGLIdMap; // 使用textureId映射textureGL
+	std::unordered_map<std::string, uint32_t> textureGLPathMap; // 使用texturePath映射meshGL,防止同一张纹理被以不同类型上传到GPU
 	//std::unordered_map<uint32_t, std::shared_ptr<LightGL>> lightGLMap; // 使用lightID映射lightGL
 
 	//GLuint createVAO(const Mesh& mesh);

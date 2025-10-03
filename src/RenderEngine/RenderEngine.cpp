@@ -8,9 +8,9 @@ RenderEngine::RenderEngine() {
 	displayManager = std::make_shared<DisplayManager>();
 	resourceManager = std::make_shared<ResourceManager>();
 	sceneManager = std::make_shared<SceneManager>(resourceManager);
-	renderManager = std::make_shared<RenderManager>(resourceManager.get(), camera.get());
-	cameraController = std::make_shared<CameraController>(camera);
 
+	renderManager = std::make_shared<RenderManager>(resourceManager.get(),camera.get());
+	cameraController = std::make_shared<CameraController>(camera);
 }
 
 //启动渲染引擎
@@ -19,46 +19,21 @@ bool RenderEngine::startUp() {
 	LOG_INFO("启动显示器");
 	displayManager->startUp();
 	//创建默认场景
-	LOG_INFO("加载默认场景");
+	LOG_INFO("加载场景");
 	sceneManager->loadModel(std::string(PROJECT_ROOT_DIR) + "\\resources\\DamagedHelmet\\DamagedHelmet.gltf");
+	LOG_INFO("设置默认灯光");
 	sceneManager->setDefaultLight();
 
 	//场景上传
 	LOG_INFO("数据上传GPU");
 	sceneManager->uploadScene();
 	//CheckGLError("uploadScene ");
-	LOG_INFO("加载Shader");
-	uint32_t s1 = resourceManager->loadShaderFromFile(ShaderType::VertexShader, std::string(PROJECT_ROOT_DIR) + "/shaders/PBR.vs");
-	if (s1 == UINT32_MAX) {
-		exit(1);
-	}
-	uint32_t s2 = resourceManager->loadShaderFromFile(ShaderType::FragmentShader, std::string(PROJECT_ROOT_DIR) + "/shaders/PBR.fs");
-	if (s2 == UINT32_MAX) {
-		exit(1);
-	}
 
-	LOG_INFO("链接ShaderProgram");
-	uint32_t spid = resourceManager->createShaderProgram();
-	ShaderProgram* sp = resourceManager->getShaderProgram(spid);
-
-	sp->attachShader(resourceManager->getShader(s1));
-	sp->attachShader(resourceManager->getShader(s2));
-
-	if (!sp->link()) {
-		exit(2);
-	}
-	//创建上下文
-	LOG_INFO("创建上下文");
-
-	PipelineState* renderContext = new PipelineState();
-	renderContext->setShaderProgram(sp);
-	renderContext->setCamera(camera.get());
-	renderContext->setPrimitive(Primitive::TRIANGLE);
-	
-	renderManager->setPipelineState(renderContext);
+	renderManager->startUp();
 
 	return true;
 }
+
 //渲染
 void RenderEngine::render() {
 	LOG_INFO("RenderEngine:: 开始渲染");
@@ -71,6 +46,8 @@ void RenderEngine::render() {
 	//Uint64 SDL_GetPerformanceCounter(void);  // 高精度计数器当前值
 	InputManager* imgr = inputManager.get();
 	Uint64 last = SDL_GetPerformanceCounter();
+	
+	glEnable(GL_DEPTH_TEST);
 
 	while (running) {
 
@@ -90,12 +67,13 @@ void RenderEngine::render() {
 		}
 
 		cameraController->update(deltaTime, imgr);
-		displayManager->clear();
 
 		renderManager->renderScene(*scene);
 		
 		displayManager->swapDisplayBuffer();
+	
 		inputManager->resetMouseOffset();
+
 	}
 }
 

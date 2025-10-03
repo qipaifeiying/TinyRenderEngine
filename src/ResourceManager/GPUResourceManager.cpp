@@ -212,9 +212,15 @@ uint32_t GPUResourceManager::uploadTexture(Texture* texture)
     if (textureGLIdMap.find(texture->id) != textureGLIdMap.end()) {
         return texture->id;
     }
+    if (textureGLPathMap.find(texture->path) != textureGLPathMap.end()) {
+        auto textureGL = textureGLIdMap[textureGLPathMap[texture->path]];
+        textureGLIdMap[texture->id] = textureGL;
+        return texture->id;
+    }
     std::shared_ptr<TextureGL> textureGL = std::make_shared<TextureGL>();
 
     textureGLIdMap[texture->id] = textureGL;
+    textureGLPathMap[texture->path] = texture->id;
     
     unsigned int textureID = createTexture();
     
@@ -238,8 +244,8 @@ uint32_t GPUResourceManager::uploadTexture(Texture* texture)
 
     textureGL->textureId = texture->id;
     textureGL->textureGLId = textureID;
-    textureGL->name = texture->name;
-    textureGL->type = texture->type;
+    //textureGL->name = texture->name;
+    //textureGL->type = texture->type;
 
     return textureID;
 }

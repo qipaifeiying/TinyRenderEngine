@@ -47,8 +47,6 @@ public:
 	Uint32 getWindowId();
 
 	//送显最终缓冲
-	void bind();
-	void clear();
 	void swapDisplayBuffer();
 
 };

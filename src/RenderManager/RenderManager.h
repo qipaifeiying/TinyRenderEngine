@@ -12,24 +12,21 @@
 //决定在引擎中负责渲染，渲染方式，相机，场景
 class RenderManager {
 public:
-	RenderManager(ResourceManager* resourceManager,Camera* camera);
-	RenderManager(ResourceManager* resourceManager, PipelineState* pipelineState, Camera* camera);
+	//RenderManager(ResourceManager* resourceManager);
+	RenderManager(ResourceManager* resourceManager, Camera* camera);
 
-	void startUp();
-	//场景，相机，渲染器，上下文
-	void renderScene(Scene& scene, Renderer& renderer);
-	void renderScene(Scene& scene);
-	void renderModel(ModelObject& modelObj);
-	void renderMesh(const MeshGL& meshGL);
-	void bindLight(std::vector<std::shared_ptr<LightObject>>& lights);
-	void bindMesh(GLuint id);
+	bool startUp();
+	void bind();
+	void clear();
+
 	void setPipelineState(PipelineState* pipelineState);
-	void BindMaterial(std::vector<uint32_t> textures);
+	void RenderManager::renderScene(Scene& scene);
 
 private:
 	std::shared_ptr<PipelineState> pipelineState;
 	std::shared_ptr<ShaderManager> shaderManager;
 	ResourceManager* resourceManager;
-	Camera* camera;
+	std::shared_ptr<Renderer> renderer;
+	//Camera* camera;
 	int currentSceneIndex = -1;
 };

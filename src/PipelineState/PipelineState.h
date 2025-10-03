@@ -12,7 +12,7 @@ enum struct Primitive: int {
 class PipelineState {
 public:
 	PipelineState();
-	PipelineState(ShaderProgram* sp, Camera* camera, Primitive mode=Primitive::TRIANGLE);
+	PipelineState(Camera* camera, Primitive mode=Primitive::TRIANGLE);
 	void setShaderProgram(ShaderProgram* sp);
 	void useShaderProgram();
 	
@@ -29,7 +29,8 @@ public:
 	void setMat4(std::string, glm::mat4 mat4);
 
 	void bindMaterial();
-	
+	Camera& getCamera() { return *camera; }
+
 	Primitive primitive;
 
 private:
