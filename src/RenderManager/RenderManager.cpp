@@ -1,20 +1,20 @@
 #include "RenderManager.h"
 
 RenderManager::RenderManager(ResourceManager* resourceManager,Camera*camera):resourceManager(resourceManager),camera(camera) {
-	renderContext = std::make_shared<RenderContext>();
+	pipelineState = std::make_shared<PipelineState>();
 
 }
 
-RenderManager::RenderManager(ResourceManager* resourceManager,RenderContext* renderContext, Camera* camera) :resourceManager(resourceManager), camera(camera) {
-	this->renderContext = std::shared_ptr<RenderContext>(renderContext);
+RenderManager::RenderManager(ResourceManager* resourceManager, PipelineState* pipelineState, Camera* camera) :resourceManager(resourceManager), camera(camera) {
+	this->pipelineState = std::shared_ptr<PipelineState>(pipelineState);
 }
 
 void RenderManager::startUp() {
 
 }
 
-void RenderManager::setRenderContext(RenderContext* rc) {
-	renderContext = std::shared_ptr<RenderContext>(rc);
+void RenderManager::setPipelineState(PipelineState* pso) {
+	pipelineState = std::shared_ptr<PipelineState>(pso);
 }
 
 void RenderManager::renderScene(Scene& scene) {
@@ -22,10 +22,10 @@ void RenderManager::renderScene(Scene& scene) {
 	//glm::mat4 view = camera->getViewMatrix();
 	glEnable(GL_DEPTH_TEST);
 
-	renderContext->useShaderProgram();
-	renderContext->setMat4("view", camera->getViewMatrix());
-	renderContext->setMat4("projection", camera->getPerspectiveMatrix());
-	renderContext->setVec3("viewPos", camera->getPosition());
+	pipelineState->useShaderProgram();
+	pipelineState->setMat4("view", camera->getViewMatrix());
+	pipelineState->setMat4("projection", camera->getPerspectiveMatrix());
+	pipelineState->setVec3("viewPos", camera->getPosition());
 	for (const std::shared_ptr<ModelObject>& modelObj : scene.getModels()) {
 		renderModel(*modelObj);
 	}
@@ -33,7 +33,7 @@ void RenderManager::renderScene(Scene& scene) {
 }
 
 void RenderManager::renderModel(ModelObject& modelObj) {
-	renderContext->setMat4("model", modelObj.getModelMatrix());
+	pipelineState->setMat4("model", modelObj.getModelMatrix());
 	//renderContext->setFloat("shininess", 32);		//反光度统一设置为32
 	for (auto meshid : resourceManager->getModel(modelObj.getId())->getMeshes()){
 		Mesh* mesh = resourceManager->getMesh(meshid);
@@ -61,8 +61,8 @@ void RenderManager::bindLight(std::vector<std::shared_ptr<LightObject>>& lightOb
 			{
 			case LightType::POINT:
 				PointLight* pointLight = dynamic_cast<PointLight*>(light);
-				renderContext->setVec3(pointLight->name + number + ".position", pointLight->position);
-				renderContext->setVec3(pointLight->name + number + ".color", pointLight->color);
+				pipelineState->setVec3(pointLight->name + number + ".position", pointLight->position);
+				pipelineState->setVec3(pointLight->name + number + ".color", pointLight->color);
 				break;
 			}
 			{
@@ -88,7 +88,7 @@ void RenderManager::BindMaterial(std::vector<uint32_t> textures) {
 		number = std::to_string(num[static_cast<int>(type)]++);
 
 		glBindTexture(GL_TEXTURE_2D, textureGL.textureGLId);
-		renderContext->setInt(textureGL.name + number, i);
+		pipelineState->setInt(textureGL.name + number, i);
 	}
 	glActiveTexture(GL_TEXTURE0);
 }
@@ -96,10 +96,10 @@ void RenderManager::BindMaterial(std::vector<uint32_t> textures) {
 void RenderManager::renderMesh(const MeshGL& meshGL) {
 	glBindVertexArray(meshGL.vao);
 
-	if (renderContext->primitive == Primitive::POINT) {
+	if (pipelineState->primitive == Primitive::POINT) {
 		glDrawArrays(GL_POINTS, 0, meshGL.vertexCount);
 	}
-	else if (renderContext->primitive == Primitive::LINE) {
+	else if (pipelineState->primitive == Primitive::LINE) {
 		glDrawElements(GL_LINES, meshGL.indexCount, GL_UNSIGNED_INT, nullptr);
 	}
 	else {

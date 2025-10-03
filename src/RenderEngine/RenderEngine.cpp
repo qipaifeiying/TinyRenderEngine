@@ -3,12 +3,14 @@ RenderEngine::RenderEngine() {
 	Logger::Init();
 	Logger::Get()->set_level(spdlog::level::trace);
 	camera = std::make_shared<Camera>();
-	inputManager = std::make_shared<InputManager>();
+	rhi = std::make_shared<RHI>();
+	inputManager = std::make_shared<InputManager>(rhi.get());
 	displayManager = std::make_shared<DisplayManager>();
 	resourceManager = std::make_shared<ResourceManager>();
 	sceneManager = std::make_shared<SceneManager>(resourceManager);
 	renderManager = std::make_shared<RenderManager>(resourceManager.get(), camera.get());
 	cameraController = std::make_shared<CameraController>(camera);
+
 }
 
 //启动渲染引擎
@@ -48,12 +50,12 @@ bool RenderEngine::startUp() {
 	//创建上下文
 	LOG_INFO("创建上下文");
 
-	RenderContext* renderContext = new RenderContext();
+	PipelineState* renderContext = new PipelineState();
 	renderContext->setShaderProgram(sp);
 	renderContext->setCamera(camera.get());
 	renderContext->setPrimitive(Primitive::TRIANGLE);
 	
-	renderManager->setRenderContext(renderContext);
+	renderManager->setPipelineState(renderContext);
 
 	return true;
 }
@@ -71,7 +73,6 @@ void RenderEngine::render() {
 	Uint64 last = SDL_GetPerformanceCounter();
 
 	while (running) {
-
 
 		Uint64 now = SDL_GetPerformanceCounter();
 		double deltaTime = (double)(now - last) / SDL_GetPerformanceFrequency();

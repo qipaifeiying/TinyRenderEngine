@@ -2,7 +2,7 @@
 /* 决定用于渲染的渲染器，相机和场景
 */
 #include "Renderer/Renderer.h"
-#include "RenderContext/RenderContext.h"
+#include "PipelineState/PipelineState.h"
 #include "SceneManager/SceneManager.h"
 #include "ShaderManager/ShaderManager.h"
 #include "ResourceManager/ResourceManager.h"
@@ -13,7 +13,7 @@
 class RenderManager {
 public:
 	RenderManager(ResourceManager* resourceManager,Camera* camera);
-	RenderManager(ResourceManager* resourceManager, RenderContext* renderContext, Camera* camera);
+	RenderManager(ResourceManager* resourceManager, PipelineState* pipelineState, Camera* camera);
 
 	void startUp();
 	//场景，相机，渲染器，上下文
@@ -23,11 +23,11 @@ public:
 	void renderMesh(const MeshGL& meshGL);
 	void bindLight(std::vector<std::shared_ptr<LightObject>>& lights);
 	void bindMesh(GLuint id);
-	void setRenderContext(RenderContext* renderContext);
+	void setPipelineState(PipelineState* pipelineState);
 	void BindMaterial(std::vector<uint32_t> textures);
 
 private:
-	std::shared_ptr<RenderContext> renderContext;
+	std::shared_ptr<PipelineState> pipelineState;
 	std::shared_ptr<ShaderManager> shaderManager;
 	ResourceManager* resourceManager;
 	Camera* camera;

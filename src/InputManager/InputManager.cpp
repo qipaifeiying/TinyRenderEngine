@@ -38,6 +38,13 @@ void InputManager::processEvent(const SDL_Event& e,Uint32 windowID) {
             LOG_TRACE("鼠标按键松开");
             mouseState.mouseButtonStates[e.button.button] = false;
             break;
+        case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+            LOG_TRACE("窗口大小变化");
+            int w = e.window.data1;
+            int h = e.window.data2;
+            rhi->Viewport(0, 0, w, h);
+            //glViewport(0, 0, w, h);
+            break;
         }
 }
 void InputManager::resetMouseOffset() {

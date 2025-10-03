@@ -52,7 +52,7 @@ target_link_libraries(${PROJECT_NAME}
     RenderManager
     DisplayManager
     Renderer
-    RenderContext
+    PipelineState
     InputManager
     ResourceManager
     ShaderManager

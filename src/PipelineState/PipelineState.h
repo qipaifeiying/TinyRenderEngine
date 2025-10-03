@@ -8,11 +8,11 @@
 enum struct Primitive: int {
 	POINT,LINE,TRIANGLE
 };
-//渲染上下文，保存当前渲染使用的shader和framebuffer等
-class RenderContext {
+//管线状态，保存当前渲染使用的shader和framebuffer等
+class PipelineState {
 public:
-	RenderContext();
-	RenderContext(ShaderProgram* sp, Camera* camera, Primitive mode=Primitive::TRIANGLE);
+	PipelineState();
+	PipelineState(ShaderProgram* sp, Camera* camera, Primitive mode=Primitive::TRIANGLE);
 	void setShaderProgram(ShaderProgram* sp);
 	void useShaderProgram();
 	

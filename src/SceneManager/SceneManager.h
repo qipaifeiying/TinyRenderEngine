@@ -9,7 +9,7 @@
 #include "Light.h"
 #include "Camera/Camera.h"
 #include "ResourceManager/ResourceManager.h"
-#include "RenderContext/RenderContext.h"
+#include "PipelineState/PipelineState.h"
 
 class Transform {
 protected:

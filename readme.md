@@ -286,6 +286,15 @@ Renderer (对外接口层)
       └── 使用 PathTracingPipeline
               └── RayTracingPass
 ```
+## 渲染调用流程
+```
+GameLoop
+  → RenderEngine.render()
+    → RenderManager.render(scene)
+      → Renderer.render(scene)
+        → RenderPass.execute(scene)
+          → drawcall
+```
 ## 资源组织形式
 
 ```

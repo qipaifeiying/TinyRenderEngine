@@ -1,7 +1,7 @@
 #include "Camera.h"
 
 Camera::Camera() {
-	originCameraPos = glm::vec3(0, 0, 3);
+	originCameraPos = glm::vec3(0, 3, 1);
 	originCameraTarget = glm::vec3(0, 0, 0);
     worldUp = glm::vec3(0, 1, 0);
     init();

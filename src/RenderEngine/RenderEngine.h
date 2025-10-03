@@ -9,6 +9,7 @@
 #include "RenderManager/RenderManager.h"
 #include "CameraController.h"
 #include "Logger/Logger.h"
+#include "RHI/RHI.h"
 
 class RenderEngine {
 public:
@@ -28,4 +29,5 @@ private:
 	std::shared_ptr<RenderManager> renderManager; //渲染器管理器
 	std::shared_ptr<CameraController> cameraController;
 	std::shared_ptr<ResourceManager> resourceManager;
+	std::shared_ptr<RHI> rhi;
 };
