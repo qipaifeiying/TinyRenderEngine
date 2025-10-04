@@ -4,9 +4,9 @@
 #include <memory>
 #include "Logger/Logger.h"
 #include <assimp/scene.h>
-
-#include "stb_image.h"
 #include "Utils/StringUtils.h"
+//#include "stb_image.h"
+
 
 //注意，枚举类型值从1开始
 enum struct TextureType : int {
@@ -28,8 +28,10 @@ enum struct TextureType : int {
     METALNESS,      //金属度纹理
     DIFFUSE_ROUGHNESS,  //粗糙度纹理
     AMBIENT_OCCLUSION,  //环境光遮蔽纹理
-    COUNT               //计数值
+    COUNT,              //材质纹理计数值
+    SKYBOX              //天空盒纹理
 };
+
 
 struct Texture {
     uint32_t id;
@@ -38,11 +40,9 @@ struct Texture {
     std::string name;   //对应shader中的名字
 
     int width, height, nrComponents;    // 像素通道数 number of components per pixel
-    unsigned char* data;
-    ~Texture() {
-        stbi_image_free(data);
-        LOG_DEBUG("CPU端纹理数据被释放：{} ", path);
-    }
+    std::shared_ptr<unsigned char> data;
+    //unsigned char* data;
+    //~Texture();
 };
 
 class TextureManager {
@@ -55,7 +55,8 @@ public:
     Texture* getTextureByPath(std::string path);
     Texture* getTextureById(uint32_t id);
     uint32_t registerTexture(std::shared_ptr<Texture> tmgr);
-    uint32_t loadTexture(const std::string& path, aiTextureType type, std::string name);
+    uint32_t loadTexture(const std::string& path, aiTextureType type, std::string name,bool isFlip = false);
+    uint32_t loadTexture(const std::string& path, TextureType type, std::string name,bool isFlip=false);
     std::vector<uint32_t> loadMaterialTextures(aiMaterial* mat, std::string directory, aiTextureType type,std::string name);
     void removeTexture(uint32_t id);
 };

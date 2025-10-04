@@ -9,6 +9,8 @@ set(HEADERFILE
     "ModelManager.h"
     "MeshManager.h"
     "TextureManager.h"
+    "Cubemap.h"
+    "Mesh.h"
 )
 
 # 将这些头文件归类到"头文件"文件夹中（仅在IDE中可见） 
@@ -20,6 +22,8 @@ set( SOURCEFILE
     "ModelManager.cpp"
     "MeshManager.cpp"
     "TextureManager.cpp"
+    "Cubemap.cpp"
+    "Mesh.cpp"
 )
 
 source_group("源文件" FILES ${SOURCEFILE}) 

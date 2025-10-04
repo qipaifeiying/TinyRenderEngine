@@ -19,13 +19,6 @@
 #include "MeshManager.h"
 
 
-
-class SkyBox {
-    
-    //天空盒纹理路径
-    std::vector<std::string>texture_faces= {""};
-};
-
 class Model
 {
 public:

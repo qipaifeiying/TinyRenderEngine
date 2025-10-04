@@ -3,6 +3,7 @@ LANGUAGES CXX)
 
 set(HEADERFILE
     "SceneManager.h"
+    "SceneObject.h"
     "Light.h"
 )
 
@@ -11,6 +12,7 @@ source_group("头文件" FILES ${HEADERFILE})
 
 set( SOURCEFILE
     "SceneManager.cpp"
+    "SceneObject.cpp"
     "Light.cpp"
 )
 

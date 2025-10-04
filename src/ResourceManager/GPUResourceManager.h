@@ -4,11 +4,12 @@
 #include <vector>
 #include <memory>
 #include <unordered_map>
-#include <glad/glad.h>; // 包含glad来获取OpenGL头文件
+#include <glad/glad.h>      // 包含glad来获取OpenGL头文件
 #include "TextureManager.h"
 #include "ModelManager.h"
 #include "Logger/Logger.h"
 #include "Utils/Debug.h"
+#include "Cubemap.h"
 
 class MeshGL {
 public:
@@ -28,10 +29,13 @@ class TextureGL {
 public:
 	uint32_t textureId;
 	uint32_t textureGLId;
-	//TextureType type;
-	//std::string name;
-	//std::string path;
 };
+
+//struct CubemapGL {
+//	uint32_t cubemapId;
+//	uint32_t textureId;
+//};
+
 //class LightGL {
 //
 //};
@@ -45,8 +49,11 @@ class GPUResourceManager {
 	std::unordered_map<std::string, uint32_t> textureGLPathMap; // 使用texturePath映射meshGL,防止同一张纹理被以不同类型上传到GPU
 	//std::unordered_map<uint32_t, std::shared_ptr<LightGL>> lightGLMap; // 使用lightID映射lightGL
 
-	//GLuint createVAO(const Mesh& mesh);
-	//GLuint createVAOFull(const Mesh& mesh);
+	//目前假设只有一个立方体贴图
+	//std::shared_ptr<CubemapGL> cubemapGL;
+	uint32_t cubemapId;
+
+
 	//usage GL_DYNAMIC_DRAW, GL_STATIC_DRAW, GL_STREAM_DRAW
 	GLuint createVBO(const Mesh& mesh, GLenum usage = GL_STATIC_DRAW);
 	GLuint createEBO(const Mesh& mesh, GLenum usage = GL_STATIC_DRAW);
@@ -64,9 +71,12 @@ public:
 
 	GLuint uploadTexture(Texture* texture);
 
-	const TextureGL& getTextureGL(uint32_t id);
+	TextureGL* getTextureGL(uint32_t id);
 
 	//bool uploadLight(std::shared_ptr<Light> light);
 	const MeshGL& getMeshGL(uint32_t id);
 	bool removeMeshGL(uint32_t id);
+
+	uint32_t uploadCubemap(std::vector<Texture*>);
+	uint32_t getCubemapGL();
 };

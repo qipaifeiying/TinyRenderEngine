@@ -1,4 +1,5 @@
 #include "ResourceManager.h"
+#include "stb_image.h"
 
 ResourceManager::ResourceManager() {
 	gpuResourceManager = std::make_shared<GPUResourceManager>();
@@ -15,12 +16,21 @@ const std::shared_ptr<GPUResourceManager>& ResourceManager::getGpuResourceManage
 }
 
 uint32_t ResourceManager::uploadMesh(Mesh* mesh, GLenum usage, bool isfull) {
-
-	gpuResourceManager->uploadMesh(mesh);
-	for (uint32_t textureId : mesh->textures) {
-		
-		gpuResourceManager->uploadTexture(textureManager->getTextureById(textureId));
+	if (mesh->name == "skyBox") {
+		Mesh* t;
+		if (t = meshManager->getMeshByName("skyBox")) {
+			return t->id;
+		}
+		meshManager->registerMesh(std::shared_ptr<Mesh>(mesh));
+		gpuResourceManager->uploadMesh(mesh);
 	}
+	else {
+		gpuResourceManager->uploadMesh(mesh);
+		for (uint32_t textureId : mesh->textures) {
+			gpuResourceManager->uploadTexture(textureManager->getTextureById(textureId));
+		}
+	}
+	
 	return mesh->id;
 }
 uint32_t ResourceManager::loadModel(std::string& path) {
@@ -72,6 +82,42 @@ uint32_t ResourceManager::addModel(std::shared_ptr<Model> model) {
 Mesh* ResourceManager::getMesh(uint32_t id) {
 	return meshManager ->getMeshById(id);
 }
+uint32_t ResourceManager::uploadSkyBoxCubeMesh() {
+	Mesh* mesh = new SkyBoxCubeMesh();
+	return uploadMesh(mesh);
+}
+
+
 Texture* ResourceManager::getTexture(uint32_t id) {
 	return textureManager->getTextureById(id);
+}
+uint32_t ResourceManager::loadTexture(const std::string& path, TextureType type, std::string name,bool isFlip) {
+	return textureManager->loadTexture(path, type, name,isFlip);
+}
+
+std::vector<uint32_t> ResourceManager::loadCubemap(std::string& dir) {
+	cubemap = std::make_shared<Cubemap>();
+
+	std::vector<uint32_t> textures;
+	std::vector<std::string> texture_faces = cubemap->texture_faces;
+	
+	int width, height, nrChannels;
+	for (int i = 0; i < texture_faces.size(); i++)
+	{
+		std::string filepath = normalizePath(dir + "\\" + texture_faces[i]);
+		textures.push_back(loadTexture(filepath, TextureType::SKYBOX, "skyBox"));
+	}
+
+	cubemap->textures = textures;
+	cubemap->path = dir;
+	//cubemapTextures = textureID;
+	return textures;
+}
+
+uint32_t ResourceManager::uploadCubemap() {
+	std::vector<Texture*>textures;
+	for (int i = 0; i < cubemap->textures.size(); i++) {
+		textures.push_back(getTexture(cubemap->textures[i]));
+	}
+	return gpuResourceManager->uploadCubemap(textures);
 }

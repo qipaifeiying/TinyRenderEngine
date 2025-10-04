@@ -461,6 +461,8 @@ Manager 不负责对象的构造，而是负责：
 
 提供统一的接口来访问已有资源
 
+ShaderManager的职责，不同的场景或者需求可能需要不同的PipelineState，shadermanager主要用于防止重复编译相同的shader，而不是说统一管理shader，shader在PipelineState中高度定制化
+
 # 可优化
 
 1. shader当前采用固定格式
@@ -510,7 +512,9 @@ void main() {
 1. 当前未实现后处理
 1. 当前未实现实例化渲染
 
+CPU资源销毁时机
 
+GPU资源销毁时机
 
 # 阶段结果
 添加光照和纹理
@@ -525,6 +529,10 @@ void main() {
 PBR材质算法，简单直接光照
 
 ![image-20251002233244703](./readmepic/image-20251002233244703.png)
+
+添加天空盒
+
+![image-20251004213555257](./MDPic/readmePic/image-20251004213555257.png)
 
 # 参考
 
