@@ -29,7 +29,7 @@ bool RenderManager::startUp() {
 	sp->attachShader(resourceManager->getShader(s2));
 
 	if (!sp->link()) {
-		exit(2);
+		return false;
 	}
 
 	//设置管线状态

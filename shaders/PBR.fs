@@ -146,7 +146,8 @@ void main()
     if(framebufferIsSRGB){
         // MOD 4: 如果 framebuffer 是 sRGB（GL_FRAMEBUFFER_SRGB 已启用并且 backbuffer 支持），
         // 不要做 pow(1/2.2)，让 GPU 做输出转换
-        FragColor = vec4(mapped, 1.0);
+        // FragColor = vec4(mapped, 1.0);
+        FragColor = vec4(mapped*0.0001+(1,0,0), 1.0);
     } else {
         FragColor = vec4(pow(mapped, vec3(1.0/2.2)), 1.0);
     }

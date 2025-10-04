@@ -7,6 +7,7 @@
 #include "SceneManager/SceneManager.h"
 #include "PipelineState/PipelineState.h"
 #include "ResourceManager/ResourceManager.h"
+#include "Logger/Logger.h"
 #include "RHI/RHI.h"
 
 class RenderPass {
@@ -30,6 +31,7 @@ public:
 	//前向渲染
 	void render(Scene& scene);
 	void renderModel(ModelObject& modelObj);
+	void renderSkyBox(SkyBox& skyBox);
 	void bindLight(std::vector<std::shared_ptr<LightObject>>& lightObjs);
 	void BindMaterial(std::vector<uint32_t> textures);
 	void renderMesh(const MeshGL& meshGL);

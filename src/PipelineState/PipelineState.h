@@ -19,23 +19,19 @@ public:
 	void setCamera(Camera* camera);
 	void setPrimitive(Primitive primitive);
 
-	void bindMesh();
-	void drawMesh();
-	void setUniform();
 
 	void setInt(const std::string& name, int value) const;
 	void setFloat(const std::string& name, float value) const;
 	void setVec3(const std::string& name, const glm::vec3& value) const;
 	void setMat4(std::string, glm::mat4 mat4);
 
-	void bindMaterial();
-	Camera& getCamera() { return *camera; }
+
 
 	Primitive primitive;
 
-private:
-	ShaderProgram* sp;
+//private:
+	ShaderProgram* sp,*skyBoxsp;
 	uint32_t shaderProgramId;
-	uint32_t FBO;	//framebuffer
+	uint32_t FBO;
 	Camera* camera;
 };

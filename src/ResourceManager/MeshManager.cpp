@@ -33,7 +33,7 @@ Mesh* MeshManager::getMeshByName(std::string name) {
 
 uint32_t MeshManager::registerMesh(std::shared_ptr<Mesh> mesh) {
 	auto it = meshPathMap.find(mesh->path);
-	if (it != meshPathMap.end()) {
+	if (mesh->path!=""&&it != meshPathMap.end()) {
 		return it->second;
 	}
 	else {

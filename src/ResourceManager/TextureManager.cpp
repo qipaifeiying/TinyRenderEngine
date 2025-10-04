@@ -1,6 +1,14 @@
 #include "TextureManager.h"
+#define STB_IMAGE_IMPLEMENTATION
+#include "stb_image.h"
 
-
+//Texture::~Texture() {
+//    if (data!=nullptr) {
+//        stbi_image_free(data);
+//        data = nullptr;
+//        LOG_DEBUG("CPU端纹理数据被释放：{} ", path);
+//    }
+//}
 Texture* TextureManager::getTextureByPath(std::string path) {
     auto it = texturePathMap.find(path);
     if (it == texturePathMap.end()) {
@@ -26,9 +34,11 @@ uint32_t TextureManager::registerTexture(std::shared_ptr<Texture> tmgr) {
     texturePathMap[tmgr->path] = nextId;
     return nextId++;
 }
-uint32_t TextureManager::loadTexture(const std::string& path, aiTextureType type, std::string name) {
+uint32_t TextureManager::loadTexture(const std::string& path, aiTextureType type, std::string name,bool isFlip) {
     std::string filepath = getAbsolutePath(path);
     int width, height, nrComponents;
+    stbi_set_flip_vertically_on_load(isFlip);
+
     unsigned char* data = stbi_load(filepath.c_str(), &width, &height, &nrComponents, 0);
     if (!data) {
         LOG_ERROR("load texture {} failed!", path);
@@ -48,11 +58,40 @@ uint32_t TextureManager::loadTexture(const std::string& path, aiTextureType type
     texture->width = width;
     texture->height = height;
     texture->nrComponents = nrComponents;
-    texture->data = data;
+    texture->data = std::shared_ptr<unsigned char>(data, [=](unsigned char* p) {
+        stbi_image_free(p);
+        LOG_DEBUG("CPU端纹理数据被释放：{} ", texture->path);
+        });
 
     return registerTexture(texture);
 }
+uint32_t TextureManager::loadTexture(const std::string& path, TextureType type, std::string name,bool isFlip) {
+    std::string filepath = getAbsolutePath(path);
+    int width, height, nrComponents;
+    
+    stbi_set_flip_vertically_on_load(isFlip);
+    unsigned char* data = stbi_load(filepath.c_str(), &width, &height, &nrComponents, 0);
+    if (!data) {
+        LOG_ERROR("load texture {} failed!", path);
+        return UINT32_MAX;
+    }
+    std::shared_ptr<Texture> texture = std::make_shared<Texture>();
+    texture->type = static_cast<TextureType>(type);
+    texture->name = name;
 
+
+    texture->path = filepath;
+
+    texture->width = width;
+    texture->height = height;
+    texture->nrComponents = nrComponents;
+    texture->data = std::shared_ptr<unsigned char>(data, [=](unsigned char* p) {
+        stbi_image_free(p);
+        LOG_DEBUG("CPU端纹理数据被释放：{} ", texture->path);
+        });
+
+    return registerTexture(texture);
+}
 std::vector<uint32_t> TextureManager::loadMaterialTextures(aiMaterial* material, std::string directory, aiTextureType type, std::string name) {
     std::vector<uint32_t> textures;
     for (unsigned int i = 0; i < material->GetTextureCount(type); i++)

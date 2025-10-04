@@ -97,12 +97,13 @@ bool ShaderManager::registerShader(std::shared_ptr<Shader> shader) {
 
 uint32_t ShaderManager::createShaderProgram(std::string name) {
 	auto it = shaderProgramNameMap.find(name);
-	if (name!=""&&it == shaderProgramNameMap.end()) {
+	if (name!=""&&it != shaderProgramNameMap.end()) {
 		LOG_ERROR("ShaderManager::createShaderProgram error: ShaderProgram {} already exists!",name);
 		return UINT32_MAX;
 	}
 	std::shared_ptr<ShaderProgram> sp = std::make_shared<ShaderProgram>();
 	sp->name = name;
+	sp->Program = glCreateProgram();
 	shaderProgramIdMap[sp->Program] = sp;
 	return sp->Program;
 }

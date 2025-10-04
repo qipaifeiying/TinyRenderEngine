@@ -18,12 +18,11 @@ bool RenderEngine::startUp() {
 	//启动显示器
 	LOG_INFO("启动显示器");
 	displayManager->startUp();
-	//创建默认场景
-	LOG_INFO("加载场景");
-	sceneManager->loadModel(std::string(PROJECT_ROOT_DIR) + "\\resources\\DamagedHelmet\\DamagedHelmet.gltf");
-	LOG_INFO("设置默认灯光");
-	sceneManager->setDefaultLight();
 
+	//加载默认场景
+	LOG_INFO("加载默认场景");
+	sceneManager->loadScene();
+	
 	//场景上传
 	LOG_INFO("数据上传GPU");
 	sceneManager->uploadScene();

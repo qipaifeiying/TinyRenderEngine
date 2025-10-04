@@ -4,8 +4,9 @@
 #include "ModelManager.h"
 #include "ShaderManager/ShaderManager.h"
 #include "TextureManager.h"
-
+#include "Cubemap.h"
 #include "Logger/Logger.h"
+
 
 class ResourceManager {
 	std::shared_ptr<GPUResourceManager> gpuResourceManager;
@@ -13,6 +14,7 @@ class ResourceManager {
 	std::shared_ptr<ModelManager> modelManager;
 	std::shared_ptr<TextureManager> textureManager;
 	std::shared_ptr<MeshManager> meshManager;
+	std::shared_ptr<Cubemap> cubemap;
 public:
 	ResourceManager();
 
@@ -21,7 +23,7 @@ public:
 
 	const MeshGL& getMeshGL(uint32_t id) { return gpuResourceManager->getMeshGL(id); }
 	uint32_t uploadMesh(Mesh* mesh, GLenum usage = GL_STATIC_DRAW, bool isfull = true);
-	const TextureGL& getTextureGL(uint32_t id) { return gpuResourceManager->getTextureGL(id); }
+	TextureGL* getTextureGL(uint32_t id) { return gpuResourceManager->getTextureGL(id); }
 
 	//CPU Resource Manager
 	const std::shared_ptr<GPUResourceManager>& getGpuResourceManager();
@@ -43,7 +45,17 @@ public:
 
 	//Mesh Manager
 	Mesh* getMesh(uint32_t id);
+	//天空盒立方体
+	uint32_t uploadSkyBoxCubeMesh();
 
 	//texture Manager
 	Texture* getTexture(uint32_t id);
+	uint32_t loadTexture(const std::string& path, TextureType type, std::string name, bool isFlip = false);
+
+	//Cubemap
+	std::vector<uint32_t> loadCubemap(std::string& dir);
+	uint32_t uploadCubemap();
+
+	//uint32_t loadSkyBox(std::string& dir);
+	//uint32_t getSkyBox() { return skyBox->textureId; }
 };

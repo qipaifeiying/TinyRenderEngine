@@ -10,86 +10,10 @@
 #include "Camera/Camera.h"
 #include "ResourceManager/ResourceManager.h"
 #include "PipelineState/PipelineState.h"
+#include "ResourceManager/Cubemap.h"
+#include "SceneObject.h"
 
-class Transform {
-protected:
-    glm::vec3 position;
-    glm::quat rotation;
-    glm::vec3 scale;
-    glm::mat4 modelMatrix;
-    bool dirty;
-public:
-    Transform() : position(0.0f), rotation(1.0f, 0.0f, 0.0f, 0.0f), scale(1.0f), dirty(false) {
-        updateMatrix();
-    }
-    void setPos(glm::vec3 pos) {
-        position = pos;
-        dirty = true;
-    }
-    void setRot(glm::quat rot) {
-        rotation = rot;
-        dirty = true;
-    }
-    void setRot(glm::mat4 rot) {
-        rotation = glm::quat_cast(rot);
-        dirty = true;
-    }
-    void setScale(glm::vec3 scalet) {
-        scale = scalet;
-        dirty = true;
-    }
-
-    void updateMatrix() {
-        // 设置模型的变换矩阵
-        modelMatrix = glm::mat4(1.0f);
-        // 应用平移、旋转和缩放
-        modelMatrix = glm::scale(modelMatrix, scale);
-        modelMatrix = glm::mat4_cast(rotation) * modelMatrix;
-        modelMatrix = glm::translate(modelMatrix, position);
-        dirty = false;
-    }
-    const glm::mat4& getModelMatrix() {
-        if (dirty) {
-            updateMatrix();
-        }
-        return modelMatrix;
-    }
-};
-
-class SceneObject {
-protected:
-    Transform transform;
-public:
-	SceneObject() : transform(Transform()) {}
-    virtual ~SceneObject() = default;
-    virtual const Transform& getTransform() { return transform; }
-    virtual void setTransform(const Transform& t) { transform = t; }
-};
-
-class ModelObject : public SceneObject {
-    
-    uint32_t modelId; // 模型
-    const MeshGL* meshGL;
-public:
-    ModelObject(uint32_t meshIdt) : SceneObject(), modelId(meshIdt),meshGL(nullptr) { }
-    ~ModelObject() {}
-    const Transform& getTransform() const{ return transform; }
-    void setTransform(const Transform& t) { transform = t; }
-    const uint32_t& getId() const { return modelId; }
-    const glm::mat4& getModelMatrix() { return transform.getModelMatrix(); }
-};
-
-class LightObject :public SceneObject {
-    std::shared_ptr<Light> light;
-public:
-    LightObject() {}
-	LightObject(std::shared_ptr<Light> lightt) : light(lightt) {}
-    const Transform& getTransform() { return transform; }
-    void setTransform(const Transform& t) { transform = t; }
-    Light* getLight() { return light.get(); }
-};
-
-//Scene存储的应该是modelObj和LightObj的索引
+//Scene存储的应该是modelObj和LightObj的索引?
 class Scene {
 public:
 	Scene(std::vector<std::shared_ptr<LightObject>> lightst, std::vector<std::shared_ptr<ModelObject>> modelst) :
@@ -109,13 +33,16 @@ public:
         lights.push_back(light);
         return true;
     }
+    void setSkyBox(SkyBox&);
+    SkyBox* getSkyBox() { return skyBox; }
 	std::vector<std::shared_ptr<LightObject>>& getLights() { return lights; }
 	std::vector<std::shared_ptr<ModelObject>>& getModels() { return models; }
-
+    
     int id;        // 场景唯一标识符
     std::string name;   // 场景名称
     std::string path;   // 场景名称
 private:
+    SkyBox* skyBox;
 	std::vector<std::shared_ptr<LightObject>> lights; // 网格对象
 	std::vector<std::shared_ptr<ModelObject>> models; // 模型对象
 };
@@ -139,8 +66,9 @@ public:
 
     void setDefaultLight();
     //从文件中加载场景
-    uint32_t loadModel(const std::string& path = std::string(PROJECT_ROOT_DIR) + "\\resources\\DamagedHelmet\\DamagedHelmet.gltf");
+    uint32_t loadModel(std::string& path = std::string(PROJECT_ROOT_DIR) + "\\resources\\DamagedHelmet\\DamagedHelmet.gltf");
     bool uploadScene();
+    uint32_t loadScene();
 
     uint32_t registerScene(std::shared_ptr<Scene> scene);
     
