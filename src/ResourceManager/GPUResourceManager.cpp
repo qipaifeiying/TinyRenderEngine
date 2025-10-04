@@ -187,12 +187,12 @@ bool GPUResourceManager::removeMeshGL(uint32_t id) {
 	return false;
 }
 
-const TextureGL& GPUResourceManager::getTextureGL(uint32_t id) {
+TextureGL* GPUResourceManager::getTextureGL(uint32_t id) {
     auto it = textureGLIdMap.find(id);
     if (it != textureGLIdMap.end())
-        return *it->second;
+        return it->second.get();
 
-    return TextureGL();
+    return nullptr;
 }
 
 GLuint GPUResourceManager::createTexture() {
@@ -237,7 +237,7 @@ uint32_t GPUResourceManager::uploadTexture(Texture* texture)
     configTexture();
 
     //上传数据
-    glTexImage2D(GL_TEXTURE_2D, 0, format, texture->width, texture->height, 0, format, GL_UNSIGNED_BYTE, texture->data);
+    glTexImage2D(GL_TEXTURE_2D, 0, format, texture->width, texture->height, 0, format, GL_UNSIGNED_BYTE, texture->data.get());
     glGenerateMipmap(GL_TEXTURE_2D);
 
     //stbi_image_free(texture->data);
@@ -248,4 +248,35 @@ uint32_t GPUResourceManager::uploadTexture(Texture* texture)
     //textureGL->type = texture->type;
 
     return textureID;
+}
+uint32_t GPUResourceManager::uploadCubemap(std::vector<Texture*> textures) {
+    uint32_t textureID;
+    glGenTextures(1, &textureID);
+    glBindTexture(GL_TEXTURE_CUBE_MAP, textureID);
+    GLenum format;
+    if (textures[0]->nrComponents == 1)
+        format = GL_RED;
+    else if (textures[0]->nrComponents == 3)
+        format = GL_RGB;
+    else if (textures[0]->nrComponents == 4)
+        format = GL_RGBA;
+
+    for (int i = 0; i < textures.size(); i++) {
+        glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i,
+            0, format, textures[i]->width, textures[i]->height, 0, format, GL_UNSIGNED_BYTE, textures[i]->data.get()
+        );
+    }
+    
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+
+    cubemapId = textureID;
+
+    return textureID;
+}
+uint32_t GPUResourceManager::getCubemapGL() {
+    return cubemapId;
 }
