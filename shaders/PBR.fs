@@ -18,6 +18,8 @@ uniform sampler2D texture_diffuse1;
 uniform sampler2D texture_emissive1;
 uniform sampler2D texture_diffuse_roughness1;
 
+uniform samplerCube skybox;
+
 // ===== lights =====
 struct pointLight { vec3 position; vec3 color; };
 uniform pointLight pointLight1;
@@ -27,8 +29,6 @@ uniform vec3 viewPos;
 // 0 = none, 1 = AO-only (use R as AO), 2 = baked multiply (indirect = albedo * lm * scale), 3 = baked add (lm * scale)
 uniform int lightmapMode;        // MOD 1: 新增 lightmap 使用模式
 uniform float bakedLightScale;   // MOD 2: 缩放 baked light 的强度
-uniform bool albedoIsSRGB;       // MOD 3: 如果 true，把 albedo 转为线性；否则按线性读取
-uniform bool framebufferIsSRGB;  // MOD 4: 如果 true，不要手动 gamma（framebuffer 做）
 uniform bool debugLightmap;      // MOD 5: 直接输出 lightmap 方便调试
 
 // ===== PBR util (unchanged) =====
@@ -73,8 +73,7 @@ void main()
 {
     // ---- sample base textures ----
     vec3 albedoSamp = texture(texture_base_color1, fs_in.TexCoords).rgb;
-    // MOD 3: albedo 线性化（可选）
-    vec3 albedo = albedoIsSRGB ? pow(albedoSamp, vec3(2.2)) : albedoSamp;
+    vec3 albedo = albedoSamp;
 
     vec3 N = texture(texture_normals1, fs_in.TexCoords).rgb;
     N = normalize(fs_in.TBN * (N * 2.0 - 1.0));
@@ -102,7 +101,7 @@ void main()
     float attenuation = 1.0 / (distance * distance);
     vec3 radiance = pointLight1.color * attenuation;
 
-    // PBR BRDF (同你原实现)
+    // PBR BRDF
     float NDF = DistributionGGX(N, H, roughness);
     float G = GeometrySmith(N, V, L, roughness);
     vec3 F0 = mix(vec3(0.04), albedo, metallic);
@@ -140,15 +139,20 @@ void main()
     // ---- final linear color ----
     vec3 color = ambient + Lo + bakedContrib + emissive + 0.000001 * (texture(texture_diffuse1, fs_in.TexCoords).rgb
                                                                      + texture(texture_diffuse_roughness1, fs_in.TexCoords).rgb);
+    
+    // ---- environment reflection (simplified IBL) ----
+    vec3 R = reflect(-V, N);  // 视角方向反射到环境
+    vec3 envColor = texture(skybox, R).rgb;
+
+    // 乘 Fresnel 系数，让它和金属/非金属更自然
+    vec3 envSpecular = envColor * F;  
+
+    // 根据 roughness 衰减强度（粗糙表面反射模糊，这里简化成能量衰减）
+    envSpecular *= (1.0 - roughness);
 
     // ---- tonemap + gamma handling ----
     vec3 mapped = color / (color + vec3(1.0)); // Reinhard
-    if(framebufferIsSRGB){
-        // MOD 4: 如果 framebuffer 是 sRGB（GL_FRAMEBUFFER_SRGB 已启用并且 backbuffer 支持），
-        // 不要做 pow(1/2.2)，让 GPU 做输出转换
-        // FragColor = vec4(mapped, 1.0);
-        FragColor = vec4(mapped*0.0001+(1,0,0), 1.0);
-    } else {
-        FragColor = vec4(pow(mapped, vec3(1.0/2.2)), 1.0);
-    }
+
+    // FragColor = vec4((mapped+envSpecular)*0.00000001+vec3(1,0,0), 1.0);
+    FragColor = vec4((mapped+envSpecular), 1.0);
 }
