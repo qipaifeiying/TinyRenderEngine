@@ -80,7 +80,7 @@ uint32_t SceneManager::loadScene() {
     auto scene = std::make_shared<Scene>();
 
     //加载模型
-    std::string patht = std::string(PROJECT_ROOT_DIR) + "\\resources\\DamagedHelmet\\DamagedHelmet.gltf";
+    std::string patht = std::string(PROJECT_ROOT_DIR) + "\\resources\\models\\DamagedHelmet\\DamagedHelmet.gltf";
     std::string path = getAbsolutePath(patht);
 
     LOG_INFO("加载模型");
@@ -96,7 +96,7 @@ uint32_t SceneManager::loadScene() {
     
     //添加天空盒
     SkyBox* skyBox = new SkyBox();
-    skyBox->dir = "D:\\WorkSpace\\sourceCode\\my-render-engine\\resources\\skybox";
+    skyBox->dir = "D:\\WorkSpace\\sourceCode\\my-render-engine\\resources\\skyboxes\\default";
     scene->setSkyBox(*skyBox);
 
     scene->path = path;

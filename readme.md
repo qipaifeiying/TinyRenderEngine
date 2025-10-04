@@ -39,16 +39,6 @@
 
 应用层（Application）→ 场景层（Scene）→ 渲染层（Renderer）→ 资源层（Resources）                
 
-​                                              └——— 输入层（Input）—┘
-
-# 进度
-重新设计各个模块职责（资源管理部分）
-重新设计渲染调度
-实现一个简单绘制流程
-暂时不设计renderer或者renderpass
-getresource函数返回裸指针
-uint32_t类型id，合法性由UINT32_MAX判断
-
 # 项目结构
 
 ## 引擎模块
@@ -516,6 +506,8 @@ void main() {
 CPU资源销毁时机
 
 GPU资源销毁时机
+
+skybox支持HDR格式
 
 # 阶段结果
 添加光照和纹理

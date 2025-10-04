@@ -24,35 +24,7 @@ void ForwardRenderer::render(Scene& scene) {
 
 }
 void ForwardRenderer::renderSkyBox(SkyBox& skyBox) {
-	if (pipelineState->skyBoxsp == nullptr) {
-		std::string path = std::string(PROJECT_ROOT_DIR) + "/shaders/skyBox.vs";
-		uint32_t s1 = resourceManager->loadShaderFromFile(ShaderType::VertexShader, path);
-		if (s1 == UINT32_MAX) {
-			LOG_ERROR("Shader {} 加载失败", path);
-			exit(1);
-		}
-		path = std::string(PROJECT_ROOT_DIR) + "/shaders/skyBox.fs";
-		uint32_t s2 = resourceManager->loadShaderFromFile(ShaderType::FragmentShader, path);
-		if (s2 == UINT32_MAX) {
-			LOG_ERROR("Shader {} 加载失败", path);
-			exit(1);
-		}
 
-		LOG_INFO("链接skyBoxShaderProgram");
-		uint32_t spid = resourceManager->createShaderProgram("skyBox");
-		pipelineState->skyBoxsp = resourceManager->getShaderProgram(spid);
-
-		pipelineState->skyBoxsp->attachShader(resourceManager->getShader(s1));
-		pipelineState->skyBoxsp->attachShader(resourceManager->getShader(s2));
-
-		if (!pipelineState->skyBoxsp->link()) {
-			LOG_ERROR("ShaderProgram {} 链接失败", pipelineState->skyBoxsp->name);
-			exit(1);
-		}
-		pipelineState->skyBoxsp->use();
-
-		pipelineState->skyBoxsp->setInt("skybox",0);
-	}
 	// draw skybox as last
 	glDepthFunc(GL_LEQUAL);		// 深度值相同时可以通过测试
 	//glDepthMask(GL_FALSE);		// 禁用深度写入
@@ -74,7 +46,7 @@ void ForwardRenderer::renderSkyBox(SkyBox& skyBox) {
 
 void ForwardRenderer::renderModel(ModelObject& modelObj) {
 	glm::mat4 model = glm::mat4(1.0f);  // 单位矩阵
-	model = glm::rotate(model, glm::radians(60.0f), glm::vec3(1.0f, 0.0f, 0.0f));
+	model = glm::rotate(model, glm::radians(90.0f), glm::vec3(1.0f, 0.0f, 0.0f));
 	pipelineState->sp->setMat4("model", model);
 	//pipelineState->sp->setMat4("model", modelObj.getModelMatrix());
 	//renderContext->setFloat("shininess", 32);		//反光度统一设置为32

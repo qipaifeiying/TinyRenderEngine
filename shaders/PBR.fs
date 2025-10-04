@@ -137,7 +137,7 @@ void main()
     vec3 emissive = texture(texture_emissive1, fs_in.TexCoords).rgb;
 
     // ---- final linear color ----
-    vec3 color = ambient + Lo + bakedContrib + emissive + 0.000001 * (texture(texture_diffuse1, fs_in.TexCoords).rgb
+    vec3 color = ambient + Lo* + bakedContrib + emissive + 0.000001 * (texture(texture_diffuse1, fs_in.TexCoords).rgb
                                                                      + texture(texture_diffuse_roughness1, fs_in.TexCoords).rgb);
     
     // ---- environment reflection (simplified IBL) ----

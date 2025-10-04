@@ -39,6 +39,35 @@ bool RenderManager::startUp() {
 
 	pipelineState->setShaderProgram(sp);
 
+	//加载skybox shader
+	std::string path = std::string(PROJECT_ROOT_DIR) + "/shaders/skyBox.vs";
+	s1 = resourceManager->loadShaderFromFile(ShaderType::VertexShader, path);
+	if (s1 == UINT32_MAX) {
+		LOG_ERROR("Shader {} 加载失败", path);
+		exit(1);
+	}
+	path = std::string(PROJECT_ROOT_DIR) + "/shaders/skyBox.fs";
+	s2 = resourceManager->loadShaderFromFile(ShaderType::FragmentShader, path);
+	if (s2 == UINT32_MAX) {
+		LOG_ERROR("Shader {} 加载失败", path);
+		exit(1);
+	}
+
+	LOG_INFO("链接skyBoxShaderProgram");
+	spid = resourceManager->createShaderProgram("skyBox");
+	pipelineState->skyBoxsp = resourceManager->getShaderProgram(spid);
+
+	pipelineState->skyBoxsp->attachShader(resourceManager->getShader(s1));
+	pipelineState->skyBoxsp->attachShader(resourceManager->getShader(s2));
+
+	if (!pipelineState->skyBoxsp->link()) {
+		LOG_ERROR("ShaderProgram {} 链接失败", pipelineState->skyBoxsp->name);
+		exit(1);
+	}
+	pipelineState->skyBoxsp->use();
+
+	pipelineState->skyBoxsp->setInt("skybox", 0);
+
 	LOG_INFO("生成前向渲染器");
 
 	renderer = std::make_shared<ForwardRenderer>(pipelineState.get(), resourceManager);
