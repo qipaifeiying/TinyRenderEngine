@@ -14,6 +14,14 @@ void ForwardRenderer::render(Scene& scene) {
 		renderModel(*modelObj);
 	}
 	bindLight(scene.getLights());
+	//暂时手动指定纹理单元
+	glActiveTexture(GL_TEXTURE0 + 7);
+	glBindTexture(GL_TEXTURE_CUBE_MAP, scene.getSkyBox()->cubemapId);
+	pipelineState->sp->setInt("skybox", 7);
+	pipelineState->sp->setInt("lightmapMode", 2);
+	pipelineState->sp->setFloat("bakedLightScale", 0.5);
+	pipelineState->sp->setBool("debugLightmap", false);
+
 	renderSkyBox(*scene.getSkyBox());
 
 }
@@ -76,9 +84,10 @@ void ForwardRenderer::renderModel(ModelObject& modelObj) {
 		Mesh* mesh = resourceManager->getMesh(meshid);
 		const MeshGL& meshGL = resourceManager->getMeshGL(meshid);
 		BindMaterial(mesh->textures);
-		renderMesh(meshGL);
 
+		renderMesh(meshGL);
 	}
+	
 }
 void ForwardRenderer::bindLight(std::vector<std::shared_ptr<LightObject>>& lightObjs) {
 
