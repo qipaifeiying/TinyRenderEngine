@@ -5,6 +5,10 @@
 #include <memory>
 #include <unordered_map>
 #include <glad/glad.h>      // 包含glad来获取OpenGL头文件
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+
+#include "ShaderManager/ShaderManager.h"
 #include "TextureManager.h"
 #include "ModelManager.h"
 #include "Logger/Logger.h"
@@ -41,13 +45,16 @@ public:
 //};
 //主要是GPU数据的管理，不包括shader
 class GPUResourceManager {
-	std::shared_ptr<ModelManager> ModelManager; // CPU资源管理器的引用
+	//std::shared_ptr<ModelManager> modelManager; // CPU资源管理器的引用
 	std::unordered_map<uint32_t, std::shared_ptr<MeshGL>> meshGLIdMap; // 使用meshID映射meshGL
 
 	//注意
 	std::unordered_map<uint32_t, std::shared_ptr<TextureGL>> textureGLIdMap; // 使用textureId映射textureGL
 	std::unordered_map<std::string, uint32_t> textureGLPathMap; // 使用texturePath映射meshGL,防止同一张纹理被以不同类型上传到GPU
 	//std::unordered_map<uint32_t, std::shared_ptr<LightGL>> lightGLMap; // 使用lightID映射lightGL
+
+	std::shared_ptr<ShaderManager> shaderManager;
+
 
 	//目前假设只有一个立方体贴图
 	//std::shared_ptr<CubemapGL> cubemapGL;
@@ -64,9 +71,10 @@ class GPUResourceManager {
 	void configTexture();
 
 public:
-	GPUResourceManager() {}
-	~GPUResourceManager() {}
+	GPUResourceManager();
+	~GPUResourceManager() = default;
 
+	std::shared_ptr<MeshGL> setupMesh(Mesh* mesh, GLenum usage = GL_STATIC_DRAW, bool isfull = false);
 	GLuint uploadMesh(Mesh* mesh, GLenum usage = GL_STATIC_DRAW, bool isfull = false);
 
 	GLuint uploadTexture(Texture* texture);
@@ -79,4 +87,14 @@ public:
 
 	uint32_t uploadCubemap(std::vector<Texture*>);
 	uint32_t getCubemapGL();
+
+	//shader Manager
+	const ShaderManager& getShaderManager();
+	const Shader& getShader(uint32_t id);
+	uint32_t loadShaderFromFile(ShaderType type, std::string path);
+	uint32_t createShaderProgram(std::string name);
+	ShaderProgram* getShaderProgram(uint32_t id);
+
+	uint32_t equirectangularMapToCubemap(Texture*);
+
 };

@@ -92,6 +92,32 @@ uint32_t TextureManager::loadTexture(const std::string& path, TextureType type, 
 
     return registerTexture(texture);
 }
+uint32_t TextureManager::loadHDRTexture(const std::string& path, TextureType type, std::string name, bool isFlip) {
+    std::string filepath = getAbsolutePath(path);
+    int width, height, nrComponents;
+
+    stbi_set_flip_vertically_on_load(isFlip);
+    float* data = stbi_loadf(filepath.c_str(), &width, &height, &nrComponents, 0);
+    //unsigned char* data = stbi_load(filepath.c_str(), &width, &height, &nrComponents, 0);
+    if (!data) {
+        LOG_ERROR("load texture {} failed!", path);
+        return UINT32_MAX;
+    }
+    std::shared_ptr<HDRTexture> hdrTexture = std::make_shared<HDRTexture>();
+    hdrTexture->type = static_cast<TextureType>(type);
+    hdrTexture->name = name;
+    hdrTexture->path = filepath;
+    hdrTexture->width = width;
+    hdrTexture->height = height;
+    hdrTexture->nrComponents = nrComponents;
+    hdrTexture->data = std::shared_ptr<float>(data, [=](float* p) {
+        stbi_image_free(p);
+        LOG_DEBUG("CPU端纹理数据被释放：{} ", hdrTexture->path);
+        });
+
+    return registerTexture(hdrTexture);
+}
+
 std::vector<uint32_t> TextureManager::loadMaterialTextures(aiMaterial* material, std::string directory, aiTextureType type, std::string name) {
     std::vector<uint32_t> textures;
     for (unsigned int i = 0; i < material->GetTextureCount(type); i++)

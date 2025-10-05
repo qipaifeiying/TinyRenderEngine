@@ -9,7 +9,7 @@ RenderManager::RenderManager(ResourceManager* resourceManager, Camera* camera) :
 }
 
 bool RenderManager::startUp() {
-	LOG_INFO("RenderManager Start UP!");
+	LOG_INFO("RenderManager Start UP");
 
 	LOG_INFO("加载Shader");
 	uint32_t s1 = resourceManager->loadShaderFromFile(ShaderType::VertexShader, std::string(PROJECT_ROOT_DIR) + "/shaders/PBR.vs");

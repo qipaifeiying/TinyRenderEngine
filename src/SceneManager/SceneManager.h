@@ -57,7 +57,9 @@ class SceneManager {
 public:
 
 	SceneManager(std::shared_ptr<ResourceManager> resMgr) : resourceManager(resMgr), nextId(0), currentSceneId(-1) {}
+    void startUp();
 
+    //CheckGLError("uploadScene ");
     std::shared_ptr<Scene> getCurrentScene();
     std::shared_ptr<Scene> getScene(int id);
     //场景切换，切换到指定场景

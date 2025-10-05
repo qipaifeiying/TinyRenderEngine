@@ -1,4 +1,13 @@
 #include "SceneManager.h"
+void SceneManager::startUp() {
+    //加载默认场景
+    LOG_INFO("加载默认场景");
+    loadScene();
+
+    //场景上传
+    LOG_INFO("数据上传GPU");
+    uploadScene();
+}
 
 std::shared_ptr<Scene> SceneManager::getCurrentScene() {
     auto it = sceneIdMap.find(currentSceneId);
@@ -63,13 +72,13 @@ bool SceneManager::uploadScene() {
         LOG_ERROR("当前场景为空");
         return false;
     }
+    LOG_INFO("加载模型");
     auto models = scene->getModels();
     for (const auto& modelObj : models) {
         resourceManager->uploadModel(modelObj->getId());
     }
-
+    LOG_INFO("加载天空盒");
     if (SkyBox* skyBox = scene->getSkyBox()) {
-        resourceManager->loadCubemap(skyBox->dir);
         skyBox->cubemapId=resourceManager->uploadCubemap();
         skyBox->meshGLId=resourceManager->uploadSkyBoxCubeMesh();
     }
@@ -96,13 +105,15 @@ uint32_t SceneManager::loadScene() {
     
     //添加天空盒
     SkyBox* skyBox = new SkyBox();
-    skyBox->dir = "D:\\WorkSpace\\sourceCode\\my-render-engine\\resources\\skyboxes\\default";
+    //skyBox->dir = std::string(PROJECT_ROOT_DIR) + "\\resources\\skyboxes\\default";
+    skyBox->dir = std::string(PROJECT_ROOT_DIR)+"\\resources\\skyboxes\\barcelona\\barcelona.hdr";
+    resourceManager->loadCubemap(skyBox->dir);
+
     scene->setSkyBox(*skyBox);
 
     scene->path = path;
     scene->name = getFilenameWithoutExtension(path);
     scene->addModelObject(modelObj);
-
 
     // 注册场景
     uint32_t sceneId = registerScene(scene);

@@ -19,15 +19,12 @@ bool RenderEngine::startUp() {
 	LOG_INFO("启动显示器");
 	displayManager->startUp();
 
-	//加载默认场景
-	LOG_INFO("加载默认场景");
-	sceneManager->loadScene();
-	
-	//场景上传
-	LOG_INFO("数据上传GPU");
-	sceneManager->uploadScene();
-	//CheckGLError("uploadScene ");
+	//加载场景
+	LOG_INFO("加载场景");
+	sceneManager->startUp();
 
+	//设置渲染状态
+	LOG_INFO("设置渲染状态");
 	renderManager->startUp();
 
 	return true;

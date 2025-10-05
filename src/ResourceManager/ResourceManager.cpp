@@ -3,7 +3,6 @@
 
 ResourceManager::ResourceManager() {
 	gpuResourceManager = std::make_shared<GPUResourceManager>();
-	shaderManager = std::make_shared<ShaderManager>();
 	textureManager = std::make_shared<TextureManager>();
 	meshManager = std::make_shared<MeshManager>();
 	modelManager = std::make_shared<ModelManager>(textureManager.get(), meshManager.get());
@@ -37,28 +36,23 @@ uint32_t ResourceManager::loadModel(std::string& path) {
 	return modelManager->loadModel(path);
 }
 const ShaderManager& ResourceManager::getShaderManager() {
-	return *shaderManager;
+	return gpuResourceManager->getShaderManager();
 }
 
 const Shader& ResourceManager::getShader(uint32_t id) {
-	return shaderManager->getShader(id);
+	return gpuResourceManager->getShader(id);
 }
 
 uint32_t ResourceManager::loadShaderFromFile(ShaderType type, std::string path) {
-	LOG_INFO("加载Shader: {}", path);
-	if (!fs::exists(fs::path(path))) {
-		LOG_ERROR("Shader文件:{} 不存在！", path);
-		return UINT32_MAX;
-	}
-	return shaderManager->loadShaderFromFile(type, path);
+	return gpuResourceManager->loadShaderFromFile(type, path);
 }
 
 uint32_t ResourceManager::createShaderProgram(std::string name) {
-	return shaderManager->createShaderProgram(name);
+	return gpuResourceManager->createShaderProgram(name);
 }
 
 ShaderProgram* ResourceManager::getShaderProgram(uint32_t id) {
-	auto it = shaderManager->getShaderProgram(id);
+	auto it = gpuResourceManager->getShaderProgram(id);
 	return it;
 }
 
@@ -94,23 +88,35 @@ Texture* ResourceManager::getTexture(uint32_t id) {
 uint32_t ResourceManager::loadTexture(const std::string& path, TextureType type, std::string name,bool isFlip) {
 	return textureManager->loadTexture(path, type, name,isFlip);
 }
-
+uint32_t ResourceManager::loadHDRTexture(const std::string& path, TextureType type, std::string name, bool isFlip) {
+	return textureManager->loadHDRTexture(path, type, name, isFlip);
+}
 std::vector<uint32_t> ResourceManager::loadCubemap(std::string& dir) {
-	cubemap = std::make_shared<Cubemap>();
-
 	std::vector<uint32_t> textures;
-	std::vector<std::string> texture_faces = cubemap->texture_faces;
-	
-	int width, height, nrChannels;
-	for (int i = 0; i < texture_faces.size(); i++)
-	{
-		std::string filepath = normalizePath(dir + "\\" + texture_faces[i]);
-		textures.push_back(loadTexture(filepath, TextureType::SKYBOX, "skyBox"));
+	cubemap = std::make_shared<Cubemap>();
+	// hdr格式全景图，读取成一张2d纹理直接使用，或者转成立方体贴图，这里转成立方体贴图的形式读取，返回六张纹理图
+	if (getFileExtension(dir) == ".hdr") {
+		textures.push_back(loadHDRTexture(dir, TextureType::SKYBOX, "skyBox",true));
+		cubemap->textures = textures;
+		cubemap->isHDR = true;
+		cubemap->path = dir;
+	}
+	// 六张线性空间图
+	else {
+		
+		std::vector<std::string> texture_faces = cubemap->texture_faces;
+
+		for (int i = 0; i < texture_faces.size(); i++)
+		{
+			std::string filepath = normalizePath(dir + "\\" + texture_faces[i]);
+			textures.push_back(loadTexture(filepath, TextureType::SKYBOX, "skyBox"));
+		}
+
+		cubemap->textures = textures;
+		cubemap->path = dir;
+		//cubemapTextures = textureID;
 	}
 
-	cubemap->textures = textures;
-	cubemap->path = dir;
-	//cubemapTextures = textureID;
 	return textures;
 }
 
@@ -119,5 +125,11 @@ uint32_t ResourceManager::uploadCubemap() {
 	for (int i = 0; i < cubemap->textures.size(); i++) {
 		textures.push_back(getTexture(cubemap->textures[i]));
 	}
-	return gpuResourceManager->uploadCubemap(textures);
+	if (cubemap->isHDR) {
+		//等距柱状投影
+		return gpuResourceManager->equirectangularMapToCubemap(textures[0]);
+	}
+	else {
+		return gpuResourceManager->uploadCubemap(textures);
+	}
 }

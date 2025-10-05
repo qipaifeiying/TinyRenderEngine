@@ -41,8 +41,23 @@ struct Texture {
 
     int width, height, nrComponents;    // 像素通道数 number of components per pixel
     std::shared_ptr<unsigned char> data;
+    virtual void* getData() {
+        return data.get();
+    }
+    virtual void setData(std::shared_ptr<unsigned char> datat) {
+        data = datat;
+    }
     //unsigned char* data;
     //~Texture();
+};
+struct HDRTexture:public Texture {
+    std::shared_ptr<float> data;
+    void* getData() {
+        return data.get();
+    }
+    void setData(std::shared_ptr<float> datat) {
+        data = datat;
+    }
 };
 
 class TextureManager {
@@ -57,6 +72,7 @@ public:
     uint32_t registerTexture(std::shared_ptr<Texture> tmgr);
     uint32_t loadTexture(const std::string& path, aiTextureType type, std::string name,bool isFlip = false);
     uint32_t loadTexture(const std::string& path, TextureType type, std::string name,bool isFlip=false);
+    uint32_t loadHDRTexture(const std::string& path, TextureType type, std::string name, bool isFlip = true);
     std::vector<uint32_t> loadMaterialTextures(aiMaterial* mat, std::string directory, aiTextureType type,std::string name);
     void removeTexture(uint32_t id);
 };

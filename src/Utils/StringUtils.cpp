@@ -4,6 +4,9 @@
 std::string getFilenameWithExtension(const std::string& path) {
     return fs::path(path).filename().string();
 }
+std::string getFileExtension(const std::string& path) {
+    return fs::path(path).extension().string();
+}
 
 // 提取不包含扩展名的文件名
 std::string getFilenameWithoutExtension(const std::string& path) {

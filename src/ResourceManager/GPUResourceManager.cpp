@@ -1,4 +1,8 @@
 #include "GPUResourceManager.h"
+GPUResourceManager::GPUResourceManager() {
+    shaderManager = std::make_shared<ShaderManager>();
+    //modelManager = std::make_shared<ModelManager>();
+}
 
 void MeshGL::destroy() {
     if (vbo != 0) {
@@ -123,27 +127,19 @@ GLuint GPUResourceManager::createEBO(const Mesh& mesh, GLenum usage) {
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0); // 解绑
     return ebo;
 }
-
-GLuint GPUResourceManager::uploadMesh(Mesh* mesh, GLenum usage, bool isfull) {
-
-    if (!mesh) {
-        LOG_ERROR("Mesh not found in CPUResourceManager");
-        //std::cerr << "Mesh not found in CPUResourceManager: ID " << mesh->id << std::endl;
-        return UINT32_MAX;
-    }
+std::shared_ptr<MeshGL> GPUResourceManager::setupMesh(Mesh* mesh, GLenum usage, bool isfull) {
 
     std::shared_ptr<MeshGL> meshGL = std::make_shared<MeshGL>();
-    meshGLIdMap[mesh->id] = meshGL;
 
     GLuint vao, vbo, ebo;
 
     glGenVertexArrays(1, &vao);
     glBindVertexArray(vao);
 
-    vbo = createVBO(*mesh,usage);
+    vbo = createVBO(*mesh, usage);
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
 
-    ebo = createEBO(*mesh,usage);
+    ebo = createEBO(*mesh, usage);
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
 
     // 根据网格属性设置顶点属性指针
@@ -161,10 +157,23 @@ GLuint GPUResourceManager::uploadMesh(Mesh* mesh, GLenum usage, bool isfull) {
     meshGL->vao = vao;
     meshGL->vbo = vbo;
     meshGL->ebo = ebo;
+    return meshGL;
+}
+
+GLuint GPUResourceManager::uploadMesh(Mesh* mesh, GLenum usage, bool isfull) {
+
+    if (!mesh) {
+        LOG_ERROR("Mesh not found in CPUResourceManager");
+        //std::cerr << "Mesh not found in CPUResourceManager: ID " << mesh->id << std::endl;
+        return UINT32_MAX;
+    }
+
+    std::shared_ptr<MeshGL> meshGL = setupMesh(mesh, usage, isfull);
+    meshGLIdMap[mesh->id] = meshGL;
+
     meshGL->indexCount = mesh->getIndexCount();
     meshGL->vertexCount = mesh->getVertexCount();
     meshGL->id = mesh->id;
-
 
     return mesh->id;
 }
@@ -187,6 +196,130 @@ bool GPUResourceManager::removeMeshGL(uint32_t id) {
 	return false;
 }
 
+uint32_t GPUResourceManager::equirectangularMapToCubemap(Texture* equirectangularMap) {
+    unsigned int hdrTexture;
+    float* data = static_cast<float*>(equirectangularMap->getData());
+    if (data)
+    {
+        glGenTextures(1, &hdrTexture);
+        glBindTexture(GL_TEXTURE_2D, hdrTexture);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB16F, equirectangularMap->width, equirectangularMap->height, 0, GL_RGB, GL_FLOAT, data);
+
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+        //stbi_image_free(data);
+    }
+    else
+    {
+        LOG_ERROR("Failed to load HDR image.");
+
+        //std::cout << "Failed to load HDR image." << std::endl;
+    }
+
+    // pbr: setup framebuffer
+    // ----------------------
+    unsigned int captureFBO;
+    unsigned int captureRBO;
+    glGenFramebuffers(1, &captureFBO);
+    glGenRenderbuffers(1, &captureRBO);
+
+    glBindFramebuffer(GL_FRAMEBUFFER, captureFBO);
+    glBindRenderbuffer(GL_RENDERBUFFER, captureRBO);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, 512, 512);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, captureRBO);
+
+    // pbr: setup cubemap to render to and attach to framebuffer
+    // ---------------------------------------------------------
+    unsigned int envCubemap;
+    glGenTextures(1, &envCubemap);
+    glBindTexture(GL_TEXTURE_CUBE_MAP, envCubemap);
+    for (unsigned int i = 0; i < 6; ++i)
+    {
+        glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RGB16F, 512, 512, 0, GL_RGB, GL_FLOAT, nullptr);
+    }
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    // pbr: set up projection and view matrices for capturing data onto the 6 cubemap face directions
+    // ----------------------------------------------------------------------------------------------
+    glm::mat4 captureProjection = glm::perspective(glm::radians(90.0f), 1.0f, 0.1f, 10.0f);
+    glm::mat4 captureViews[] =
+    {
+        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(1.0f,  0.0f,  0.0f), glm::vec3(0.0f, -1.0f,  0.0f)),
+        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(-1.0f,  0.0f,  0.0f), glm::vec3(0.0f, -1.0f,  0.0f)),
+        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f,  1.0f,  0.0f), glm::vec3(0.0f,  0.0f,  1.0f)),
+        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, -1.0f,  0.0f), glm::vec3(0.0f,  0.0f, -1.0f)),
+        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f,  0.0f,  1.0f), glm::vec3(0.0f, -1.0f,  0.0f)),
+        glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f,  0.0f, -1.0f), glm::vec3(0.0f, -1.0f,  0.0f))
+    };
+
+
+    //加载skybox shader
+    std::string path = std::string(PROJECT_ROOT_DIR) + "/shaders/equirectangularToCubemap.vs";
+    uint32_t s1 = loadShaderFromFile(ShaderType::VertexShader, path);
+    if (s1 == UINT32_MAX) {
+        LOG_ERROR("Shader {} 加载失败", path);
+        exit(1);
+    }
+    path = std::string(PROJECT_ROOT_DIR) + "/shaders/equirectangularToCubemap.fs";
+    uint32_t s2 = loadShaderFromFile(ShaderType::FragmentShader, path);
+    if (s2 == UINT32_MAX) {
+        LOG_ERROR("Shader {} 加载失败", path);
+        exit(1);
+    }
+
+    LOG_INFO("链接skyBoxShaderProgram");
+    uint32_t spid = createShaderProgram("skyBox");
+    ShaderProgram* equirectangularToCubemapSP = getShaderProgram(spid);
+
+    equirectangularToCubemapSP->attachShader(getShader(s1));
+    equirectangularToCubemapSP->attachShader(getShader(s2));
+
+    if (!equirectangularToCubemapSP->link()) {
+        LOG_ERROR("ShaderProgram {} 链接失败", equirectangularToCubemapSP->name);
+        exit(1);
+    }
+
+    // pbr: convert HDR equirectangular environment map to cubemap equivalent
+    // ----------------------------------------------------------------------
+
+    equirectangularToCubemapSP->use();
+    equirectangularToCubemapSP->setInt("equirectangularMap", 0);
+    equirectangularToCubemapSP->setMat4("projection", captureProjection);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, hdrTexture);
+
+    glViewport(0, 0, 512, 512); // 配置大小为要捕获的贴图大小
+    glBindFramebuffer(GL_FRAMEBUFFER, captureFBO);
+
+    Mesh* mesh = new SkyBoxCubeMesh();
+    std::shared_ptr<MeshGL> meshGL = setupMesh(mesh);
+
+    for (unsigned int i = 0; i < 6; ++i)
+    {
+        equirectangularToCubemapSP->setMat4("view", captureViews[i]);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, envCubemap, 0);
+        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+
+        // render Cube
+        glBindVertexArray(meshGL->vao);
+        glDrawElements(GL_TRIANGLES, 36,GL_UNSIGNED_INT,nullptr);
+        glBindVertexArray(0);
+    }
+
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    
+    cubemapId = envCubemap;
+
+    return envCubemap;
+}
 TextureGL* GPUResourceManager::getTextureGL(uint32_t id) {
     auto it = textureGLIdMap.find(id);
     if (it != textureGLIdMap.end())
@@ -263,8 +396,8 @@ uint32_t GPUResourceManager::uploadCubemap(std::vector<Texture*> textures) {
 
     for (int i = 0; i < textures.size(); i++) {
         glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i,
-            0, format, textures[i]->width, textures[i]->height, 0, format, GL_UNSIGNED_BYTE, textures[i]->data.get()
-        );
+            0, format, textures[i]->width, textures[i]->height, 0, format, GL_UNSIGNED_BYTE, 
+            static_cast<unsigned char*>(textures[i]->getData()));
     }
     
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
@@ -279,4 +412,30 @@ uint32_t GPUResourceManager::uploadCubemap(std::vector<Texture*> textures) {
 }
 uint32_t GPUResourceManager::getCubemapGL() {
     return cubemapId;
+}
+
+const ShaderManager& GPUResourceManager::getShaderManager() {
+    return *shaderManager;
+}
+
+const Shader& GPUResourceManager::getShader(uint32_t id) {
+    return shaderManager->getShader(id);
+}
+
+uint32_t GPUResourceManager::loadShaderFromFile(ShaderType type, std::string path) {
+    LOG_INFO("加载Shader: {}", path);
+    if (!fs::exists(fs::path(path))) {
+        LOG_ERROR("Shader文件:{} 不存在！", path);
+        return UINT32_MAX;
+    }
+    return shaderManager->loadShaderFromFile(type, path);
+}
+
+uint32_t GPUResourceManager::createShaderProgram(std::string name) {
+    return shaderManager->createShaderProgram(name);
+}
+
+ShaderProgram* GPUResourceManager::getShaderProgram(uint32_t id) {
+    auto it = shaderManager->getShaderProgram(id);
+    return it;
 }
