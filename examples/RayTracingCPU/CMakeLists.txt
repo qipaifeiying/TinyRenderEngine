@@ -25,18 +25,14 @@ set(ALL_FILES
     ${SOURCEFILE}
 )
 
-# 传入项目根目录路径
-# add_definitions(-DPROJECT_ROOT_DIR=\"${CMAKE_SOURCE_DIR}\")
-
 
 add_executable(${PROJECT_NAME}
     ${ALL_FILES}
 )
 
-# 为特定目标添加宏定义（推荐）
-# target_compile_definitions(${PROJECT_NAME}
-#     PRIVATE PROJECT_ROOT_DIR="${CMAKE_SOURCE_DIR}"
-# )
+# 设置分组：将库归类到 "examples" 文件夹下
+set_property(TARGET ${PROJECT_NAME} PROPERTY FOLDER "examples")
+
 target_include_directories(${PROJECT_NAME}
     PUBLIC 
     ${CMAKE_CURRENT_SOURCE_DIR}
