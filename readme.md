@@ -5,7 +5,7 @@
 
 # 待办
 
-- [x] 重新设计项目结构
+- [x] 设计项目结构
 - [x] 修改相机控制方案
 - [x] 改用SDL3管理窗口
 - [x] 数据加载和管理
@@ -15,17 +15,22 @@
 - [x] 绘制网格
 - [x] 添加所有纹理
 - [x] 添加光照
-- [x] skyBox
-- [ ] 反射环境光
-- [ ] 实现PBR材质
-- [ ] 阴影
-- [ ] 后处理（泛光，HDR）
-- [ ] 调整结构
-- [ ] Shader管理
-- [ ] 光追渲染管线
-- [ ] imgui模块
+- [x] skyBox（6面图和hdr）
+- [x] 反射环境光
+- [x] 实现PBR材质
+- [ ] PBR的IBL
 - [x] 日志 spdlog模块
+- [ ] imgui模块
+- [ ] 阴影
+- [ ] HDR
+- [ ] 后处理（泛光）
+- [ ] 调整结构
+- [ ] 光追渲染管线
 - [ ] 资源加载异步化
+
+# 效果展示
+
+![image-20251005130131492](./MDPic/readmePic/image-20251005130131492.png)
 
 # 功能介绍
 
@@ -509,30 +514,18 @@ GPU资源销毁时机
 
 skybox支持HDR格式
 
-# 阶段结果
-添加光照和纹理
-![image-20251002121440249](./readmepic/image-20251002121440249.png)
-
-![image-20251002215152545](./readmepic/image-20251002215152545.png)
-
-应用法线贴图等其他纹理
-
-![image-20251002225446530](./readmepic/image-20251002225446530.png)
-
-PBR材质算法，简单直接光照
-
-![image-20251002233244703](./readmepic/image-20251002233244703.png)
-
-添加天空盒
-
-![image-20251004213555257](./MDPic/readmePic/image-20251004213555257.png)
-
-添加环境光映射
-
-![image-20251004231104715](./MDPic/readmePic/image-20251004231104715.png)
-
 # 参考
+
+HybridRenderingEngine
 
 [Angelo1211/HybridRenderingEngine: Clustered Forward/Deferred renderer with Physically Based Shading, Image Based Lighting and a whole lot of OpenGL.](https://github.com/Angelo1211/HybridRenderingEngine)
 
-![](./assets/hybridRenderEngineStructure.svg)
+![](./assets/HREStructure.svg)
+
+C++实现的渲染器
+
+[Home - Playing with code](https://haqr.eu/tinyrenderer/)
+
+RayTracing
+
+[0xCCCCCCCCC/Ray_Tracing_CPU](https://github.com/0xCCCCCCCCC/Ray_Tracing_CPU/tree/master)
