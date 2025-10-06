@@ -14,10 +14,12 @@ bool RenderManager::startUp() {
 	LOG_INFO("加载Shader");
 	uint32_t s1 = resourceManager->loadShaderFromFile(ShaderType::VertexShader, std::string(PROJECT_ROOT_DIR) + "/shaders/PBR.vs");
 	if (s1 == UINT32_MAX) {
+		LOG_ERROR("{} shder 加载失败");
 		return false;
 	}
 	uint32_t s2 = resourceManager->loadShaderFromFile(ShaderType::FragmentShader, std::string(PROJECT_ROOT_DIR) + "/shaders/PBR.fs");
 	if (s2 == UINT32_MAX) {
+		LOG_ERROR("{} shder 加载失败");
 		return false;
 	}
 

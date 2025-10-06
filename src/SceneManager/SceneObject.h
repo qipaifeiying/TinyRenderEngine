@@ -12,6 +12,7 @@ class SkyBox {
 public:
     uint32_t meshGLId;
     uint32_t cubemapId;
+    uint32_t irradianceId;
     std::string dir;//立方体贴图纹理路径
 };
 

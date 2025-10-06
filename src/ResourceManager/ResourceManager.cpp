@@ -133,3 +133,6 @@ uint32_t ResourceManager::uploadCubemap() {
 		return gpuResourceManager->uploadCubemap(textures);
 	}
 }
+uint32_t ResourceManager::cubemapToIrradiance(uint32_t cubemapIdt) {
+	return gpuResourceManager->cubemapToIrradiance(cubemapIdt);
+}

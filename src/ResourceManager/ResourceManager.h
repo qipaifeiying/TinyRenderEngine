@@ -57,6 +57,7 @@ public:
 
 	//天空盒立方体
 	uint32_t uploadSkyBoxCubeMesh();
+	uint32_t cubemapToIrradiance(uint32_t cubemapIdt=UINT32_MAX);
 
 	//uint32_t loadSkyBox(std::string& dir);
 	//uint32_t getSkyBox() { return skyBox->textureId; }

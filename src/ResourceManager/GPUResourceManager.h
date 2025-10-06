@@ -59,7 +59,7 @@ class GPUResourceManager {
 	//目前假设只有一个立方体贴图
 	//std::shared_ptr<CubemapGL> cubemapGL;
 	uint32_t cubemapId;
-
+	uint32_t irradianceId;	//对应的辐照度贴图
 
 	//usage GL_DYNAMIC_DRAW, GL_STATIC_DRAW, GL_STREAM_DRAW
 	GLuint createVBO(const Mesh& mesh, GLenum usage = GL_STATIC_DRAW);
@@ -95,6 +95,10 @@ public:
 	uint32_t createShaderProgram(std::string name);
 	ShaderProgram* getShaderProgram(uint32_t id);
 
+	//等距柱状投影转立方体贴图
 	uint32_t equirectangularMapToCubemap(Texture*);
-
+	/*立方体贴图的卷积，生成辐照度贴图
+	参数  立方体贴图id
+	*/
+	uint32_t cubemapToIrradiance(uint32_t cubemapId=UINT32_MAX);
 };

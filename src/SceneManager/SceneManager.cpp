@@ -79,8 +79,9 @@ bool SceneManager::uploadScene() {
     }
     LOG_INFO("加载天空盒");
     if (SkyBox* skyBox = scene->getSkyBox()) {
-        skyBox->cubemapId=resourceManager->uploadCubemap();
-        skyBox->meshGLId=resourceManager->uploadSkyBoxCubeMesh();
+        skyBox->cubemapId = resourceManager->uploadCubemap();
+        skyBox->irradianceId = resourceManager->cubemapToIrradiance();
+        skyBox->meshGLId = resourceManager->uploadSkyBoxCubeMesh();
     }
     return true;
 }

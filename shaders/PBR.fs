@@ -18,7 +18,8 @@ uniform sampler2D texture_emissive1;    // 自发光
 uniform sampler2D texture_diffuse1;
 uniform sampler2D texture_diffuse_roughness1;
 
-uniform samplerCube skybox;
+// uniform samplerCube skybox;
+uniform samplerCube irradianceMap;
 
 // ===== lights =====
 struct pointLight { vec3 position; vec3 color; };
@@ -56,7 +57,7 @@ float GeometrySmith(vec3 N, vec3 V, vec3 L, float roughness) {
     return ggx1 * ggx2;
 }
 
-// Fresnel Schlick 菲涅尔方程
+// Fresnel Schlick 菲涅尔方程，F0基础反射率
 vec3 fresnelSchlick(float cosTheta, vec3 F0) {
     return F0 + (1.0 - F0) * pow(1.0 - cosTheta, 5.0);
 }
@@ -103,30 +104,22 @@ void main()
     float NdotL = max(dot(N, L), 0.0);
     vec3 Lo = (kD * albedo / 3.1415926 + specular) * radiance * NdotL;
 
-    // ---- ambient (AO 只影响漫反射) ----
-    vec3 ambient = vec3(0.03) * albedo * ao; // AO 乘漫反射
+    // ---- 漫反射辐照 (使用立方体贴图卷积辐照度结果) ----
+    vec3 irradiance = texture(irradianceMap, N).rgb;
+    vec3 diffuse      = irradiance * albedo;
+    vec3 ambient = (kD * diffuse) * ao;
 
-    // placeholders/emissive (保持很小或按纹理)
+    // emissive 自发光(按纹理)
     vec3 emissive = texture(texture_emissive1, fs_in.TexCoords).rgb;
 
     // ---- 最终的线性颜色 ----
     vec3 color = ambient + Lo + emissive + 0.000001 * (texture(texture_diffuse1, fs_in.TexCoords).rgb
                                                                      + texture(texture_diffuse_roughness1, fs_in.TexCoords).rgb);
-    
-    // ---- 环境反射 (simplified IBL) ----
-    vec3 R = reflect(-V, N);  // 视角方向反射到环境
-    vec3 envColor = texture(skybox, R).rgb;
-
-    // 乘 Fresnel 系数，让它和金属/非金属更自然
-    vec3 envSpecular = envColor * F;  
-
-    // 根据 roughness 衰减强度（粗糙表面反射模糊，这里简化成能量衰减）
-    envSpecular *= (1.0 - roughness);
 
     // ---- tonemap 色调映射 ----
     //色调映射（Tone Mapping）算法 ——Reinhard 色调映射的简化实现。它的核心作用是将高动态范围（HDR）图像的亮度范围压缩到低动态范围（LDR），同时尽可能保留图像的细节和对比度，避免直接转换导致的过曝或丢失暗部细节。
     vec3 mapped = color / (color + vec3(1.0)); // Reinhard
 
     // FragColor = vec4((mapped+envSpecular)*0.00000001+vec3(1,0,0), 1.0);
-    FragColor = vec4((mapped+envSpecular), 1.0);
+    FragColor = vec4((mapped), 1.0);
 }
