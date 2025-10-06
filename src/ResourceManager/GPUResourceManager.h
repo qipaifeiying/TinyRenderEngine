@@ -58,8 +58,10 @@ class GPUResourceManager {
 
 	//目前假设只有一个立方体贴图
 	//std::shared_ptr<CubemapGL> cubemapGL;
-	uint32_t cubemapId;
+	uint32_t cubemapId;		//立方体贴图
 	uint32_t irradianceId;	//对应的辐照度贴图
+	uint32_t prefilterEnvMapId;	//预滤波环境贴图
+	uint32_t BRDFIntegrationMapId;	//BRDF积分贴图
 
 	//usage GL_DYNAMIC_DRAW, GL_STATIC_DRAW, GL_STREAM_DRAW
 	GLuint createVBO(const Mesh& mesh, GLenum usage = GL_STATIC_DRAW);
@@ -101,4 +103,11 @@ public:
 	参数  立方体贴图id
 	*/
 	uint32_t cubemapToIrradiance(uint32_t cubemapId=UINT32_MAX);
+
+	//计算预滤波环境贴图
+	uint32_t createPrefilterEnvMap();
+
+	//计算BRDF积分贴图
+	uint32_t createBRDFIntegrationMap();
+
 };

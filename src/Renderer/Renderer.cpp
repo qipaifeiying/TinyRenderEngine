@@ -12,14 +12,19 @@ void ForwardRenderer::render(Scene& scene) {
 	pipelineState->sp->setVec3("viewPos", pipelineState->camera->getPosition());
 	for (const std::shared_ptr<ModelObject>& modelObj : scene.getModels()) {
 		renderModel(*modelObj);
+
+		//暂时手动指定纹理单元，添加天空盒纹理
+		glActiveTexture(GL_TEXTURE0 + 7);
+		glBindTexture(GL_TEXTURE_CUBE_MAP, scene.getSkyBox()->cubemapId);
+		pipelineState->sp->setInt("irradianceMap", 7);
+		glActiveTexture(GL_TEXTURE0 + 8);
+		glBindTexture(GL_TEXTURE_CUBE_MAP, scene.getSkyBox()->prefilterEnvMapId);
+		pipelineState->sp->setInt("prefilterMap", 8);
+		glActiveTexture(GL_TEXTURE0 + 9);
+		glBindTexture(GL_TEXTURE_CUBE_MAP, scene.getSkyBox()->BRDFIntegrationMapId);
+		pipelineState->sp->setInt("brdfLUT", 9);
 	}
 	bindLight(scene.getLights());
-
-	//暂时手动指定纹理单元，添加天空盒纹理
-	glActiveTexture(GL_TEXTURE0 + 7);
-	glBindTexture(GL_TEXTURE_CUBE_MAP, scene.getSkyBox()->cubemapId);
-	pipelineState->sp->setInt("irradianceMap", 7);
-
 
 	renderSkyBox(*scene.getSkyBox());
 
@@ -78,8 +83,8 @@ void ForwardRenderer::bindLight(std::vector<std::shared_ptr<LightObject>>& light
 			{
 			case LightType::POINT:
 				PointLight* pointLight = dynamic_cast<PointLight*>(light);
-				pipelineState->setVec3(pointLight->name + number + ".position", pointLight->position);
-				pipelineState->setVec3(pointLight->name + number + ".color", pointLight->color);
+				pipelineState->sp->setVec3(pointLight->name + number + ".position", pointLight->position);
+				pipelineState->sp->setVec3(pointLight->name + number + ".color", pointLight->color);
 				break;
 			}
 			{
@@ -105,8 +110,10 @@ void ForwardRenderer::BindMaterial(std::vector<uint32_t> textures) {
 		number = std::to_string(num[static_cast<int>(type)]++);
 
 		glBindTexture(GL_TEXTURE_2D, textureGL->textureGLId);
-		pipelineState->setInt(texture->name + number, i);
+		pipelineState->sp->setInt(texture->name + number, i);
 	}
+
+
 	glActiveTexture(GL_TEXTURE0);
 }
 

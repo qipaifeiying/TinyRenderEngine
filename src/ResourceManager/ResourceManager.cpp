@@ -136,3 +136,12 @@ uint32_t ResourceManager::uploadCubemap() {
 uint32_t ResourceManager::cubemapToIrradiance(uint32_t cubemapIdt) {
 	return gpuResourceManager->cubemapToIrradiance(cubemapIdt);
 }
+//计算预滤波环境贴图
+uint32_t ResourceManager::createPrefilterEnvMap() {
+	return gpuResourceManager->createPrefilterEnvMap();
+}
+
+//计算BRDF积分贴图
+uint32_t ResourceManager::createBRDFIntegrationMap() {
+	return gpuResourceManager->createBRDFIntegrationMap();
+}

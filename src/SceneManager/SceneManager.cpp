@@ -82,6 +82,8 @@ bool SceneManager::uploadScene() {
         skyBox->cubemapId = resourceManager->uploadCubemap();
         skyBox->irradianceId = resourceManager->cubemapToIrradiance();
         skyBox->meshGLId = resourceManager->uploadSkyBoxCubeMesh();
+        skyBox->prefilterEnvMapId = resourceManager->createPrefilterEnvMap();
+        skyBox->BRDFIntegrationMapId = resourceManager->createBRDFIntegrationMap();
     }
     return true;
 }
