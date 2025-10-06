@@ -226,9 +226,12 @@ uint32_t GPUResourceManager::equirectangularMapToCubemap(Texture* equirectangula
     glGenFramebuffers(1, &captureFBO);
     glGenRenderbuffers(1, &captureRBO);
 
+    //分辨率设置为原纹理的高度，一般hdr纹理的宽高比为2
+    int resolution = equirectangularMap->height;
+
     glBindFramebuffer(GL_FRAMEBUFFER, captureFBO);
     glBindRenderbuffer(GL_RENDERBUFFER, captureRBO);
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, 512, 512);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, resolution, resolution);
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, captureRBO);
 
     // pbr: setup cubemap to render to and attach to framebuffer
@@ -238,7 +241,7 @@ uint32_t GPUResourceManager::equirectangularMapToCubemap(Texture* equirectangula
     glBindTexture(GL_TEXTURE_CUBE_MAP, envCubemap);
     for (unsigned int i = 0; i < 6; ++i)
     {
-        glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RGB16F, 512, 512, 0, GL_RGB, GL_FLOAT, nullptr);
+        glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RGB16F, resolution, resolution, 0, GL_RGB, GL_FLOAT, nullptr);
     }
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
@@ -259,7 +262,6 @@ uint32_t GPUResourceManager::equirectangularMapToCubemap(Texture* equirectangula
         glm::lookAt(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f,  0.0f, -1.0f), glm::vec3(0.0f, -1.0f,  0.0f))
     };
 
-
     //加载skybox shader
     std::string path = std::string(PROJECT_ROOT_DIR) + "/shaders/equirectangularToCubemap.vs";
     uint32_t s1 = loadShaderFromFile(ShaderType::VertexShader, path);
@@ -267,6 +269,7 @@ uint32_t GPUResourceManager::equirectangularMapToCubemap(Texture* equirectangula
         LOG_ERROR("Shader {} 加载失败", path);
         exit(1);
     }
+
     path = std::string(PROJECT_ROOT_DIR) + "/shaders/equirectangularToCubemap.fs";
     uint32_t s2 = loadShaderFromFile(ShaderType::FragmentShader, path);
     if (s2 == UINT32_MAX) {
@@ -295,7 +298,7 @@ uint32_t GPUResourceManager::equirectangularMapToCubemap(Texture* equirectangula
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, hdrTexture);
 
-    glViewport(0, 0, 512, 512); // 配置大小为要捕获的贴图大小
+    glViewport(0, 0, resolution, resolution); // 配置大小为要捕获的贴图大小
     glBindFramebuffer(GL_FRAMEBUFFER, captureFBO);
 
     Mesh* mesh = new SkyBoxCubeMesh();
@@ -306,7 +309,6 @@ uint32_t GPUResourceManager::equirectangularMapToCubemap(Texture* equirectangula
         equirectangularToCubemapSP->setMat4("view", captureViews[i]);
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, envCubemap, 0);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
 
         // render Cube
         glBindVertexArray(meshGL->vao);
@@ -320,6 +322,7 @@ uint32_t GPUResourceManager::equirectangularMapToCubemap(Texture* equirectangula
 
     return envCubemap;
 }
+
 TextureGL* GPUResourceManager::getTextureGL(uint32_t id) {
     auto it = textureGLIdMap.find(id);
     if (it != textureGLIdMap.end())

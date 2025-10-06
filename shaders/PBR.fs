@@ -8,14 +8,14 @@ in VS_OUT {
 } fs_in;
 
 // ===== textures =====
-uniform sampler2D texture_base_color1;   // albedo (sRGB usually)
-uniform sampler2D texture_normals1;
-uniform sampler2D texture_metalness1;   // G = roughness, B = metallic
-uniform sampler2D texture_lightmap1;    // AO or baked light (depends)
+uniform sampler2D texture_base_color1;  // albedo (sRGB usually) 物体自身的颜色，纹理
+uniform sampler2D texture_normals1;     //法线贴图
+uniform sampler2D texture_metalness1;   // G = roughness, B = metallic  金属度，粗糙度
+uniform sampler2D texture_lightmap1;    // AO 环境光遮蔽
+uniform sampler2D texture_emissive1;    // 自发光
 
 // placeholders
 uniform sampler2D texture_diffuse1;
-uniform sampler2D texture_emissive1;
 uniform sampler2D texture_diffuse_roughness1;
 
 uniform samplerCube skybox;
@@ -25,16 +25,11 @@ struct pointLight { vec3 position; vec3 color; };
 uniform pointLight pointLight1;
 uniform vec3 viewPos;
 
-// ===== control =====
-// 0 = none, 1 = AO-only (use R as AO), 2 = baked multiply (indirect = albedo * lm * scale), 3 = baked add (lm * scale)
-uniform int lightmapMode;        // MOD 1: 新增 lightmap 使用模式
-uniform float bakedLightScale;   // MOD 2: 缩放 baked light 的强度
-uniform bool debugLightmap;      // MOD 5: 直接输出 lightmap 方便调试
 
-// ===== PBR util (unchanged) =====
+// ===== PBR util =====
 
 // ====== 常用函数 ======
-// GGX / Trowbridge-Reitz normal distribution function
+// GGX / Trowbridge-Reitz 法线分布函数
 float DistributionGGX(vec3 N, vec3 H, float roughness) {
     float a      = roughness*roughness;
     float a2     = a*a;
@@ -46,10 +41,10 @@ float DistributionGGX(vec3 N, vec3 H, float roughness) {
     return a2 / denom;
 }
 
-// Geometry function (Schlick-GGX)
+// Geometry function (Schlick-GGX) 几何函数
 float GeometrySchlickGGX(float NdotV, float roughness) {
     float r = (roughness + 1.0);
-    float k = (r*r) / 8.0;
+    float k = (r*r) / 8.0;      //k值为roughness的重映射，区别在于直接光照和IBL光照，这里是直接光照
     return NdotV / (NdotV * (1.0 - k) + k);
 }
 
@@ -61,23 +56,22 @@ float GeometrySmith(vec3 N, vec3 V, vec3 L, float roughness) {
     return ggx1 * ggx2;
 }
 
-// Fresnel Schlick
+// Fresnel Schlick 菲涅尔方程
 vec3 fresnelSchlick(float cosTheta, vec3 F0) {
     return F0 + (1.0 - F0) * pow(1.0 - cosTheta, 5.0);
 }
 
-// ===== debug helper =====
-float lum(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
-
 void main()
 {
-    // ---- sample base textures ----
+    // ---- 采样反照率（物体自身颜色） ----
     vec3 albedoSamp = texture(texture_base_color1, fs_in.TexCoords).rgb;
     vec3 albedo = albedoSamp;
 
+    // 法线采样
     vec3 N = texture(texture_normals1, fs_in.TexCoords).rgb;
     N = normalize(fs_in.TBN * (N * 2.0 - 1.0));
-
+    
+    //粗糙度金属度采样
     vec3 mr = texture(texture_metalness1, fs_in.TexCoords).rgb;
     float roughness = clamp(mr.g, 0.05, 1.0);
     float metallic  = mr.b;
@@ -86,19 +80,13 @@ void main()
     vec3 lm = texture(texture_lightmap1, fs_in.TexCoords).rgb; // 原始采样
     float ao = lm.r; // many AO maps are grayscale in R
 
-    // MOD 5: debug mode -> 直接输出 lightmap (查看内容/强度/是否为灰度/HDR)
-    if(debugLightmap){
-        // 如果是 AO 想看单通道：显示 lm.r；否则显示 lm.rgb
-        FragColor = vec4(lm, 1.0);
-        return;
-    }
 
-    // ---- lighting math ----
+    // ---- 直接光照 灯光 ----
     vec3 V = normalize(viewPos - fs_in.FragPos);
     vec3 L = normalize(pointLight1.position - fs_in.FragPos);
     vec3 H = normalize(V + L);
     float distance = length(pointLight1.position - fs_in.FragPos);
-    float attenuation = 1.0 / (distance * distance);
+    float attenuation = 1.0 / (distance * distance);    //衰减
     vec3 radiance = pointLight1.color * attenuation;
 
     // PBR BRDF
@@ -106,29 +94,14 @@ void main()
     float G = GeometrySmith(N, V, L, roughness);
     vec3 F0 = mix(vec3(0.04), albedo, metallic);
     vec3 F = fresnelSchlick(max(dot(H, V), 0.0), F0);
-    vec3 numerator = NDF * G * F;
+    vec3 nominator = NDF * G * F;
     float denom = 4.0 * max(dot(N, V), 0.0) * max(dot(N, L), 0.0) + 0.001;
-    vec3 specular = numerator / denom;
+    vec3 specular = nominator / denom;
+
     vec3 kS = F;
     vec3 kD = (vec3(1.0) - kS) * (1.0 - metallic);
     float NdotL = max(dot(N, L), 0.0);
     vec3 Lo = (kD * albedo / 3.1415926 + specular) * radiance * NdotL;
-
-    // ---- build baked/indirect contribution depending on mode ----
-    vec3 bakedContrib = vec3(0.0);
-    if(lightmapMode == 1){
-        // MOD (AO-only): AO 仅影响漫反射 (已经取得 ao)
-        // bakedContrib = 0 here; AO will be used in ambient term below
-        bakedContrib = vec3(0.0);
-    } else if(lightmapMode == 2){
-        // MOD (baked multiply): 把 baked light 与 albedo 相乘 (常见的做法)
-        // 注意：lm 应该是线性（如果是 sRGB，要先转线性）
-        vec3 lmLinear = lm; // 如果 lm 存为 sRGB，请改为 pow(lm, vec3(2.2))
-        bakedContrib = albedo * lmLinear * bakedLightScale;
-    } else if(lightmapMode == 3){
-        // MOD (baked additive): 直接相加（通常会导致灰或偏亮，仅用于调试）
-        bakedContrib = lm * bakedLightScale;
-    }
 
     // ---- ambient (AO 只影响漫反射) ----
     vec3 ambient = vec3(0.03) * albedo * ao; // AO 乘漫反射
@@ -136,11 +109,11 @@ void main()
     // placeholders/emissive (保持很小或按纹理)
     vec3 emissive = texture(texture_emissive1, fs_in.TexCoords).rgb;
 
-    // ---- final linear color ----
-    vec3 color = ambient + Lo* + bakedContrib + emissive + 0.000001 * (texture(texture_diffuse1, fs_in.TexCoords).rgb
+    // ---- 最终的线性颜色 ----
+    vec3 color = ambient + Lo + emissive + 0.000001 * (texture(texture_diffuse1, fs_in.TexCoords).rgb
                                                                      + texture(texture_diffuse_roughness1, fs_in.TexCoords).rgb);
     
-    // ---- environment reflection (simplified IBL) ----
+    // ---- 环境反射 (simplified IBL) ----
     vec3 R = reflect(-V, N);  // 视角方向反射到环境
     vec3 envColor = texture(skybox, R).rgb;
 
@@ -150,7 +123,8 @@ void main()
     // 根据 roughness 衰减强度（粗糙表面反射模糊，这里简化成能量衰减）
     envSpecular *= (1.0 - roughness);
 
-    // ---- tonemap + gamma handling ----
+    // ---- tonemap 色调映射 ----
+    //色调映射（Tone Mapping）算法 ——Reinhard 色调映射的简化实现。它的核心作用是将高动态范围（HDR）图像的亮度范围压缩到低动态范围（LDR），同时尽可能保留图像的细节和对比度，避免直接转换导致的过曝或丢失暗部细节。
     vec3 mapped = color / (color + vec3(1.0)); // Reinhard
 
     // FragColor = vec4((mapped+envSpecular)*0.00000001+vec3(1,0,0), 1.0);

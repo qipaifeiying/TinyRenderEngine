@@ -26,6 +26,6 @@ void main(){
     // 法线贴图
     vec3 T = normalize(mat3(model) * tangent);
     vec3 B = normalize(mat3(model) * biTangent);
-    vec3 N = normalize(mat3(model) * normal);
+    vec3 N = normalize(transpose(inverse(mat3(model))) * normal);
     vs_out.TBN = transpose(mat3(T, B, N));
 }
