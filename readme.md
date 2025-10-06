@@ -18,7 +18,7 @@
 - [x] skyBox（6面图和hdr）
 - [x] 反射环境光
 - [x] 实现PBR材质
-- [ ] PBR的IBL
+- [x] PBR的IBL
 - [x] 日志 spdlog模块
 - [ ] imgui模块
 - [ ] 阴影
@@ -29,6 +29,8 @@
 - [ ] 资源加载异步化
 
 # 效果展示
+
+![image-20251007014945855](./MDPic/readmePic/image-20251007014945855.png)
 
 ![image-20251006003216082](./readmepic/image-20251006003216082.png)
 
