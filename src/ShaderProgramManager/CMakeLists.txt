@@ -1,8 +1,8 @@
-project(ShaderManager 
+project(ShaderProgramManager 
 LANGUAGES CXX)
 
 set(HEADERFILE
-    "ShaderManager.h"
+    "ShaderProgramManager.h"
     "Shader.h"
 )
 
@@ -10,7 +10,7 @@ set(HEADERFILE
 source_group("头文件" FILES ${HEADERFILE})
 
 set( SOURCEFILE
-    "ShaderManager.cpp"
+    "ShaderProgramManager.cpp"
     "Shader.cpp"
 )
 

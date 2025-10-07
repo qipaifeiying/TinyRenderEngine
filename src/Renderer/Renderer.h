@@ -40,3 +40,27 @@ public:
 class RenderPipeline {
 	std::vector<RenderPass> passes;
 };
+
+class IBLCreator {
+public:
+	void Init();
+	unsigned int EquirectangularToCubemap(unsigned int hdrTexture, ResourceManager* rm = nullptr);
+	unsigned int GenerateIrradianceMap(unsigned int envCubemap, ResourceManager* rm = nullptr);
+	unsigned int GeneratePrefilterMap(unsigned int envCubemap, ResourceManager* rm = nullptr);
+	unsigned int GenerateBRDFLUT(ResourceManager* rm = nullptr);
+private:
+	unsigned int captureFBO, captureRBO;
+	unsigned int cubeVAO;
+	Shader* equirectShader;
+	Shader* irradianceShader;
+	Shader* prefilterShader;
+	Shader* brdfShader;
+};
+
+class SkyBoxRenderer {
+public:
+	//SkyBox skyBox;
+
+
+	void render(SkyBox& skyBox);
+};

@@ -25,7 +25,10 @@ bool RenderEngine::startUp() {
 
 	//设置渲染状态
 	LOG_INFO("设置渲染状态");
-	renderManager->startUp();
+	if (!renderManager->startUp()) {
+		LOG_ERROR("renderManager startUp 失败");
+		return false;
+	}
 
 	return true;
 }

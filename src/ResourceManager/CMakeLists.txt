@@ -11,6 +11,8 @@ set(HEADERFILE
     "TextureManager.h"
     "Cubemap.h"
     "Mesh.h"
+    "Primetive.h"
+    "IBL.h"
 )
 
 # 将这些头文件归类到"头文件"文件夹中（仅在IDE中可见） 
@@ -24,6 +26,8 @@ set( SOURCEFILE
     "TextureManager.cpp"
     "Cubemap.cpp"
     "Mesh.cpp"
+    "Primetive.cpp"
+    "IBL.cpp"
 )
 
 source_group("源文件" FILES ${SOURCEFILE}) 
@@ -58,4 +62,5 @@ target_link_libraries(${PROJECT_NAME}
     assimp::assimp
     Logger
     Utils
+    ShaderProgramManager
 )

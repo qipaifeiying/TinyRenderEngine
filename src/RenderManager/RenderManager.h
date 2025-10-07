@@ -4,7 +4,7 @@
 #include "Renderer/Renderer.h"
 #include "PipelineState/PipelineState.h"
 #include "SceneManager/SceneManager.h"
-#include "ShaderManager/ShaderManager.h"
+#include "ShaderProgramManager/ShaderProgramManager.h"
 #include "ResourceManager/ResourceManager.h"
 #include "Utils/Debug.h"
 
@@ -20,11 +20,11 @@ public:
 	void clear();
 
 	void setPipelineState(PipelineState* pipelineState);
-	void RenderManager::renderScene(Scene& scene);
+	void renderScene(Scene& scene);
 
 private:
 	std::shared_ptr<PipelineState> pipelineState;
-	std::shared_ptr<ShaderManager> shaderManager;
+	//std::shared_ptr<ShaderProgramManager> shaderProgramManager;
 	ResourceManager* resourceManager;
 	std::shared_ptr<Renderer> renderer;
 	//Camera* camera;

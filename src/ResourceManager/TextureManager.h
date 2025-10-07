@@ -29,7 +29,7 @@ enum struct TextureType : int {
     DIFFUSE_ROUGHNESS,  //粗糙度纹理
     AMBIENT_OCCLUSION,  //环境光遮蔽纹理
     COUNT,              //材质纹理计数值
-    SKYBOX              //天空盒纹理
+    CUBEMAP              //天空盒纹理
 };
 
 
@@ -59,6 +59,7 @@ struct HDRTexture:public Texture {
         data = datat;
     }
 };
+
 
 class TextureManager {
 private:

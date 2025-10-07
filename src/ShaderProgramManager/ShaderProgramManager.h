@@ -7,8 +7,8 @@
 #include <Utils/StringUtils.h>
 #include "Logger/Logger.h"
 
-// 管理缓存中的对象
-class ShaderManager {
+// 管理缓存中的对象，编译链接shaderprogram后删除shader资源，不再单独管理shader
+class ShaderProgramManager {
 	std::unordered_map<uint32_t, std::shared_ptr<Shader>> shaderIdMap;
 	std::unordered_map<std::string, uint32_t> shaderNameMap;
 	std::unordered_map<std::string, uint32_t> shaderPathMap;				//path映射，防止重复加载
@@ -18,7 +18,7 @@ class ShaderManager {
 	std::unordered_map<std::string, uint32_t> shaderProgramPathMap;		//名字索引shader
 
 public:
-	ShaderManager();
+	ShaderProgramManager();
 
 	//相对路径
 	uint32_t loadShaderFromFile(ShaderType type, const std::string& path);      //从文件读取
@@ -30,11 +30,11 @@ public:
 	bool registerShader(std::shared_ptr<Shader> shader);
 
 	uint32_t createShaderProgram(std::string name = "");
-	ShaderProgram* ShaderManager::getShaderProgram(std::string name);
-	ShaderProgram* ShaderManager::getShaderProgram(uint32_t id);
+	ShaderProgram* getShaderProgram(std::string name);
+	ShaderProgram* getShaderProgram(uint32_t id);
 	void removeShaderProgram(std::string name = "");
 	bool registerShaderProgram(std::shared_ptr<ShaderProgram> shaderProgram);
 
-	~ShaderManager();
+	~ShaderProgramManager();
 
 };

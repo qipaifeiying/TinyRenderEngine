@@ -13,15 +13,16 @@ void ForwardRenderer::render(Scene& scene) {
 	for (const std::shared_ptr<ModelObject>& modelObj : scene.getModels()) {
 		renderModel(*modelObj);
 
+		IBLData* iblData = resourceManager->getIBL();
 		//暂时手动指定纹理单元，添加天空盒纹理
 		glActiveTexture(GL_TEXTURE0 + 7);
-		glBindTexture(GL_TEXTURE_CUBE_MAP, scene.getSkyBox()->cubemapId);
+		glBindTexture(GL_TEXTURE_CUBE_MAP, iblData->irradianceId);
 		pipelineState->sp->setInt("irradianceMap", 7);
 		glActiveTexture(GL_TEXTURE0 + 8);
-		glBindTexture(GL_TEXTURE_CUBE_MAP, scene.getSkyBox()->prefilterEnvMapId);
+		glBindTexture(GL_TEXTURE_CUBE_MAP, iblData->prefilterEnvMapId);
 		pipelineState->sp->setInt("prefilterMap", 8);
 		glActiveTexture(GL_TEXTURE0 + 9);
-		glBindTexture(GL_TEXTURE_2D, scene.getSkyBox()->BRDFIntegrationMapId);
+		glBindTexture(GL_TEXTURE_2D, iblData->BRDFIntegrationMapId);
 		pipelineState->sp->setInt("brdfLUT", 9);
 	}
 	bindLight(scene.getLights());
@@ -39,11 +40,11 @@ void ForwardRenderer::renderSkyBox(SkyBox& skyBox) {
 	pipelineState->skyBoxsp->setMat4("view", view);
 	pipelineState->skyBoxsp->setMat4("projection", pipelineState->camera->getPerspectiveMatrix());
 	// skybox cube
-	const MeshGL& meshGL = resourceManager->getMeshGL(skyBox.meshGLId);
-	glBindVertexArray(meshGL.vao);
+	MeshGL* meshGL = resourceManager->getMeshGLByName("Cube");
+	glBindVertexArray(meshGL->vao);
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_CUBE_MAP, skyBox.cubemapId);
-	glDrawElements(GL_TRIANGLES, meshGL.indexCount, GL_UNSIGNED_INT,nullptr);
+	glDrawElements(GL_TRIANGLES, meshGL->indexCount, GL_UNSIGNED_INT,nullptr);
 	glBindVertexArray(0);
 
 	//glDepthMask(GL_TRUE);
@@ -58,10 +59,10 @@ void ForwardRenderer::renderModel(ModelObject& modelObj) {
 	//renderContext->setFloat("shininess", 32);		//反光度统一设置为32
 	for (auto meshid : resourceManager->getModel(modelObj.getId())->getMeshes()) {
 		Mesh* mesh = resourceManager->getMesh(meshid);
-		const MeshGL& meshGL = resourceManager->getMeshGL(meshid);
+		MeshGL* meshGL = resourceManager->getMeshGL(meshid);
 		BindMaterial(mesh->textures);
 
-		renderMesh(meshGL);
+		renderMesh(*meshGL);
 	}
 	
 }
