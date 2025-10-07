@@ -55,11 +55,17 @@ void RenderEngine::render() {
 		last = now;
 
 		while (SDL_PollEvent(&event)) {
+			//imgui 处理输入
+			ImGui_ImplSDL3_ProcessEvent(&event);
+			
 			if (event.type == SDL_EVENT_QUIT) {
 				running = false;
 				break;
 			}
-			inputManager->processEvent(event,windowId);
+			if (!ImGui::GetIO().WantCaptureMouse) {
+				inputManager->processEvent(event, windowId); // 只有没被ImGui占用才处理
+			}
+			//inputManager->processEvent(event,windowId);
 		}
 		if (inputManager->isKeyPressed(SDL_SCANCODE_ESCAPE)) {
 			running = false;
@@ -69,6 +75,8 @@ void RenderEngine::render() {
 
 		renderManager->renderScene(*scene);
 		
+		displayManager->drawGui(deltaTime);
+
 		displayManager->swapDisplayBuffer();
 	
 		inputManager->resetMouseOffset();

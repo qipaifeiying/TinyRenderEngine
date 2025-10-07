@@ -162,3 +162,87 @@ bool DisplayManager::createImGuiContext() {
     ImGui::NewFrame();
     return true;
 }
+//RenderSettings 可能的渲染参数
+//void DisplayManager::drawGui(float deltaTime, RenderSettings& settings)
+//{
+//     窗口标志：可拖动、自动调整大小
+//    ImGuiWindowFlags window_flags = ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_AlwaysAutoResize;
+//
+//     主控制窗口
+//    ImGui::Begin("Render Control", nullptr, window_flags);
+//
+//     --- 折叠面板：性能统计 ---
+//    if (ImGui::CollapsingHeader("Performance", ImGuiTreeNodeFlags_DefaultOpen))
+//    {
+//        float fps = 1.0f / deltaTime;
+//        ImGui::Text("FPS: %.1f", fps);
+//        ImGui::Text("Frame Time: %.3f ms", deltaTime * 1000.0f);
+//    }
+//
+//     --- 折叠面板：渲染参数 ---
+//    if (ImGui::CollapsingHeader("Render Settings", ImGuiTreeNodeFlags_DefaultOpen))
+//    {
+//        ImGui::SliderFloat("Exposure", &settings.exposure, 0.0f, 5.0f);
+//        ImGui::SliderFloat("Gamma", &settings.gamma, 0.1f, 3.0f);
+//        ImGui::Checkbox("Enable Shadows", &settings.enableShadows);
+//        ImGui::ColorEdit3("Background Color", &settings.backgroundColor[0]);
+//    }
+//    
+//     --- 折叠面板：信息提示 ---
+//    if (ImGui::CollapsingHeader("Info / Log"))
+//    {
+//        for (const auto& msg : infoMessages)
+//        {
+//            ImGui::TextWrapped("%s", msg.c_str());
+//        }
+//    }
+//
+//    ImGui::End();
+//}
+
+void DisplayManager::drawGui(float deltaTime)
+{
+     //窗口标志：可拖动
+    ImGuiWindowFlags window_flags = ImGuiWindowFlags_NoCollapse;
+
+     //主控制窗口
+    ImGui::Begin("Render Control", nullptr, window_flags);
+
+     //--- 折叠面板：性能统计 ---
+    if (ImGui::CollapsingHeader("Performance", ImGuiTreeNodeFlags_DefaultOpen))
+    {
+        //float fps = 1.0f / deltaTime;
+        static float fps = 0.0f;
+        static float timer = 0.0f;
+        timer += deltaTime;
+        if (timer >= 0.5) {
+            fps = 1.0 / deltaTime;
+            timer = 0;
+        }
+        
+        ImGui::Text("FPS: %.1f", fps);
+        //ImGui::Text("Frame Time: %.3f ms", deltaTime * 1000.0f);
+    }
+
+    // --- 折叠面板：渲染参数 ---
+    //if (ImGui::CollapsingHeader("Render Settings", ImGuiTreeNodeFlags_DefaultOpen))
+    //{
+    //    ImGui::SliderFloat("Exposure", &settings.exposure, 0.0f, 5.0f);
+    //    ImGui::SliderFloat("Gamma", &settings.gamma, 0.1f, 3.0f);
+    //    ImGui::Checkbox("Enable Shadows", &settings.enableShadows);
+    //    ImGui::ColorEdit3("Background Color", &settings.backgroundColor[0]);
+    //}
+    
+     //--- 折叠面板：信息提示 ---
+    std::vector<std::string> infoMessages{ "WASDQE control camera","Hold down the left mouse button and drag to move the view." };
+
+    if (ImGui::CollapsingHeader("Info / Log"))
+    {
+        for (const auto& msg : infoMessages)
+        {
+            ImGui::TextWrapped("%s", msg.c_str());
+        }
+    }
+
+    ImGui::End();
+}

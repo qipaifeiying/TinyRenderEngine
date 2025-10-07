@@ -49,4 +49,6 @@ public:
 	//送显最终缓冲
 	void swapDisplayBuffer();
 
+	void drawGui(float delta);
+
 };
