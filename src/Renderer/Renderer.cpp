@@ -21,7 +21,7 @@ void ForwardRenderer::render(Scene& scene) {
 		glBindTexture(GL_TEXTURE_CUBE_MAP, scene.getSkyBox()->prefilterEnvMapId);
 		pipelineState->sp->setInt("prefilterMap", 8);
 		glActiveTexture(GL_TEXTURE0 + 9);
-		glBindTexture(GL_TEXTURE_CUBE_MAP, scene.getSkyBox()->BRDFIntegrationMapId);
+		glBindTexture(GL_TEXTURE_2D, scene.getSkyBox()->BRDFIntegrationMapId);
 		pipelineState->sp->setInt("brdfLUT", 9);
 	}
 	bindLight(scene.getLights());
