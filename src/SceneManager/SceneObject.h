@@ -10,11 +10,8 @@
 //skyBox
 class SkyBox {
 public:
-    uint32_t meshGLId;
+    ShaderProgram* skyBoxShader;
     uint32_t cubemapId;
-    uint32_t irradianceId;
-    uint32_t prefilterEnvMapId;	//预滤波环境贴图
-    uint32_t BRDFIntegrationMapId;	//BRDF积分贴图
     std::string dir;//立方体贴图纹理路径
 };
 

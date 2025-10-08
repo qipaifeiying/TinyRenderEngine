@@ -77,14 +77,6 @@ bool SceneManager::uploadScene() {
     for (const auto& modelObj : models) {
         resourceManager->uploadModel(modelObj->getId());
     }
-    LOG_INFO("加载天空盒");
-    if (SkyBox* skyBox = scene->getSkyBox()) {
-        skyBox->cubemapId = resourceManager->uploadCubemap();
-        skyBox->irradianceId = resourceManager->cubemapToIrradiance();
-        skyBox->meshGLId = resourceManager->uploadSkyBoxCubeMesh();
-        skyBox->prefilterEnvMapId = resourceManager->createPrefilterEnvMap();
-        skyBox->BRDFIntegrationMapId = resourceManager->createBRDFIntegrationMap();
-    }
     return true;
 }
 
@@ -106,11 +98,22 @@ uint32_t SceneManager::loadScene() {
 
     scene->addLight(pointLight);
     
+    LOG_INFO("加载IBL");
+    //加载立方体贴图
+    std::string cubemapDir = std::string(PROJECT_ROOT_DIR) + "\\resources\\skyboxes\\barcelona\\barcelona.hdr";
+
+    uint32_t cubemapId = resourceManager->loadCubemap(cubemapDir);
+
+    IBLGenerator* iblGenerator=new IBLGenerator();
+    iblGenerator->Init(resourceManager->getShaderProgramManager());
+    iblGenerator->setCubemapId(cubemapId);
+    iblGenerator->generateIBL(resourceManager.get());
+    delete iblGenerator;
+
     //添加天空盒
     SkyBox* skyBox = new SkyBox();
     //skyBox->dir = std::string(PROJECT_ROOT_DIR) + "\\resources\\skyboxes\\default";
-    skyBox->dir = std::string(PROJECT_ROOT_DIR)+"\\resources\\skyboxes\\barcelona\\barcelona.hdr";
-    resourceManager->loadCubemap(skyBox->dir);
+    skyBox->cubemapId = cubemapId;
 
     scene->setSkyBox(*skyBox);
 

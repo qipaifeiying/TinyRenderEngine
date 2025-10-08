@@ -1,10 +1,10 @@
-#include "ShaderManager.h"
+#include "ShaderProgramManager.h"
 
-ShaderManager::ShaderManager() {
+ShaderProgramManager::ShaderProgramManager() {
 	//shaderPathMap = std::unordered_map<std::string, uint32_t>();
 }
 
-uint32_t ShaderManager::loadShaderFromFile(ShaderType type, const std::string& path) {
+uint32_t ShaderProgramManager::loadShaderFromFile(ShaderType type, const std::string& path) {
 	std::string patht = normalizePath(path);
 	auto it = shaderPathMap.find(patht);
 	if (it != shaderPathMap.end()) {
@@ -41,7 +41,7 @@ uint32_t ShaderManager::loadShaderFromFile(ShaderType type, const std::string& p
 	return shader->id;
 }
 
-uint32_t ShaderManager::loadShaderFromSource(ShaderType type, const std::string& source) {
+uint32_t ShaderProgramManager::loadShaderFromSource(ShaderType type, const std::string& source) {
 	std::shared_ptr<Shader> shader = std::make_shared<Shader>();
 	if (!shader->compile(type, source)) {
 		return UINT32_MAX;
@@ -50,21 +50,21 @@ uint32_t ShaderManager::loadShaderFromSource(ShaderType type, const std::string&
 	return shader->id;
 }
 
-Shader& ShaderManager::getShader(std::string& name) {
+Shader& ShaderProgramManager::getShader(std::string& name) {
 	auto it = shaderNameMap.find(name);
 	if (it != shaderNameMap.end()) {
 		return getShader(it->second);
 	}
 	return Shader();
 }
-Shader& ShaderManager::getShader(uint32_t id) {
+Shader& ShaderProgramManager::getShader(uint32_t id) {
 	auto it = shaderIdMap.find(id);
 	if (it != shaderIdMap.end()) {
 		return *it->second;
 	}
 	return Shader();
 }
-bool ShaderManager::removeShader(uint32_t id) {
+bool ShaderProgramManager::removeShader(uint32_t id) {
 	auto it = shaderIdMap.find(id);
 	if (it != shaderIdMap.end()) {
 		glDeleteShader(id);
@@ -74,7 +74,7 @@ bool ShaderManager::removeShader(uint32_t id) {
 	
 	return false;
 }
-bool ShaderManager::removeShader(std::string& name) {
+bool ShaderProgramManager::removeShader(std::string& name) {
 	auto it = shaderNameMap.find(name);
 	if (it != shaderNameMap.end()) {
 		removeShader(it->second);
@@ -84,7 +84,7 @@ bool ShaderManager::removeShader(std::string& name) {
 	return false;
 }
 
-bool ShaderManager::registerShader(std::shared_ptr<Shader> shader) {
+bool ShaderProgramManager::registerShader(std::shared_ptr<Shader> shader) {
 	shaderIdMap[shader->id] = shader;
 	if (shaderNameMap.count(shader->name)) {
 		LOG_WARN("{} already exist! 可能无法通过name准确索引shader",shader->name);
@@ -95,7 +95,7 @@ bool ShaderManager::registerShader(std::shared_ptr<Shader> shader) {
 	return true;
 }
 
-uint32_t ShaderManager::createShaderProgram(std::string name) {
+uint32_t ShaderProgramManager::createShaderProgram(std::string name) {
 	auto it = shaderProgramNameMap.find(name);
 	if (name!=""&&it != shaderProgramNameMap.end()) {
 		LOG_ERROR("ShaderManager::createShaderProgram error: ShaderProgram {} already exists!",name);
@@ -108,37 +108,37 @@ uint32_t ShaderManager::createShaderProgram(std::string name) {
 	return sp->Program;
 }
 
-ShaderProgram* ShaderManager::getShaderProgram(std::string name) {
+ShaderProgram* ShaderProgramManager::getShaderProgram(std::string name) {
 	auto it = shaderProgramNameMap.find(name);
 	if (it != shaderProgramNameMap.end()) {
 		return shaderProgramIdMap[it->second].get();
 	}
 	return nullptr;
 }
-ShaderProgram* ShaderManager::getShaderProgram(uint32_t id) {
+ShaderProgram* ShaderProgramManager::getShaderProgram(uint32_t id) {
 	auto it = shaderProgramIdMap.find(id);
 	if (it != shaderProgramIdMap.end()) {
 		return it->second.get();
 	}
 	return nullptr;
 }
-void ShaderManager::removeShaderProgram(std::string name) {
+void ShaderProgramManager::removeShaderProgram(std::string name) {
 	auto it = shaderProgramNameMap.find(name);
 	if (it == shaderProgramNameMap.end()) {
 		shaderProgramNameMap.erase(it);
 	}
 }
-bool ShaderManager::registerShaderProgram(std::shared_ptr<ShaderProgram> shaderProgram) {
+bool ShaderProgramManager::registerShaderProgram(std::shared_ptr<ShaderProgram> shaderProgram) {
 	shaderProgramIdMap[shaderProgram->Program] = shaderProgram;
 	if (shaderNameMap.count(shaderProgram->name)) {
 		std::cout << "WARING," << shaderProgram->name << " already exist! 可能无法通过name准确索引shader" << std::endl;
 	}
-	shaderNameMap[shaderProgram->name] = shaderProgram->Program;
-	shaderPathMap[shaderProgram->relativePath] = shaderProgram->Program;
+	shaderProgramNameMap[shaderProgram->name] = shaderProgram->Program;
+	shaderProgramPathMap[shaderProgram->relativePath] = shaderProgram->Program;
 	return true;
 }
 
-ShaderManager::~ShaderManager() {
+ShaderProgramManager::~ShaderProgramManager() {
 
 }
 

@@ -20,33 +20,22 @@
 - [x] 实现PBR材质
 - [x] PBR的IBL
 - [x] 日志 spdlog模块
-- [ ] imgui模块
+- [x] imgui模块
 - [ ] 阴影
-- [ ] HDR
+- [x] HDR
 - [ ] 后处理（泛光）
-- [ ] 调整结构
+- [x] 调整结构
 - [ ] 光追渲染管线
 - [ ] 资源加载异步化
 
 # 效果展示
 
-![image-20251007014945855](./MDPic/readmePic/image-20251007014945855.png)
-
-![image-20251006003216082](./readmepic/image-20251006003216082.png)
-
-![image-20251005130131492](./MDPic/readmePic/image-20251005130131492.png)
+![image-20251007231700576](./readmepic/image-20251007231700576.png)
 
 # 功能介绍
 
 1. wasdqe操作相机
 2. 鼠标拖拽旋转相机
-4. 空格键复位
-
-# 项目结构
-
-应用-》场景-》渲染-》窗口和OpenGL上下文
-
-应用层（Application）→ 场景层（Scene）→ 渲染层（Renderer）→ 资源层（Resources）                
 
 # 项目结构
 

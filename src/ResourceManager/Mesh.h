@@ -42,6 +42,6 @@ struct Mesh {
     std::vector<Vertex> vertices;
     std::vector<uint32_t> indices;
     std::vector<uint32_t> textures;
-    const int& getVertexCount() { return vertices.size(); }
-    const int& getIndexCount() { return indices.size(); }
+    virtual const int& getVertexCount() { return vertices.size(); }
+    virtual const int& getIndexCount() { return indices.size(); }
 };

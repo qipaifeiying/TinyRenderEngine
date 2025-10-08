@@ -60,7 +60,6 @@ LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17) 
 set(CMAKE_CXX_STANDARD_REQUIRED ON) 
 
-
 # 保证 UTF-8
 add_compile_options(/utf-8)
 add_definitions(-DPROJECT_ROOT_DIR="${CMAKE_SOURCE_DIR}")
@@ -160,7 +159,7 @@ add_subdirectory(src/Utils)
 add_subdirectory(src/Logger)
 add_subdirectory(src/RHI)
 add_subdirectory(src/Camera)
-add_subdirectory(src/ShaderManager)
+add_subdirectory(src/ShaderProgramManager)
 add_subdirectory(src/PipelineState)
 add_subdirectory(src/Renderer)
 add_subdirectory(src/ResourceManager)

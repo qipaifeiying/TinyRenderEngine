@@ -1,7 +1,7 @@
 #pragma once
 #include <vector>
 #include <unordered_map>
-#include "ShaderManager/ShaderManager.h"
+#include "ShaderProgramManager/ShaderProgramManager.h"
 #include "Camera/Camera.h"
 
 // 绘制图元

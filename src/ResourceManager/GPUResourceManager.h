@@ -8,12 +8,13 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-#include "ShaderManager/ShaderManager.h"
+#include "ShaderProgramManager/ShaderProgramManager.h"
 #include "TextureManager.h"
 #include "ModelManager.h"
 #include "Logger/Logger.h"
 #include "Utils/Debug.h"
 #include "Cubemap.h"
+#include "Primetive.h"
 
 class MeshGL {
 public:
@@ -53,15 +54,8 @@ class GPUResourceManager {
 	std::unordered_map<std::string, uint32_t> textureGLPathMap; // 使用texturePath映射meshGL,防止同一张纹理被以不同类型上传到GPU
 	//std::unordered_map<uint32_t, std::shared_ptr<LightGL>> lightGLMap; // 使用lightID映射lightGL
 
-	std::shared_ptr<ShaderManager> shaderManager;
+	ShaderProgramManager* shaderProgramManager;
 
-
-	//目前假设只有一个立方体贴图
-	//std::shared_ptr<CubemapGL> cubemapGL;
-	uint32_t cubemapId;		//立方体贴图
-	uint32_t irradianceId;	//对应的辐照度贴图
-	uint32_t prefilterEnvMapId;	//预滤波环境贴图
-	uint32_t BRDFIntegrationMapId;	//BRDF积分贴图
 
 	//usage GL_DYNAMIC_DRAW, GL_STATIC_DRAW, GL_STREAM_DRAW
 	GLuint createVBO(const Mesh& mesh, GLenum usage = GL_STATIC_DRAW);
@@ -72,7 +66,9 @@ class GPUResourceManager {
 	GLuint createTexture();
 	void configTexture();
 
+
 public:
+	GPUResourceManager(ShaderProgramManager* spmgr);
 	GPUResourceManager();
 	~GPUResourceManager() = default;
 
@@ -84,14 +80,14 @@ public:
 	TextureGL* getTextureGL(uint32_t id);
 
 	//bool uploadLight(std::shared_ptr<Light> light);
-	const MeshGL& getMeshGL(uint32_t id);
+	MeshGL* getMeshGL(uint32_t id);
 	bool removeMeshGL(uint32_t id);
 
 	uint32_t uploadCubemap(std::vector<Texture*>);
 	uint32_t getCubemapGL();
 
 	//shader Manager
-	const ShaderManager& getShaderManager();
+	const ShaderProgramManager& getShaderManager();
 	const Shader& getShader(uint32_t id);
 	uint32_t loadShaderFromFile(ShaderType type, std::string path);
 	uint32_t createShaderProgram(std::string name);
@@ -99,15 +95,5 @@ public:
 
 	//等距柱状投影转立方体贴图
 	uint32_t equirectangularMapToCubemap(Texture*);
-	/*立方体贴图的卷积，生成辐照度贴图
-	参数  立方体贴图id
-	*/
-	uint32_t cubemapToIrradiance(uint32_t cubemapId=UINT32_MAX);
-
-	//计算预滤波环境贴图
-	uint32_t createPrefilterEnvMap();
-
-	//计算BRDF积分贴图
-	uint32_t createBRDFIntegrationMap();
 
 };

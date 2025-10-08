@@ -10,19 +10,23 @@ void ForwardRenderer::render(Scene& scene) {
 	pipelineState->sp->setMat4("view", pipelineState->camera->getViewMatrix());
 	pipelineState->sp->setMat4("projection", pipelineState->camera->getPerspectiveMatrix());
 	pipelineState->sp->setVec3("viewPos", pipelineState->camera->getPosition());
+
+	IBLData* iblData = resourceManager->getIBL();
+	//暂时手动指定纹理单元，添加天空盒纹理
+	glActiveTexture(GL_TEXTURE0 + 0);
+	glBindTexture(GL_TEXTURE_CUBE_MAP, iblData->irradianceId);
+	pipelineState->sp->setInt("irradianceMap", 0);
+	glActiveTexture(GL_TEXTURE0 + 1);
+	glBindTexture(GL_TEXTURE_CUBE_MAP, iblData->prefilterEnvMapId);
+	pipelineState->sp->setInt("prefilterMap", 1);
+	glActiveTexture(GL_TEXTURE0 + 2);
+	glBindTexture(GL_TEXTURE_2D, iblData->BRDFIntegrationMapId);
+	pipelineState->sp->setInt("brdfLUT", 2);
+
 	for (const std::shared_ptr<ModelObject>& modelObj : scene.getModels()) {
 		renderModel(*modelObj);
 
-		//暂时手动指定纹理单元，添加天空盒纹理
-		glActiveTexture(GL_TEXTURE0 + 7);
-		glBindTexture(GL_TEXTURE_CUBE_MAP, scene.getSkyBox()->cubemapId);
-		pipelineState->sp->setInt("irradianceMap", 7);
-		glActiveTexture(GL_TEXTURE0 + 8);
-		glBindTexture(GL_TEXTURE_CUBE_MAP, scene.getSkyBox()->prefilterEnvMapId);
-		pipelineState->sp->setInt("prefilterMap", 8);
-		glActiveTexture(GL_TEXTURE0 + 9);
-		glBindTexture(GL_TEXTURE_2D, scene.getSkyBox()->BRDFIntegrationMapId);
-		pipelineState->sp->setInt("brdfLUT", 9);
+
 	}
 	bindLight(scene.getLights());
 
@@ -39,11 +43,11 @@ void ForwardRenderer::renderSkyBox(SkyBox& skyBox) {
 	pipelineState->skyBoxsp->setMat4("view", view);
 	pipelineState->skyBoxsp->setMat4("projection", pipelineState->camera->getPerspectiveMatrix());
 	// skybox cube
-	const MeshGL& meshGL = resourceManager->getMeshGL(skyBox.meshGLId);
-	glBindVertexArray(meshGL.vao);
+	MeshGL* meshGL = resourceManager->getMeshGLByName("Cube");
+	glBindVertexArray(meshGL->vao);
 	glActiveTexture(GL_TEXTURE0);
 	glBindTexture(GL_TEXTURE_CUBE_MAP, skyBox.cubemapId);
-	glDrawElements(GL_TRIANGLES, meshGL.indexCount, GL_UNSIGNED_INT,nullptr);
+	glDrawElements(GL_TRIANGLES, meshGL->indexCount, GL_UNSIGNED_INT,nullptr);
 	glBindVertexArray(0);
 
 	//glDepthMask(GL_TRUE);
@@ -58,10 +62,10 @@ void ForwardRenderer::renderModel(ModelObject& modelObj) {
 	//renderContext->setFloat("shininess", 32);		//反光度统一设置为32
 	for (auto meshid : resourceManager->getModel(modelObj.getId())->getMeshes()) {
 		Mesh* mesh = resourceManager->getMesh(meshid);
-		const MeshGL& meshGL = resourceManager->getMeshGL(meshid);
+		MeshGL* meshGL = resourceManager->getMeshGL(meshid);
 		BindMaterial(mesh->textures);
 
-		renderMesh(meshGL);
+		renderMesh(*meshGL);
 	}
 	
 }
@@ -104,13 +108,13 @@ void ForwardRenderer::BindMaterial(std::vector<uint32_t> textures) {
 	{
 		TextureGL* textureGL = resourceManager->getTextureGL(textures[i]);
 		Texture* texture = resourceManager->getTexture(textures[i]);
-		glActiveTexture(GL_TEXTURE0 + i); // 激活指定的纹理单元
+		glActiveTexture(GL_TEXTURE0 + i+3); // 激活指定的纹理单元
 		std::string number;
 		TextureType type = texture->type;
 		number = std::to_string(num[static_cast<int>(type)]++);
 
 		glBindTexture(GL_TEXTURE_2D, textureGL->textureGLId);
-		pipelineState->sp->setInt(texture->name + number, i);
+		pipelineState->sp->setInt(texture->name + number, i+3);
 	}
 
 
